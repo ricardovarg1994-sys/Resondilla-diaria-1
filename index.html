@@ -258,7 +258,7 @@
   <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-xl toast-anim whitespace-nowrap"></div>
 
   <script>
-    const STORAGE_KEY = 'redondilla_diario_v4';
+    const STORAGE_KEY = 'redondilla_diario_v6';
     const BASE_MANO_CENTS = 10000;
     const HALF_MANO_CENTS = 5000;
 
@@ -274,7 +274,7 @@
 
     function uid(){ return 'id_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
     function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
-    function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('redondilla_diario_v3'); if(!r) return; const p=JSON.parse(r); if(p&&p.config&&Array.isArray(p.players)){ state=Object.assign(state,p); if(!state.splits) state.splits={}; if(!state.payments) state.payments={}; if(!Array.isArray(state.history)) state.history=[]; } }catch(e){} }
+    function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY); if(!r) return; const p=JSON.parse(r); if(p&&p.config&&Array.isArray(p.players)){ state=Object.assign(state,p); if(!state.splits) state.splits={}; if(!state.payments) state.payments={}; if(!Array.isArray(state.history)) state.history=[]; } }catch(e){} }
     function toCents(v){ const n=Number(v); return isFinite(n)?Math.round(n*100):0; }
     function fromCents(c){ return Math.round(c)/100; }
     function formatMoney(v){ return 'S/ '+Number(v||0).toFixed(2); }
@@ -314,15 +314,12 @@
     function getHandsCountLabel(e){ return toCents(e) === HALF_MANO_CENTS ? 'media mano' : 'mano completa'; }
     function getPaidCentsForRecord(rec,exp){ if(!rec) return 0; const st=rec.status||'falta'; if(st==='pago'||st==='tarde') return exp; if(st==='falta') return 0; return Math.max(0,Math.min(exp,toCents(rec.amountPaid||0))); }
 
-    // Algoritmo exacto para asignar pagadores a 2 beneficiarios
     function assignPayersExact(payers, shares) {
       const allocations = {}, assignment = {};
       const target0 = shares[0].netTargetCents;
       const target1 = shares[1].netTargetCents;
       const id0 = shares[0].player.id;
       const id1 = shares[1].player.id;
-
-      // 1. Intentar subconjunto exacto para el beneficiario 0
       const n = payers.length;
       let foundIdx = -1;
       for (let mask = 1; mask < (1 << n); mask++) {
@@ -330,7 +327,6 @@
         for (let i = 0; i < n; i++) if (mask & (1 << i)) sum += payers[i].dueTodayCents;
         if (sum === target0) { foundIdx = mask; break; }
       }
-
       if (foundIdx !== -1) {
         for (let i = 0; i < n; i++) {
           const item = payers[i];
@@ -341,8 +337,6 @@
         }
         return { allocations, assignment, exact: true };
       }
-
-      // 2. Si no hay subconjunto exacto, llenar a 0 hasta su meta y el resto a 1
       let acc0 = 0;
       payers.forEach(function(item){
         const p = item.player;
@@ -378,20 +372,17 @@
       const selectedSlots=[turn.slot1,turn.slot2].filter(Boolean).map(function(id){ return allSlots.find(function(s){ return s.slotId===id; }); }).filter(Boolean);
       const totalPotCents=getTotalPotCents();
       const activePlayerIds=new Set(selectedSlots.map(function(s){ return s.playerId; }));
-
-      let excludedCents = 0;
-      activePlayerIds.forEach(function(pid){
-        const p = state.players.find(function(x){ return x.id===pid; });
-        if (p) excludedCents += getPlayerAmountCents(p);
-      });
-
-      const netoRecibeCents = Math.max(0, totalPotCents - excludedCents);
       const isShared = selectedSlots.length === 2;
+
       const shares = selectedSlots.map(function(s){
         const p = state.players.find(function(x){ return x.id===s.playerId; }) || null;
-        return { player: p, slot: s, netTargetCents: isShared ? Math.floor(netoRecibeCents / 2) : netoRecibeCents };
+        const cuotaPropiaCents = p ? getPlayerAmountCents(p) : 0;
+        const mitadPozoCents = isShared ? Math.floor(totalPotCents / 2) : totalPotCents;
+        const netTargetCents = Math.max(0, mitadPozoCents - cuotaPropiaCents);
+        return { player: p, slot: s, cuotaPropiaCents: cuotaPropiaCents, mitadPozoCents: mitadPozoCents, netTargetCents: netTargetCents };
       });
 
+      const netoRecaudarCents = shares.reduce(function(a, sh){ return a + sh.netTargetCents; }, 0);
       const payers = state.players.filter(function(p){ return !activePlayerIds.has(p.id); }).map(function(p){
         const c = getPlayerAmountCents(p);
         return { player: p, dueTodayCents: c, dueToday: fromCents(c), excludedCents: 0 };
@@ -415,7 +406,7 @@
         const rec=dayPayments[item.player.id];
         if(rec) recaudadoCents+=getPaidCentsForRecord(rec,item.dueTodayCents);
       });
-      const faltaCents=Math.max(0, netoRecibeCents - recaudadoCents);
+      const faltaCents=Math.max(0, netoRecaudarCents - recaudadoCents);
 
       const turnInfo={
         title: selectedSlots.length ? selectedSlots.map(function(s){ return s.label.replace(/\s—.*/,''); }).join(' + ') : 'Sin asignar',
@@ -423,8 +414,9 @@
       };
 
       return {
-        idx:idx, turnInfo:turnInfo, totalPotCents: totalPotCents, excludedCents: excludedCents,
-        netTotalCents: netoRecibeCents, isShared: isShared, shares: shares, payers: payers,
+        idx:idx, turnInfo:turnInfo, totalPotCents: totalPotCents,
+        excludedCents: totalPotCents - netoRecaudarCents,
+        netTotalCents: netoRecaudarCents, isShared: isShared, shares: shares, payers: payers,
         allocations: allocations, assignment: assignment, recaudadoCents: recaudadoCents, faltaCents: faltaCents
       };
     }
@@ -447,11 +439,9 @@
       if(!calc.isShared){ el.classList.add('hidden'); return; }
       el.classList.remove('hidden');
       const s0 = calc.shares[0], s1 = calc.shares[1];
-      const t0 = s0.player ? getPlayerAmountCents(s0.player) : 0;
-      const t1 = s1.player ? getPlayerAmountCents(s1.player) : 0;
-      el.innerHTML = 'Pozo compartido (mitad '+formatMoneyFromCents(Math.floor(calc.netTotalCents/2))+')<br>'
-        + '• <b>'+s0.player.name+'</b> recibe <b>'+formatMoneyFromCents(s0.netTargetCents)+'</b> (mitad − su cuota '+formatMoneyFromCents(t0)+')<br>'
-        + '• <b>'+s1.player.name+'</b> recibe <b>'+formatMoneyFromCents(s1.netTargetCents)+'</b> (mitad − su cuota '+formatMoneyFromCents(t1)+')';
+      el.innerHTML = 'Pozo compartido (mitad exacta: '+formatMoneyFromCents(s0.mitadPozoCents)+' c/u)<br>'
+        + '• <b>'+s0.player.name+'</b> recibe <b>'+formatMoneyFromCents(s0.netTargetCents)+'</b> ('+formatMoneyFromCents(s0.mitadPozoCents)+' − su cuota '+formatMoneyFromCents(s0.cuotaPropiaCents)+')<br>'
+        + '• <b>'+s1.player.name+'</b> recibe <b>'+formatMoneyFromCents(s1.netTargetCents)+'</b> ('+formatMoneyFromCents(s1.mitadPozoCents)+' − su cuota '+formatMoneyFromCents(s1.cuotaPropiaCents)+')';
       el.className='rounded-2xl p-3 text-xs font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 space-y-1';
     }
 
@@ -492,36 +482,62 @@
       const targetDate=(dateIso&&dates.includes(dateIso))?dateIso:dates[0];
       const calc=getDayCalculation(targetDate);
       const totalManos=dates.length;
-      const lines=['*'+state.config.nombre.toUpperCase()+'*','Mano '+(calc.idx+1)+'/'+totalManos+' · '+formatDateNice(targetDate),'Pozo total: *'+formatMoneyFromCents(calc.totalPotCents)+'*','A recaudar hoy: *'+formatMoneyFromCents(calc.netTotalCents)+'*'];
-      if(!calc.turnInfo.slots.length){ lines.push(''); lines.push('Beneficiario por asignar en la pestaña Jugadores.'); return {text:lines.join('\n'),slots:[]}; }
+      const sep = '━━━━━━━━━━━━━━';
+
+      const lines = [
+        state.config.nombre.toUpperCase(),
+        'Mano ' + (calc.idx+1) + ' de ' + totalManos + ' · ' + formatDateNice(targetDate),
+        '',
+        'Pozo total: ' + formatMoneyFromCents(calc.totalPotCents),
+        'A recaudar hoy: ' + formatMoneyFromCents(calc.netTotalCents)
+      ];
+
+      if(!calc.turnInfo.slots.length){
+        lines.push('', 'Beneficiario por asignar.');
+        return {text:lines.join('\n'), slots:[]};
+      }
+
       if(!calc.isShared){
         const sh=calc.shares[0]; const p=sh?sh.player:null;
-        lines.push('_Hoy no paga su cuota: '+(p?p.name:'—')+'_');
-        lines.push(''); lines.push('*Recibe · '+(p?p.name:calc.turnInfo.title)+'* — *'+formatMoneyFromCents(sh.netTargetCents)+'*');
-        if(p&&(p.cuenta||p.phone||p.titular)){ lines.push((p.metodoPago||'Yape / Plin')+': '+(p.cuenta||p.phone)+(p.titular?' · '+p.titular:'')); }
-        const aportan=calc.payers.map(function(item){ return '• '+item.player.name+' — '+formatMoneyFromCents(item.dueTodayCents); });
-        if(aportan.length){ lines.push(''); lines.push('*Aportan hoy*'); lines.push.apply(lines,aportan); }
+        lines.push('', 'Hoy no paga su cuota: ' + (p?p.name:'—'));
+        lines.push('', sep);
+        lines.push('RECIBE · ' + (p?p.name.toUpperCase():'—'));
+        lines.push('Total: ' + formatMoneyFromCents(sh.netTargetCents));
+        if(p && (p.metodoPago || p.cuenta || p.titular)){
+          if(p.metodoPago || p.cuenta) lines.push((p.metodoPago||'Yape / Plin') + ' · ' + (p.cuenta||p.phone||''));
+          if(p.titular) lines.push('Titular: ' + p.titular);
+        }
+        lines.push('', 'Aportan hoy:');
+        calc.payers.forEach(function(item){
+          lines.push('• ' + item.player.name + ' — ' + formatMoneyFromCents(item.dueTodayCents));
+        });
       } else {
-        lines.push('_Los que reciben no pagan su cuota hoy_');
-        const mitad = Math.floor(calc.netTotalCents / 2);
-        lines.push('Mitad del pozo: '+formatMoneyFromCents(mitad)+' c/u');
-        calc.shares.forEach(function(sh,i){
-          const p=sh.player; const cuotaPropia = p ? getPlayerAmountCents(p) : 0;
+        lines.push('', 'Los que reciben hoy no pagan su cuota.');
+        calc.shares.forEach(function(sh){
+          const p=sh.player;
+          lines.push('', sep);
+          lines.push(p ? p.name.toUpperCase() : '—');
+          lines.push('Recibe: ' + formatMoneyFromCents(sh.netTargetCents));
+          if(p && (p.metodoPago || p.cuenta || p.titular)){
+            if(p.metodoPago || p.cuenta) lines.push((p.metodoPago||'Yape / Plin') + ' · ' + (p.cuenta||p.phone||''));
+            if(p.titular) lines.push('Titular: ' + p.titular);
+          }
           const ge=[];
           calc.payers.forEach(function(item){
             const allocs=calc.allocations[item.player.id]||[];
             const found=allocs.find(function(a){ return a.targetId===(p?p.id:''); });
             if(!found) return;
-            ge.push('• '+item.player.name+' — '+formatMoneyFromCents(found.amountCents));
+            ge.push('• ' + item.player.name + ' — ' + formatMoneyFromCents(found.amountCents));
           });
-          lines.push(''); lines.push('*0'+(i+1)+' · '+(p?p.name:'—')+'*');
-          lines.push('Recibe: *'+formatMoneyFromCents(sh.netTargetCents)+'* (mitad '+formatMoneyFromCents(mitad)+' − su cuota '+formatMoneyFromCents(cuotaPropia)+')');
-          if(p&&(p.cuenta||p.phone||p.titular)){ lines.push((p.metodoPago||'Yape / Plin')+': '+(p.cuenta||p.phone)+(p.titular?' · '+p.titular:'')); }
-          if(ge.length){ lines.push('*Le pagan:*'); lines.push.apply(lines,ge); }
+          if(ge.length){
+            lines.push('', 'Le pagan:');
+            lines.push.apply(lines, ge);
+          }
         });
       }
-      lines.push(''); lines.push('Captura al grupo al completar.');
-      return {text:lines.join('\n'),slots:calc.turnInfo.slots};
+
+      lines.push('', sep, 'Captura al grupo al completar.');
+      return {text:lines.join('\n'), slots:calc.turnInfo.slots};
     }
 
     function buildDailyReportText(dateIso){
@@ -532,28 +548,46 @@
       const calc=getDayCalculation(targetDate);
       const dayPayments=state.payments[targetDate]||{};
       const totalManos=dates.length;
-      const lines=['*'+state.config.nombre.toUpperCase()+' — RESUMEN*','Mano '+(calc.idx+1)+'/'+totalManos+' · '+formatDateNice(targetDate),'Pozo total: '+formatMoneyFromCents(calc.totalPotCents),'A recaudar hoy: '+formatMoneyFromCents(calc.netTotalCents),'Recaudado: '+formatMoneyFromCents(calc.recaudadoCents)+' · Falta: '+formatMoneyFromCents(calc.faltaCents)];
-      lines.push('Recibe: *'+calc.turnInfo.title+'*');
+      const sep = '━━━━━━━━━━━━━━';
+
+      const lines = [
+        state.config.nombre.toUpperCase(),
+        'Resumen · Mano ' + (calc.idx+1) + ' de ' + totalManos,
+        formatDateNice(targetDate),
+        '',
+        'Pozo total: ' + formatMoneyFromCents(calc.totalPotCents),
+        'A recaudar hoy: ' + formatMoneyFromCents(calc.netTotalCents),
+        'Recaudado: ' + formatMoneyFromCents(calc.recaudadoCents),
+        'Falta: ' + formatMoneyFromCents(calc.faltaCents)
+      ];
+
       if(calc.isShared){
+        lines.push('', 'Reciben:');
         calc.shares.forEach(function(sh){
-          if(!sh.player) return;
-          lines.push('• '+sh.player.name+': *'+formatMoneyFromCents(sh.netTargetCents)+'*');
+          if(sh.player) lines.push('• ' + sh.player.name + ' — ' + formatMoneyFromCents(sh.netTargetCents));
         });
+      } else if(calc.shares[0] && calc.shares[0].player){
+        lines.push('', 'Recibe:');
+        lines.push('• ' + calc.shares[0].player.name + ' — ' + formatMoneyFromCents(calc.shares[0].netTargetCents));
       }
+
       const alDia=[],tarde=[],parciales=[],pendientes=[];
       calc.payers.forEach(function(item){
         const p=item.player; const rec=dayPayments[p.id]||{status:'falta',note:''};
         const paidCents=getPaidCentsForRecord(rec,item.dueTodayCents);
-        const nota=rec.note?' · _'+rec.note+'_':'';
+        const nota=rec.note?' ('+rec.note+')':'';
         if(rec.status==='pago') alDia.push('• '+p.name+' — '+formatMoneyFromCents(paidCents)+nota);
         else if(rec.status==='tarde') tarde.push('• '+p.name+' — '+formatMoneyFromCents(paidCents)+nota);
         else if(rec.status==='parcial') parciales.push('• '+p.name+' — '+formatMoneyFromCents(paidCents)+' (falta '+formatMoneyFromCents(Math.max(0,item.dueTodayCents-paidCents))+')'+nota);
         else pendientes.push('• '+p.name+' — '+formatMoneyFromCents(item.dueTodayCents)+nota);
       });
-      if(alDia.length){ lines.push(''); lines.push('*Al día ('+alDia.length+')*'); lines.push.apply(lines,alDia); }
-      if(tarde.length){ lines.push(''); lines.push('*Tarde ('+tarde.length+')*'); lines.push.apply(lines,tarde); }
-      if(parciales.length){ lines.push(''); lines.push('*Parciales ('+parciales.length+')*'); lines.push.apply(lines,parciales); }
-      if(pendientes.length){ lines.push(''); lines.push('*Pendientes ('+pendientes.length+')*'); lines.push.apply(lines,pendientes); }
+
+      if(alDia.length){ lines.push('', 'Al día ('+alDia.length+'):'); lines.push.apply(lines,alDia); }
+      if(tarde.length){ lines.push('', 'Tarde ('+tarde.length+'):'); lines.push.apply(lines,tarde); }
+      if(parciales.length){ lines.push('', 'Parciales ('+parciales.length+'):'); lines.push.apply(lines,parciales); }
+      if(pendientes.length){ lines.push('', 'Pendientes ('+pendientes.length+'):'); lines.push.apply(lines,pendientes); }
+
+      lines.push('', sep);
       return lines.join('\n');
     }
 
@@ -774,7 +808,7 @@
       document.getElementById('cal-day-label').textContent=formatDateLong(state.selectedDate)+' · Mano #'+(calc.idx+1)+' de '+dates.length;
       document.getElementById('cal-recipient-name').textContent=calc.turnInfo.slots.length?calc.turnInfo.title:'Sin asignar';
       document.getElementById('cal-net-note').textContent=calc.isShared
-        ? 'Pozo total '+formatMoneyFromCents(calc.totalPotCents)+' ÷ 2 = '+formatMoneyFromCents(Math.floor(calc.netTotalCents/2))+' por persona (menos su cuota)'
+        ? 'Pozo total '+formatMoneyFromCents(calc.totalPotCents)+' ÷ 2 = '+formatMoneyFromCents(Math.floor(calc.totalPotCents/2))+' por persona (menos su cuota)'
         : 'Pozo total '+formatMoneyFromCents(calc.totalPotCents)+' − su cuota '+formatMoneyFromCents(calc.excludedCents);
       document.getElementById('cal-pot-total').textContent=formatMoneyFromCents(calc.netTotalCents);
       document.getElementById('cal-collected-label').textContent='Recaudado: '+formatMoneyFromCents(calc.recaudadoCents);
@@ -793,7 +827,6 @@
         const st=rec.status||'falta'; const paidVal=rec.amountPaid!==undefined?rec.amountPaid:0;
         const handsLabel=getHandsCountLabel(expected); const notaTxt=rec.note?' (Nota: '+rec.note+')':'';
         const allocs=calc.allocations[p.id]||[];
-        const isSplitPayer=allocs.length>1 || (calc.isShared && allocs.length===1);
         const targetId=calc.assignment[p.id];
         const targetBeneficiary=state.players.find(function(x){ return x.id===targetId; });
         const splitSummaryBadge=calc.isShared?'<p class="text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-xl px-2.5 py-1 inline-block">'+allocs.map(function(a){ const ben=state.players.find(function(x){ return x.id===a.targetId; }); return formatMoneyFromCents(a.amountCents)+' a '+escapeHtml(ben?ben.name:'—'); }).join(' · ')+'</p>':'';
