@@ -140,7 +140,6 @@
   </header>
 
   <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
-    <!-- INICIO -->
     <section id="tab-inicio" class="space-y-4">
       <div class="fintech-card p-5 space-y-4">
         <div class="flex items-start justify-between gap-3">
@@ -169,20 +168,59 @@
         </div>
       </div>
 
+      <!-- Cerrar día cuando todos pagaron -->
+      <div id="hero-close-day-box" class="hidden fintech-card p-4 space-y-2.5 border border-emerald-400/40">
+        <p class="text-xs font-bold text-emerald-800 dark:text-emerald-300">✅ Todos pagaron hoy · Cerrar día y avisar al grupo</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="copyCloseDayMessage()" class="btn-primary py-2.5 px-3 text-xs font-bold">Copiar mensaje de cierre</button>
+          <a id="inicio-close-day-wa" href="#" target="_blank" rel="noopener" class="btn-wa py-2.5 px-3 text-xs font-bold flex items-center justify-center">WhatsApp cierre</a>
+        </div>
+      </div>
+
+      <!-- Acciones rápidas con TODOS los avisos directos a WhatsApp -->
       <div class="fintech-card p-4 space-y-2.5">
         <p class="text-xs font-bold text-slate-900 px-0.5">Acciones rápidas del día</p>
         <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="copyHandMessage()" class="btn-primary py-3 px-3 text-xs font-bold">Copiar mensaje</button>
-          <a id="inicio-hand-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-3 px-3 text-xs font-bold flex items-center justify-center">WhatsApp mano</a>
+          <button onclick="copyHandMessage()" class="btn-primary py-2.5 px-3 text-xs font-bold">Copiar mano (7am)</button>
+          <a id="inicio-hand-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-2.5 px-3 text-xs font-bold flex items-center justify-center">WA mano (7am)</a>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="copyLimitMessage()" class="btn-secondary py-2.5 px-3 text-xs font-bold text-blue-700 dark:text-blue-300">Copiar aviso 8pm</button>
+          <a id="inicio-limit-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-2.5 px-3 text-xs font-bold flex items-center justify-center">WA 8pm límite</a>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="copyLateReminderMessage()" class="btn-secondary py-2.5 px-3 text-xs font-bold text-amber-700 dark:text-amber-300">Copiar aviso 9pm</button>
+          <a id="inicio-late-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-2.5 px-3 text-xs font-bold flex items-center justify-center">WA 9pm morosos</a>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="copyAllPaidMessage()" class="btn-secondary py-2.5 px-3 text-xs font-bold text-emerald-700 dark:text-emerald-300">Copiar todos pagaron</button>
+          <a id="inicio-allpaid-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-2.5 px-3 text-xs font-bold flex items-center justify-center">WA todos pagaron</a>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="copyCloseDayMessage()" class="btn-secondary py-2.5 px-3 text-xs font-bold text-indigo-700 dark:text-indigo-300">Copiar cierre día</button>
+          <a id="inicio-close-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-2.5 px-3 text-xs font-bold flex items-center justify-center">WA cierre día</a>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="copyEndRoundMessage()" class="btn-secondary py-2.5 px-3 text-xs font-bold text-purple-700 dark:text-purple-300">Copiar fin ronda</button>
+          <a id="inicio-end-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-2.5 px-3 text-xs font-bold flex items-center justify-center">WA fin ronda</a>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <button onclick="copyDailyReport()" class="btn-secondary py-2.5 px-3 text-xs font-bold text-blue-700 dark:text-blue-300">Copiar resumen</button>
-          <a id="inicio-summary-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-2.5 px-3 text-xs font-bold flex items-center justify-center">WhatsApp resumen</a>
+          <a id="inicio-summary-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-2.5 px-3 text-xs font-bold flex items-center justify-center">WA resumen</a>
         </div>
         <div class="grid grid-cols-2 gap-2.5 pt-1">
           <button onclick="generatePDF()" class="btn-secondary py-2.5 px-3 text-xs font-bold text-blue-700 dark:text-blue-300">Generar PDF</button>
           <button onclick="generateCapture()" class="btn-primary py-2.5 px-3 text-xs font-bold">Generar Captura</button>
         </div>
+      </div>
+
+      <!-- Historial de días cerrados en Inicio -->
+      <div class="fintech-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-slate-900 px-0.5">Historial de días cerrados</p>
+          <span id="closed-days-count" class="text-[10px] font-bold text-slate-600 glass-row px-2 py-0.5 rounded-full">0</span>
+        </div>
+        <div id="closed-days-list" class="space-y-2"></div>
       </div>
     </section>
 
@@ -411,7 +449,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'redondilla_diario_v16';
+    const STORAGE_KEY = 'redondilla_diario_v18';
     const DEFAULT_RULES = `Las Normas serán las siguientes en la REDONDILLA.
 
 1. Ser Muy Responsable. Puntual, Aquí todos somos Importantes.
@@ -441,20 +479,21 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
         dark: false,
         reminders: DEFAULT_REMINDERS.slice()
       },
-      players: [], turns: [], payments: {}, splits: {}, selectedDate: null, history: []
+      players: [], turns: [], payments: {}, splits: {}, closedDays: [], selectedDate: null, history: []
     };
 
     function uid(){ return 'id_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
     function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
     function loadState(){
       try{
-        const r=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('redondilla_diario_v15')||localStorage.getItem('redondilla_diario_v14');
+        const r=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('redondilla_diario_v17')||localStorage.getItem('redondilla_diario_v16');
         if(!r) return;
         const p=JSON.parse(r);
         if(p&&p.config&&Array.isArray(p.players)){
           state=Object.assign(state,p);
           if(!state.splits) state.splits={};
           if(!state.payments) state.payments={};
+          if(!Array.isArray(state.closedDays)) state.closedDays=[];
           if(!Array.isArray(state.history)) state.history=[];
           if(!state.config.reglas) state.config.reglas=DEFAULT_RULES;
           if(!state.config.frecuencia) state.config.frecuencia='diaria';
@@ -631,7 +670,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       let type = 'custom';
       const low = (title + ' ' + body).toLowerCase();
       if(low.indexOf('mano') !== -1) type = 'mano';
-      else if(low.indexOf('8') !== -1 && low.indexOf('límite') !== -1 || low.indexOf('limite') !== -1) type = 'limite';
+      else if((low.indexOf('8') !== -1 && low.indexOf('límite') !== -1) || low.indexOf('limite') !== -1) type = 'limite';
       else if(low.indexOf('moros') !== -1 || low.indexOf('faltan') !== -1 || low.indexOf('pendientes') !== -1) type = 'morosos';
 
       state.config.reminders.push({ id: uid(), time, title, body: body || 'Recordatorio de pago.', type });
@@ -681,7 +720,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
 
       const dates=generateBusinessDates(state.turns.length);
       document.getElementById('headerPotBadge').textContent=formatMoneyFromCents(getTotalPotCents())+' · '+state.turns.length+'m';
-      if(!dates.length){ document.getElementById('hero-date-label').textContent='Sin turnos activos'; document.getElementById('hero-turn-badge').textContent='Mano #—'; document.getElementById('hero-recipient').textContent='Sin asignar'; document.getElementById('metric-meta').textContent='S/ 0'; document.getElementById('metric-recaudado').textContent='S/ 0'; document.getElementById('metric-faltante').textContent='S/ 0'; document.getElementById('hero-progress-bar').style.width='0%'; document.getElementById('hero-progress-text').textContent='0% cubierto'; document.getElementById('hero-balance-alert').classList.add('hidden'); renderReminders(); return; }
+      if(!dates.length){ document.getElementById('hero-date-label').textContent='Sin turnos activos'; document.getElementById('hero-turn-badge').textContent='Mano #—'; document.getElementById('hero-recipient').textContent='Sin asignar'; document.getElementById('metric-meta').textContent='S/ 0'; document.getElementById('metric-recaudado').textContent='S/ 0'; document.getElementById('metric-faltante').textContent='S/ 0'; document.getElementById('hero-progress-bar').style.width='0%'; document.getElementById('hero-progress-text').textContent='0% cubierto'; document.getElementById('hero-balance-alert').classList.add('hidden'); document.getElementById('hero-close-day-box').classList.add('hidden'); renderReminders(); renderClosedDays(); return; }
       const targetDate=(state.selectedDate&&dates.includes(state.selectedDate))?state.selectedDate:dates[0];
       if(!state.selectedDate) state.selectedDate=targetDate;
       const calc=getDayCalculation(targetDate);
@@ -695,12 +734,24 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       document.getElementById('hero-progress-bar').style.width=pct+'%';
       document.getElementById('hero-progress-text').textContent=pct+'% cubierto';
       renderBalanceAlert('hero-balance-alert',calc);
+
+      const allPaid=calc.netTotalCents>0&&calc.recaudadoCents>=calc.netTotalCents;
+      const closeBox=document.getElementById('hero-close-day-box');
+      const closeWa=document.getElementById('inicio-close-day-wa');
+      if(closeBox){ closeBox.classList.toggle('hidden',!allPaid); if(closeWa && allPaid) closeWa.href='https://wa.me/?text='+encodeURIComponent(buildCloseDayMessage(targetDate)); }
+
       const handBuilt=buildHandMessageForDate(targetDate);
       document.getElementById('inicio-hand-wa-link').href='https://wa.me/?text='+encodeURIComponent(handBuilt.text);
+      document.getElementById('inicio-limit-wa-link').href='https://wa.me/?text='+encodeURIComponent(buildLimitMessage(targetDate));
+      document.getElementById('inicio-late-wa-link').href='https://wa.me/?text='+encodeURIComponent(buildLateReminderMessage(targetDate));
+      document.getElementById('inicio-allpaid-wa-link').href='https://wa.me/?text='+encodeURIComponent(buildAllPaidMessage(targetDate));
+      document.getElementById('inicio-close-wa-link').href='https://wa.me/?text='+encodeURIComponent(buildCloseDayMessage(targetDate));
+      document.getElementById('inicio-end-wa-link').href='https://wa.me/?text='+encodeURIComponent(buildEndRoundMessage());
       const rep=buildDailyReportText(targetDate);
       document.getElementById('inicio-summary-wa-link').href='https://wa.me/?text='+encodeURIComponent(rep);
       document.getElementById('rules-wa-link').href='https://wa.me/?text='+encodeURIComponent(state.config.reglas||DEFAULT_RULES);
       renderReminders();
+      renderClosedDays();
     }
 
     function buildHandMessageForDate(dateIso){
@@ -792,7 +843,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       Object.keys(state.payments || {}).forEach(function(dateIso){ const dayObj = state.payments[dateIso] || {}; state.players.forEach(function(p){ const rec = dayObj[p.id]; if(!rec) return; const paidC = getPaidCentsForRecord(rec, getPlayerAmountCents(p)); totalRecaudadoCents += paidC; if(playerSummary[p.id]) playerSummary[p.id].paidCents += paidC; if(rec.status === 'tarde'){ lateCounts[p.name] = (lateCounts[p.name] || 0) + 1; if(playerSummary[p.id]) playerSummary[p.id].lateCount += 1; } }); });
       const entry = { id: uid(), nombre: state.config.nombre || 'Redondilla', fechaInicio: dates[0] || state.config.fechaInicio, fechaFin: dates[dates.length - 1] || state.config.fechaInicio, baseMano: state.config.baseMano || 100, frecuencia: state.config.frecuencia || 'diaria', pozoTotal: getTotalPotCents() / 100, totalRecaudado: fromCents(totalRecaudadoCents), totalManos: state.turns.length, players: state.players.map(function(p){ const s = playerSummary[p.id] || {}; return { name: p.name, monto: getPlayerAmount(p), paid: fromCents(s.paidCents || 0), lateCount: s.lateCount || 0, manos: (s.misManos || []).join(', ') || '—' }; }), lateSummary: Object.entries(lateCounts).map(function(a){ return { name: a[0], count: a[1] }; }) };
       if(!Array.isArray(state.history)) state.history = []; state.history.unshift(entry);
-      state.turns = []; state.payments = {}; state.splits = {}; state.selectedDate = null;
+      state.turns = []; state.payments = {}; state.splits = {}; state.closedDays = []; state.selectedDate = null;
       state.config.nombre = 'Nueva Redondilla'; state.config.fechaInicio = formatDateISO(new Date()); state.config.feriados = [];
       ensureTurnsLength(); saveState(); renderAll(); renderHistory(); showToast('Redondilla archivada. Jugadores conservados.');
     }
@@ -902,6 +953,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
         '¡Gracias por su puntualidad!'
       ].join('\n');
     }
+    function copyLimitMessage(){ copyTextFallback(buildLimitMessage(state.selectedDate), 'Aviso 8pm copiado'); }
 
     function buildLateReminderMessage(dateIso){
       const calc = getDayCalculation(dateIso); const pend = getPendingPayersList(dateIso);
@@ -918,6 +970,81 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       return lines.join('\n');
     }
     function copyLateReminderMessage(){ copyTextFallback(buildLateReminderMessage(state.selectedDate), 'Aviso de morosos copiado'); }
+
+    function buildCloseDayMessage(dateIso){
+      const calc = getDayCalculation(dateIso);
+      const dates = generateBusinessDates(state.turns.length);
+      const nextIdx = calc.idx + 1;
+      const nextDateIso = dates[nextIdx];
+      let nextText = 'mañana será la siguiente mano';
+      if(nextDateIso){
+        const nextCalc = getDayCalculation(nextDateIso);
+        if(nextCalc.turnInfo.slots.length){
+          const nextNames = nextCalc.shares.map(function(sh){ return sh.player ? sh.player.name : '—'; }).join(' / ');
+          nextText = 'mañana será la Mano #' + (nextIdx + 1) + ' de ' + nextNames;
+        } else {
+          nextText = 'mañana será la Mano #' + (nextIdx + 1);
+        }
+      }
+      return [
+        '🔒 Mano #' + (calc.idx + 1) + ' cerrada',
+        state.config.nombre.toUpperCase(),
+        '',
+        'Recibió: ' + (calc.turnInfo.slots.length ? calc.turnInfo.title : '—'),
+        'Total recaudado: ' + formatMoneyFromCents(calc.recaudadoCents),
+        '',
+        nextText + '.',
+        '',
+        '🌙 Buenas noches. 🙏'
+      ].join('\n');
+    }
+
+    function copyCloseDayMessage(){
+      const dateIso = state.selectedDate || formatDateISO(new Date());
+      const calc = getDayCalculation(dateIso);
+      if(!(calc.netTotalCents > 0 && calc.recaudadoCents >= calc.netTotalCents)) return showToast('Aún faltan pagos por completar');
+      const msg = buildCloseDayMessage(dateIso);
+      copyTextFallback(msg, 'Mensaje de cierre copiado');
+
+      if(!Array.isArray(state.closedDays)) state.closedDays = [];
+      if(!state.closedDays.some(function(d){ return d.dateIso === dateIso; })){
+        state.closedDays.unshift({
+          id: uid(),
+          dateIso: dateIso,
+          manoNum: calc.idx + 1,
+          nombreRonda: state.config.nombre || 'Redondilla',
+          recibio: calc.turnInfo.slots.length ? calc.turnInfo.title : '—',
+          montoRecibido: fromCents(calc.recaudadoCents),
+          cerradoEn: new Date().toISOString()
+        });
+        saveState();
+        renderClosedDays();
+        renderInicio();
+      }
+    }
+
+    function renderClosedDays(){
+      const list = document.getElementById('closed-days-list');
+      const countEl = document.getElementById('closed-days-count');
+      const items = state.closedDays || [];
+      if(countEl) countEl.textContent = items.length;
+      if(!list) return;
+      if(!items.length){
+        list.innerHTML = '<p class="text-[11px] text-slate-400 text-center py-2">Aún no has cerrado ningún día.</p>';
+        return;
+      }
+      list.innerHTML = items.map(function(d, idx){
+        return '<div class="glass-row rounded-2xl p-3 flex items-center justify-between gap-2">'
+          + '<div class="min-w-0">'
+          + '<p class="text-xs font-bold text-slate-900 truncate">Mano #' + d.manoNum + ' · ' + formatDateNice(d.dateIso) + '</p>'
+          + '<p class="text-[11px] text-slate-500 truncate">Recibió: <b class="text-slate-800 dark:text-slate-200">' + escapeHtml(d.recibio) + '</b> · ' + escapeHtml(d.nombreRonda) + '</p>'
+          + '</div>'
+          + '<div class="text-right shrink-0">'
+          + '<p class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">' + formatMoney(d.montoRecibido) + '</p>'
+          + '<p class="text-[9px] text-slate-400">✅ Cerrada</p>'
+          + '</div></div>';
+      }).join('');
+    }
 
     function renderCalendario(){
       ensureTurnsLength(); const dates=generateBusinessDates(state.turns.length); const strip=document.getElementById('calendar-dates'); const list=document.getElementById('cal-participants-list');
@@ -1021,6 +1148,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
         {id:'p7',name:'Luis Elías',phone:'51900000007',metodoPago:'Yape / Plin',cuenta:'900000007',titular:'Luis E.',monto:50},
         {id:'p8',name:'Orlando Quintero',phone:'51900000008',metodoPago:'BBVA',cuenta:'0011-0123-0100',titular:'Orlando Q.',monto:50}
       ];
+      state.closedDays = [];
       ensureTurnsLength(); randomizeTurns(); showToast('Ejemplo cargado: '+state.turns.length+' manos');
     }
 
@@ -1029,7 +1157,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
     window.addEventListener('DOMContentLoaded', function(){
       loadState();
       if (state.config.dark) { document.body.classList.add('dark'); document.getElementById('theme-icon').textContent = '☀️'; }
-      ensureTurnsLength(); renderAll(); renderHistory(); renderReminders(); syncNativeAlarms(); scheduleDailyReminders();
+      ensureTurnsLength(); renderAll(); renderHistory(); renderReminders(); renderClosedDays(); syncNativeAlarms(); scheduleDailyReminders();
     });
     if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(function(){}); }
   </script>
