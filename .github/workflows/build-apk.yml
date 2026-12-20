@@ -22,6 +22,9 @@ jobs:
         with:
           packages: 'platform-tools'
 
+      - name: Install Pillow for Icon processing
+        run: pip install pillow
+
       - name: Create Android project and use custom Icon
         run: |
           mkdir -p app/src/main/java/com/redondilla/diario
@@ -88,8 +91,8 @@ jobs:
                   applicationId "com.redondilla.diario"
                   minSdk 24
                   targetSdk 34
-                  versionCode 6
-                  versionName "1.5"
+                  versionCode 7
+                  versionName "1.6"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
