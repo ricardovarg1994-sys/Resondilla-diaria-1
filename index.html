@@ -56,7 +56,6 @@
       transition: background-color 0.3s ease, color 0.3s ease;
     }
 
-    /* Fondo aurora para que se note el efecto vidrio líquido */
     body::before {
       content: "";
       position: fixed;
@@ -81,7 +80,6 @@
       opacity: 0.85;
     }
 
-    /* Tarjetas Liquid Glass */
     .fintech-card {
       background: var(--glass);
       backdrop-filter: blur(26px) saturate(190%);
@@ -143,7 +141,6 @@
     }
     .btn-wa:active { transform: scale(0.98); background: #059669; }
 
-    /* Barra flotante Liquid Glass */
     .floating-nav {
       background: rgba(255, 255, 255, 0.55);
       backdrop-filter: blur(30px) saturate(200%);
@@ -202,13 +199,12 @@
 
     @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
     .toast-anim { animation: toastIn 0.22s ease forwards; }
-    .nowrap-cell { white-space: nowrap; }
 
     @media print {
       body * { visibility: hidden; }
       #pdf-modal, #pdf-modal * { visibility: visible; }
       #pdf-modal { position: absolute; left: 0; top: 0; width: 100%; background: #FFF; padding: 0; }
-      #pdf-modal .btn-primary, #pdf-modal .btn-secondary { display: none !important; }
+      #pdf-modal .btn-primary, #pdf-modal .btn-secondary, #pdf-modal .btn-wa { display: none !important; }
     }
   </style>
 </head>
@@ -277,7 +273,10 @@
           <button onclick="copyDailyReport()" class="btn-primary py-3 px-3 text-xs font-bold flex items-center justify-center gap-1.5">Copiar resumen</button>
           <a id="inicio-summary-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-3 px-3 text-xs font-bold flex items-center justify-center gap-1.5">WhatsApp</a>
         </div>
-        <button onclick="generatePDF()" class="w-full btn-secondary py-2.5 px-3 text-xs font-bold text-blue-700 dark:text-blue-300 flex items-center justify-center gap-1.5">Generar PDF / Captura oficial</button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="generatePDF()" class="btn-secondary py-2.5 px-3 text-xs font-bold text-blue-700 dark:text-blue-300 flex items-center justify-center gap-1.5">Generar PDF</button>
+          <button onclick="generateCapture()" class="btn-primary py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5">Generar Captura</button>
+        </div>
         <div class="grid grid-cols-3 gap-2">
           <button onclick="exportCSV()" class="btn-secondary py-2.5 px-2 text-[11px] font-semibold flex items-center justify-center gap-1">CSV / Excel</button>
           <button onclick="exportJSON()" class="btn-secondary py-2.5 px-2 text-[11px] font-semibold flex items-center justify-center gap-1">Exportar JSON</button>
@@ -393,7 +392,7 @@
         <div><h3 class="text-sm font-bold text-slate-900">Sorteo y Turnos</h3><p class="text-[11px] text-slate-500 mt-0.5">Cada mano completa según la base configurada. Las medias manos se emparejan solas.</p></div>
         <div class="grid grid-cols-2 gap-2.5">
           <button onclick="randomizeTurns()" class="btn-primary py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5">Sortear aleatorios</button>
-          <button onclick="generatePDF()" class="btn-secondary py-2.5 px-3 text-xs font-bold text-blue-700 dark:text-blue-300 flex items-center justify-center gap-1.5">Generar PDF / Captura</button>
+          <button onclick="generatePDF()" class="btn-secondary py-2.5 px-3 text-xs font-bold text-blue-700 dark:text-blue-300 flex items-center justify-center gap-1.5">Generar PDF</button>
         </div>
         <div id="turns-list" class="space-y-2.5"></div>
       </div>
@@ -463,17 +462,18 @@
   <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900/90 text-white text-xs font-semibold shadow-xl toast-anim whitespace-nowrap"></div>
 
   <div id="pdf-modal" class="fixed inset-0 z-50 hidden bg-slate-200 overflow-y-auto p-3">
-    <div class="max-w-2xl mx-auto">
-      <div class="flex gap-2 mb-3">
-        <button onclick="window.print()" class="btn-primary px-4 py-2.5 text-xs font-bold">Imprimir / Guardar PDF</button>
+    <div class="max-w-lg mx-auto">
+      <div class="flex gap-2 mb-3 flex-wrap">
+        <button id="pdf-print-btn" onclick="window.print()" class="btn-primary px-4 py-2.5 text-xs font-bold">Imprimir / Guardar PDF</button>
+        <button id="pdf-share-btn" onclick="shareCapture()" class="btn-wa px-4 py-2.5 text-xs font-bold hidden">Compartir / Enviar captura</button>
         <button onclick="closePDFModal()" class="btn-secondary px-4 py-2.5 text-xs font-bold">Volver a la app</button>
       </div>
-      <div id="pdf-modal-content" class="bg-white rounded-2xl shadow-md p-4"></div>
+      <div id="pdf-modal-content" class="bg-white rounded-2xl shadow-md p-3"></div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'redondilla_diario_v11';
+    const STORAGE_KEY = 'redondilla_diario_v12';
     const DEFAULT_RULES = `Las Normas serán las siguientes en la REDONDILLA.
 
 1. Ser Muy Responsable. Puntual, Aquí todos somos Importantes.
@@ -503,7 +503,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
     function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
     function loadState(){
       try{
-        const r=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('redondilla_diario_v10');
+        const r=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('redondilla_diario_v11')||localStorage.getItem('redondilla_diario_v10');
         if(!r) return;
         const p=JSON.parse(r);
         if(p&&p.config&&Array.isArray(p.players)){
@@ -551,33 +551,13 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       let g=0;
 
       if (freq === 'semanal') {
-        while (dates.length < count && g < 300) {
-          g++;
-          const iso = formatDateISO(cur);
-          if (!fer.has(iso)) dates.push(iso);
-          cur.setDate(cur.getDate() + 7);
-        }
+        while (dates.length < count && g < 300) { g++; const iso = formatDateISO(cur); if (!fer.has(iso)) dates.push(iso); cur.setDate(cur.getDate() + 7); }
       } else if (freq === 'quincenal') {
-        while (dates.length < count && g < 600) {
-          g++;
-          const iso = formatDateISO(cur);
-          if (!fer.has(iso)) dates.push(iso);
-          cur.setDate(cur.getDate() + 15);
-        }
+        while (dates.length < count && g < 600) { g++; const iso = formatDateISO(cur); if (!fer.has(iso)) dates.push(iso); cur.setDate(cur.getDate() + 15); }
       } else if (freq === 'mensual') {
-        while (dates.length < count && g < 600) {
-          g++;
-          const iso = formatDateISO(cur);
-          if (!fer.has(iso)) dates.push(iso);
-          cur.setMonth(cur.getMonth() + 1);
-        }
+        while (dates.length < count && g < 600) { g++; const iso = formatDateISO(cur); if (!fer.has(iso)) dates.push(iso); cur.setMonth(cur.getMonth() + 1); }
       } else {
-        while(dates.length<count&&g<2000){
-          g++;
-          const iso=formatDateISO(cur);
-          if(cur.getDay()!==0&&!fer.has(iso)) dates.push(iso);
-          cur.setDate(cur.getDate()+1);
-        }
+        while(dates.length<count&&g<2000){ g++; const iso=formatDateISO(cur); if(cur.getDay()!==0&&!fer.has(iso)) dates.push(iso); cur.setDate(cur.getDate()+1); }
       }
       return dates;
     }
@@ -643,22 +623,9 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
         const due = item.dueTodayCents;
         if (acc0 < target0) {
           const need = target0 - acc0;
-          if (due <= need) {
-            allocations[p.id] = [{ targetId: id0, amountCents: due }];
-            assignment[p.id] = id0;
-            acc0 += due;
-          } else {
-            allocations[p.id] = [
-              { targetId: id0, amountCents: need },
-              { targetId: id1, amountCents: due - need }
-            ];
-            assignment[p.id] = id0;
-            acc0 += need;
-          }
-        } else {
-          allocations[p.id] = [{ targetId: id1, amountCents: due }];
-          assignment[p.id] = id1;
-        }
+          if (due <= need) { allocations[p.id] = [{ targetId: id0, amountCents: due }]; assignment[p.id] = id0; acc0 += due; }
+          else { allocations[p.id] = [{ targetId: id0, amountCents: need }, { targetId: id1, amountCents: due - need }]; assignment[p.id] = id0; acc0 += need; }
+        } else { allocations[p.id] = [{ targetId: id1, amountCents: due }]; assignment[p.id] = id1; }
       });
       return { allocations, assignment, exact: false };
     }
@@ -691,8 +658,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       let allocations={}, assignment={};
       if(isShared && shares.length === 2){
         const res = assignPayersExact(payers, shares);
-        allocations = res.allocations;
-        assignment = res.assignment;
+        allocations = res.allocations; assignment = res.assignment;
       } else if(shares[0] && shares[0].player){
         payers.forEach(function(item){
           allocations[item.player.id]=[{targetId:shares[0].player.id,amountCents:item.dueTodayCents}];
@@ -702,10 +668,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
 
       const dayPayments=state.payments[dateIso]||{};
       let recaudadoCents=0;
-      payers.forEach(function(item){
-        const rec=dayPayments[item.player.id];
-        if(rec) recaudadoCents+=getPaidCentsForRecord(rec,item.dueTodayCents);
-      });
+      payers.forEach(function(item){ const rec=dayPayments[item.player.id]; if(rec) recaudadoCents+=getPaidCentsForRecord(rec,item.dueTodayCents); });
       const faltaCents=Math.max(0, netoRecaudarCents - recaudadoCents);
 
       const turnInfo={
@@ -713,12 +676,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
         slots: selectedSlots.map(function(s){ return {slotId:s.slotId,playerId:s.playerId,isHalf:s.isHalf}; })
       };
 
-      return {
-        idx:idx, turnInfo:turnInfo, totalPotCents: totalPotCents,
-        excludedCents: totalPotCents - netoRecaudarCents,
-        netTotalCents: netoRecaudarCents, isShared: isShared, shares: shares, payers: payers,
-        allocations: allocations, assignment: assignment, recaudadoCents: recaudadoCents, faltaCents: faltaCents
-      };
+      return { idx:idx, turnInfo:turnInfo, totalPotCents: totalPotCents, excludedCents: totalPotCents - netoRecaudarCents, netTotalCents: netoRecaudarCents, isShared: isShared, shares: shares, payers: payers, allocations: allocations, assignment: assignment, recaudadoCents: recaudadoCents, faltaCents: faltaCents };
     }
 
     function switchTab(tab){ ['inicio','jugadores','calendario'].forEach(function(t){ const sec=document.getElementById('tab-'+t); const btn=document.getElementById('nav-'+t); if(sec) sec.classList.toggle('hidden',t!==tab); if(btn) btn.classList.toggle('active',t===tab); }); window.scrollTo({top:0,behavior:'smooth'}); }
@@ -738,15 +696,13 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
     function onBaseManoChange(){
       const sel = document.getElementById('cfg-base-mano');
       const wrap = document.getElementById('cfg-base-custom-wrap');
-      if(sel.value === 'custom') wrap.classList.remove('hidden');
-      else wrap.classList.add('hidden');
+      if(sel.value === 'custom') wrap.classList.remove('hidden'); else wrap.classList.add('hidden');
     }
 
     function saveConfig(){
       state.config.nombre=document.getElementById('cfg-nombre').value.trim()||'Redondilla Diario';
       const f=document.getElementById('cfg-fecha-inicio').value; if(f) state.config.fechaInicio=f;
       state.config.frecuencia = document.getElementById('cfg-frecuencia').value || 'diaria';
-
       const baseSel = document.getElementById('cfg-base-mano').value;
       if (baseSel === 'custom') {
         const customVal = Number(document.getElementById('cfg-base-custom').value);
@@ -754,7 +710,6 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       } else {
         state.config.baseMano = Number(baseSel) || 100;
       }
-
       ensureTurnsLength(); saveState(); renderAll(); showToast('Configuración guardada');
     }
 
@@ -783,14 +738,8 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       const bVal = String(state.config.baseMano || 100);
       const baseSel = document.getElementById('cfg-base-mano');
       const fixedOptions = ['100','150','200','250','300','500'];
-      if (fixedOptions.includes(bVal)) {
-        baseSel.value = bVal;
-        document.getElementById('cfg-base-custom-wrap').classList.add('hidden');
-      } else {
-        baseSel.value = 'custom';
-        document.getElementById('cfg-base-custom-wrap').classList.remove('hidden');
-        document.getElementById('cfg-base-custom').value = bVal;
-      }
+      if (fixedOptions.includes(bVal)) { baseSel.value = bVal; document.getElementById('cfg-base-custom-wrap').classList.add('hidden'); }
+      else { baseSel.value = 'custom'; document.getElementById('cfg-base-custom-wrap').classList.remove('hidden'); document.getElementById('cfg-base-custom').value = bVal; }
 
       document.getElementById('cfg-reglas').value=state.config.reglas||DEFAULT_RULES;
       const holidays=state.config.feriados||[];
@@ -827,18 +776,9 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       const totalManos=dates.length;
       const sep = '━━━━━━━━━━━━━━';
 
-      const lines = [
-        state.config.nombre.toUpperCase(),
-        'Mano ' + (calc.idx+1) + ' de ' + totalManos + ' · ' + formatDateNice(targetDate),
-        '',
-        'Pozo total: ' + formatMoneyFromCents(calc.totalPotCents),
-        'A recaudar hoy: ' + formatMoneyFromCents(calc.netTotalCents)
-      ];
+      const lines = [ state.config.nombre.toUpperCase(), 'Mano ' + (calc.idx+1) + ' de ' + totalManos + ' · ' + formatDateNice(targetDate), '', 'Pozo total: ' + formatMoneyFromCents(calc.totalPotCents), 'A recaudar hoy: ' + formatMoneyFromCents(calc.netTotalCents) ];
 
-      if(!calc.turnInfo.slots.length){
-        lines.push('', 'Beneficiario por asignar.');
-        return {text:lines.join('\n'), slots:[]};
-      }
+      if(!calc.turnInfo.slots.length){ lines.push('', 'Beneficiario por asignar.'); return {text:lines.join('\n'), slots:[]}; }
 
       if(!calc.isShared){
         const sh=calc.shares[0]; const p=sh?sh.player:null;
@@ -846,14 +786,9 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
         lines.push('', sep);
         lines.push('RECIBE · ' + (p?p.name.toUpperCase():'—'));
         lines.push('Total: ' + formatMoneyFromCents(sh.netTargetCents));
-        if(p && (p.metodoPago || p.cuenta || p.titular)){
-          if(p.metodoPago || p.cuenta) lines.push((p.metodoPago||'Yape / Plin') + ' · ' + (p.cuenta||p.phone||''));
-          if(p.titular) lines.push('Titular: ' + p.titular);
-        }
+        if(p && (p.metodoPago || p.cuenta || p.titular)){ if(p.metodoPago || p.cuenta) lines.push((p.metodoPago||'Yape / Plin') + ' · ' + (p.cuenta||p.phone||'')); if(p.titular) lines.push('Titular: ' + p.titular); }
         lines.push('', 'Aportan hoy:');
-        calc.payers.forEach(function(item){
-          lines.push('• ' + item.player.name + ' — ' + formatMoneyFromCents(item.dueTodayCents));
-        });
+        calc.payers.forEach(function(item){ lines.push('• ' + item.player.name + ' — ' + formatMoneyFromCents(item.dueTodayCents)); });
       } else {
         lines.push('', 'Los que reciben hoy no pagan su cuota.');
         calc.shares.forEach(function(sh){
@@ -861,24 +796,12 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
           lines.push('', sep);
           lines.push(p ? p.name.toUpperCase() : '—');
           lines.push('Recibe: ' + formatMoneyFromCents(sh.netTargetCents));
-          if(p && (p.metodoPago || p.cuenta || p.titular)){
-            if(p.metodoPago || p.cuenta) lines.push((p.metodoPago||'Yape / Plin') + ' · ' + (p.cuenta||p.phone||''));
-            if(p.titular) lines.push('Titular: ' + p.titular);
-          }
+          if(p && (p.metodoPago || p.cuenta || p.titular)){ if(p.metodoPago || p.cuenta) lines.push((p.metodoPago||'Yape / Plin') + ' · ' + (p.cuenta||p.phone||'')); if(p.titular) lines.push('Titular: ' + p.titular); }
           const ge=[];
-          calc.payers.forEach(function(item){
-            const allocs=calc.allocations[item.player.id]||[];
-            const found=allocs.find(function(a){ return a.targetId===(p?p.id:''); });
-            if(!found) return;
-            ge.push('• ' + item.player.name + ' — ' + formatMoneyFromCents(found.amountCents));
-          });
-          if(ge.length){
-            lines.push('', 'Le pagan:');
-            lines.push.apply(lines, ge);
-          }
+          calc.payers.forEach(function(item){ const allocs=calc.allocations[item.player.id]||[]; const found=allocs.find(function(a){ return a.targetId===(p?p.id:''); }); if(!found) return; ge.push('• ' + item.player.name + ' — ' + formatMoneyFromCents(found.amountCents)); });
+          if(ge.length){ lines.push('', 'Le pagan:'); lines.push.apply(lines, ge); }
         });
       }
-
       lines.push('', sep, 'Captura al grupo al completar.');
       return {text:lines.join('\n'), slots:calc.turnInfo.slots};
     }
@@ -893,26 +816,10 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       const totalManos=dates.length;
       const sep = '━━━━━━━━━━━━━━';
 
-      const lines = [
-        state.config.nombre.toUpperCase(),
-        'Resumen · Mano ' + (calc.idx+1) + ' de ' + totalManos,
-        formatDateNice(targetDate),
-        '',
-        'Pozo total: ' + formatMoneyFromCents(calc.totalPotCents),
-        'A recaudar hoy: ' + formatMoneyFromCents(calc.netTotalCents),
-        'Recaudado: ' + formatMoneyFromCents(calc.recaudadoCents),
-        'Falta: ' + formatMoneyFromCents(calc.faltaCents)
-      ];
+      const lines = [ state.config.nombre.toUpperCase(), 'Resumen · Mano ' + (calc.idx+1) + ' de ' + totalManos, formatDateNice(targetDate), '', 'Pozo total: ' + formatMoneyFromCents(calc.totalPotCents), 'A recaudar hoy: ' + formatMoneyFromCents(calc.netTotalCents), 'Recaudado: ' + formatMoneyFromCents(calc.recaudadoCents), 'Falta: ' + formatMoneyFromCents(calc.faltaCents) ];
 
-      if(calc.isShared){
-        lines.push('', 'Reciben:');
-        calc.shares.forEach(function(sh){
-          if(sh.player) lines.push('• ' + sh.player.name + ' — ' + formatMoneyFromCents(sh.netTargetCents));
-        });
-      } else if(calc.shares[0] && calc.shares[0].player){
-        lines.push('', 'Recibe:');
-        lines.push('• ' + calc.shares[0].player.name + ' — ' + formatMoneyFromCents(calc.shares[0].netTargetCents));
-      }
+      if(calc.isShared){ lines.push('', 'Reciben:'); calc.shares.forEach(function(sh){ if(sh.player) lines.push('• ' + sh.player.name + ' — ' + formatMoneyFromCents(sh.netTargetCents)); }); }
+      else if(calc.shares[0] && calc.shares[0].player){ lines.push('', 'Recibe:'); lines.push('• ' + calc.shares[0].player.name + ' — ' + formatMoneyFromCents(calc.shares[0].netTargetCents)); }
 
       const alDia=[],tarde=[],parciales=[],pendientes=[];
       calc.payers.forEach(function(item){
@@ -967,10 +874,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
     function assignTurnSlot(index,slotKey,slotId){
       ensureTurnsLength();
       state.turns[index][slotKey]=slotId;
-      if(slotKey==='slot1'&&slotId){
-        const sObj=getAllSlots().find(function(s){ return s.slotId===slotId; });
-        if(sObj&&!sObj.isHalf) state.turns[index].slot2='';
-      }
+      if(slotKey==='slot1'&&slotId){ const sObj=getAllSlots().find(function(s){ return s.slotId===slotId; }); if(sObj&&!sObj.isHalf) state.turns[index].slot2=''; }
       saveState(); renderAll();
     }
 
@@ -983,13 +887,8 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=arr[i]; arr[i]=arr[j]; arr[j]=tmp; } }
       shuffle(fullSlots); shuffle(halfSlots);
       state.turns = state.turns.map(function(){ return {slot1:'', slot2:''}; });
-      for (let i = 0; i < state.turns.length && halfSlots.length >= 2; i++) {
-        state.turns[i].slot1 = halfSlots.shift();
-        state.turns[i].slot2 = halfSlots.shift();
-      }
-      for (let i = 0; i < state.turns.length && fullSlots.length > 0; i++) {
-        if (!state.turns[i].slot1) state.turns[i].slot1 = fullSlots.shift();
-      }
+      for (let i = 0; i < state.turns.length && halfSlots.length >= 2; i++) { state.turns[i].slot1 = halfSlots.shift(); state.turns[i].slot2 = halfSlots.shift(); }
+      for (let i = 0; i < state.turns.length && fullSlots.length > 0; i++) { if (!state.turns[i].slot1) state.turns[i].slot1 = fullSlots.shift(); }
       saveState(); renderAll(); showToast('Sorteo listo: '+state.turns.length+' manos asignadas');
     }
 
@@ -1010,24 +909,17 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = 'redondilla-'+formatDateISO(new Date())+'.csv';
+      a.href = url; a.download = 'redondilla-'+formatDateISO(new Date())+'.csv';
       document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
       showToast('CSV descargado (abre en Excel)');
     }
 
     function importJSON(event){
-      const file=event.target.files?event.target.files[0]:null;
-      if(!file) return;
+      const file=event.target.files?event.target.files[0]:null; if(!file) return;
       const reader=new FileReader();
       reader.onload=function(e){
-        try{
-          const parsed=JSON.parse(e.target.result);
-          if(parsed&&parsed.config&&Array.isArray(parsed.players)){
-            state=parsed; if(!state.splits) state.splits={};
-            ensureTurnsLength(); saveState(); renderAll(); showToast('Respaldo restaurado');
-          } else showToast('Archivo JSON inválido');
-        }catch(err){ showToast('Error al leer el JSON'); }
+        try{ const parsed=JSON.parse(e.target.result); if(parsed&&parsed.config&&Array.isArray(parsed.players)){ state=parsed; if(!state.splits) state.splits={}; ensureTurnsLength(); saveState(); renderAll(); showToast('Respaldo restaurado'); } else showToast('Archivo JSON inválido'); }
+        catch(err){ showToast('Error al leer el JSON'); }
       };
       reader.readAsText(file); event.target.value='';
     }
@@ -1039,11 +931,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       let totalRecaudadoCents=0; const lateCounts={};
       Object.keys(state.payments||{}).forEach(function(dateIso){
         const dayObj=state.payments[dateIso]||{};
-        state.players.forEach(function(p){
-          const rec=dayObj[p.id]; if(!rec) return;
-          totalRecaudadoCents+=getPaidCentsForRecord(rec,getPlayerAmountCents(p));
-          if(rec.status==='tarde') lateCounts[p.name]=(lateCounts[p.name]||0)+1;
-        });
+        state.players.forEach(function(p){ const rec=dayObj[p.id]; if(!rec) return; totalRecaudadoCents+=getPaidCentsForRecord(rec,getPlayerAmountCents(p)); if(rec.status==='tarde') lateCounts[p.name]=(lateCounts[p.name]||0)+1; });
       });
       const entry={ id:uid(), nombre:state.config.nombre||'Redondilla', fechaInicio:dates[0]||state.config.fechaInicio, fechaFin:dates[dates.length-1]||state.config.fechaInicio, pozoDiario:getTotalPotCents()/100, totalRecaudado:fromCents(totalRecaudadoCents), players:state.players.map(function(p){ return {name:p.name,monto:getPlayerAmount(p)}; }), lateSummary:Object.entries(lateCounts).map(function(a){ return {name:a[0],count:a[1]}; }) };
       if(!Array.isArray(state.history)) state.history=[];
@@ -1073,13 +961,8 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       const titular=document.getElementById('player-titular').value.trim();
       if(!name) return showToast('Ingresa el nombre');
       if(!monto||monto<=0) return showToast('Ingresa un monto válido');
-      if(editId){
-        const idx=state.players.findIndex(function(p){ return p.id===editId; });
-        if(idx!==-1){ state.players[idx]=Object.assign({},state.players[idx],{name:name,phone:phone,monto:monto,metodoPago:metodoPago,cuenta:cuenta,titular:titular}); cancelEditPlayer(); showToast('Participante actualizado'); }
-      } else {
-        state.players.push({id:uid(),name:name,phone:phone,monto:monto,metodoPago:metodoPago,cuenta:cuenta,titular:titular});
-        showToast('Participante agregado');
-      }
+      if(editId){ const idx=state.players.findIndex(function(p){ return p.id===editId; }); if(idx!==-1){ state.players[idx]=Object.assign({},state.players[idx],{name:name,phone:phone,monto:monto,metodoPago:metodoPago,cuenta:cuenta,titular:titular}); cancelEditPlayer(); showToast('Participante actualizado'); } }
+      else { state.players.push({id:uid(),name:name,phone:phone,monto:monto,metodoPago:metodoPago,cuenta:cuenta,titular:titular}); showToast('Participante agregado'); }
       document.getElementById('player-name').value=''; document.getElementById('player-phone').value=''; document.getElementById('player-monto').value=''; document.getElementById('player-metodo').value='Yape'; document.getElementById('player-cuenta').value=''; document.getElementById('player-titular').value='';
       ensureTurnsLength(); saveState(); renderAll();
     }
@@ -1101,11 +984,9 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
     function deletePlayer(id){ state.players=state.players.filter(function(p){ return p.id!==id; }); ensureTurnsLength(); saveState(); renderAll(); showToast('Participante eliminado'); }
 
     function getPlayerLateStats(p){
-      let paidTotalCents = 0;
-      let lateCount = 0;
+      let paidTotalCents = 0; let lateCount = 0;
       Object.keys(state.payments || {}).forEach(function(dateIso){
-        const rec = (state.payments[dateIso] || {})[p.id];
-        if(!rec) return;
+        const rec = (state.payments[dateIso] || {})[p.id]; if(!rec) return;
         if(rec.status === 'pago' || rec.status === 'tarde') paidTotalCents += getPlayerAmountCents(p);
         else if(rec.status === 'parcial') paidTotalCents += toCents(rec.amountPaid || 0);
         if(rec.status === 'tarde') lateCount++;
@@ -1162,12 +1043,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       if(!state.payments[dateIso]) state.payments[dateIso]={};
       const ex=state.payments[dateIso][playerId]||{status:'falta',amountPaid:0,note:''};
       ex[field]=value; state.payments[dateIso][playerId]=ex; saveState();
-      if(field==='amountPaid'){
-        const calc=getDayCalculation(dateIso);
-        document.getElementById('cal-collected-label').textContent='Recaudado: '+formatMoneyFromCents(calc.recaudadoCents);
-        document.getElementById('cal-missing-label').textContent='Falta: '+formatMoneyFromCents(calc.faltaCents);
-        renderInicio();
-      }
+      if(field==='amountPaid'){ const calc=getDayCalculation(dateIso); document.getElementById('cal-collected-label').textContent='Recaudado: '+formatMoneyFromCents(calc.recaudadoCents); document.getElementById('cal-missing-label').textContent='Falta: '+formatMoneyFromCents(calc.faltaCents); renderInicio(); }
     }
 
     function renderCalendario(){
@@ -1223,11 +1099,9 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
 
     function setPayerSplit(dateIso,playerId,targetId){ if(!state.splits[dateIso]) state.splits[dateIso]={}; state.splits[dateIso][playerId]=targetId; saveState(); renderCalendario(); }
 
-    function generatePDF(){
+    function buildPDFHtml(){
       ensureTurnsLength();
       const dates=generateBusinessDates(state.turns.length);
-      if(!state.players.length) return showToast('Agrega participantes primero');
-
       const diasCortos = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 
       const rows = state.turns.map(function(t, i){
@@ -1241,29 +1115,27 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
         if(calc.shares.length === 0){
           namesHtml = '<span style="color:#94A3B8;font-weight:600;">Sin asignar</span>';
         } else {
-          const arr = calc.shares.map(function(sh){
-            return escapeHtml(sh.player ? sh.player.name : '—');
-          });
-          namesHtml = '<span class="nowrap-cell">' + arr.join(' <span style="color:#2563EB;font-weight:800;margin:0 3px;">/</span> ') + '</span>';
+          const arr = calc.shares.map(function(sh){ return escapeHtml(sh.player ? sh.player.name : '—'); });
+          namesHtml = '<span style="font-weight:700;color:#0F172A;line-height:1.25;">' + arr.join(' <span style="color:#2563EB;font-weight:800;">/</span> ') + '</span>';
         }
 
         let netHtml = '';
         if(calc.shares.length === 2){
           const n1 = formatMoneyFromCents(calc.shares[0].netTargetCents);
           const n2 = formatMoneyFromCents(calc.shares[1].netTargetCents);
-          netHtml = '<span class="nowrap-cell">' + n1 + ' <span style="color:#CBD5E1;font-weight:400;margin:0 3px;">/</span> ' + n2 + '</span>';
+          netHtml = '<span style="font-weight:800;color:#0F172A;white-space:nowrap;">' + n1 + ' <span style="color:#CBD5E1;font-weight:400;">/</span> ' + n2 + '</span>';
         } else if(calc.shares.length === 1){
-          netHtml = '<span class="nowrap-cell">' + formatMoneyFromCents(calc.shares[0].netTargetCents) + '</span>';
+          netHtml = '<span style="font-weight:800;color:#0F172A;white-space:nowrap;">' + formatMoneyFromCents(calc.shares[0].netTargetCents) + '</span>';
         } else {
           netHtml = '<span style="color:#94A3B8;">—</span>';
         }
 
         return '<tr style="background:'+bg+';">'
-          + '<td style="padding:12px 6px;border-bottom:1px solid #E2E8F0;font-weight:800;color:#1D4ED8;font-size:12px;white-space:nowrap;vertical-align:middle;">#'+(i+1)+'</td>'
-          + '<td style="padding:12px 6px;border-bottom:1px solid #E2E8F0;color:#1E40AF;font-weight:700;font-size:11.5px;white-space:nowrap;vertical-align:middle;">'+diaNombre+'</td>'
-          + '<td style="padding:12px 6px;border-bottom:1px solid #E2E8F0;color:#475569;font-size:11.5px;white-space:nowrap;vertical-align:middle;">'+formatDateNice(iso)+'</td>'
-          + '<td style="padding:12px 8px;border-bottom:1px solid #E2E8F0;font-size:11.5px;vertical-align:middle;white-space:nowrap;">'+namesHtml+'</td>'
-          + '<td style="padding:12px 6px;border-bottom:1px solid #E2E8F0;text-align:right;font-size:11.5px;vertical-align:middle;white-space:nowrap;">'+netHtml+'</td>'
+          + '<td style="padding:9px 4px;border-bottom:1px solid #E2E8F0;font-weight:800;color:#1D4ED8;font-size:11px;white-space:nowrap;vertical-align:middle;">#'+(i+1)+'</td>'
+          + '<td style="padding:9px 4px;border-bottom:1px solid #E2E8F0;color:#1E40AF;font-weight:700;font-size:11px;white-space:nowrap;vertical-align:middle;">'+diaNombre+'</td>'
+          + '<td style="padding:9px 4px;border-bottom:1px solid #E2E8F0;color:#475569;font-size:10px;white-space:nowrap;vertical-align:middle;">'+formatDateNice(iso)+'</td>'
+          + '<td style="padding:9px 5px;border-bottom:1px solid #E2E8F0;font-size:10.5px;vertical-align:middle;">'+namesHtml+'</td>'
+          + '<td style="padding:9px 4px;border-bottom:1px solid #E2E8F0;text-align:right;font-size:10.5px;vertical-align:middle;white-space:nowrap;">'+netHtml+'</td>'
           + '</tr>';
       }).join('');
 
@@ -1272,39 +1144,80 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       rawRules = rawRules.replace(/^REGLAS DE LA REDONDILLA\s*/i, '');
       const rulesFormatted = escapeHtml(rawRules).replace(/\n/g, '<br>');
 
-      const html = `
-        <div style="background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#FFF;padding:15px 18px;border-radius:12px;margin-bottom:14px;">
-          <h1 style="margin:0;font-size:17px;font-weight:800;">${escapeHtml(state.config.nombre)}</h1>
-          <p style="margin:5px 0 0;font-size:11px;opacity:0.92;">Inicio: ${formatShortDDMM(state.config.fechaInicio)} · Pozo: ${formatMoneyFromCents(getTotalPotCents())} · Base: ${formatMoneyFromCents(getBaseManoCents())} · ${state.turns.length} manos</p>
+      return `
+        <div style="background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#FFF;padding:14px 16px;border-radius:12px;margin-bottom:12px;">
+          <h1 style="margin:0;font-size:16px;font-weight:800;">${escapeHtml(state.config.nombre)}</h1>
+          <p style="margin:4px 0 0;font-size:10.5px;opacity:0.92;">Inicio: ${formatShortDDMM(state.config.fechaInicio)} · Pozo: ${formatMoneyFromCents(getTotalPotCents())} · Base: ${formatMoneyFromCents(getBaseManoCents())} · ${state.turns.length} manos</p>
         </div>
-        <div style="overflow-x:auto;">
-          <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px;min-width:480px;">
+        <div style="width:100%;overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:14px;table-layout:auto;">
             <thead>
               <tr>
-                <th style="text-align:left;padding:10px 6px;background:#EFF6FF;color:#1E40AF;font-size:10px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;white-space:nowrap;">Mano</th>
-                <th style="text-align:left;padding:10px 6px;background:#EFF6FF;color:#1E40AF;font-size:10px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;white-space:nowrap;">Día</th>
-                <th style="text-align:left;padding:10px 6px;background:#EFF6FF;color:#1E40AF;font-size:10px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;white-space:nowrap;">Fecha</th>
-                <th style="text-align:left;padding:10px 8px;background:#EFF6FF;color:#1E40AF;font-size:10px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;white-space:nowrap;">Participante</th>
-                <th style="text-align:right;padding:10px 6px;background:#EFF6FF;color:#1E40AF;font-size:10px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;white-space:nowrap;">Neto</th>
+                <th style="text-align:left;padding:8px 4px;background:#EFF6FF;color:#1E40AF;font-size:9px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;white-space:nowrap;">Mano</th>
+                <th style="text-align:left;padding:8px 4px;background:#EFF6FF;color:#1E40AF;font-size:9px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;white-space:nowrap;">Día</th>
+                <th style="text-align:left;padding:8px 4px;background:#EFF6FF;color:#1E40AF;font-size:9px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;white-space:nowrap;">Fecha</th>
+                <th style="text-align:left;padding:8px 5px;background:#EFF6FF;color:#1E40AF;font-size:9px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;">Participante</th>
+                <th style="text-align:right;padding:8px 4px;background:#EFF6FF;color:#1E40AF;font-size:9px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;white-space:nowrap;">Neto</th>
               </tr>
             </thead>
             <tbody>${rows}</tbody>
           </table>
         </div>
-        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:15px;font-size:11.5px;line-height:1.7;color:#334155;">
-          <strong style="color:#1E40AF;display:block;margin-bottom:8px;font-size:11px;letter-spacing:0.04em;">REGLAS DE LA REDONDILLA</strong>
+        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px;font-size:11px;line-height:1.65;color:#334155;">
+          <strong style="color:#1E40AF;display:block;margin-bottom:6px;font-size:10.5px;letter-spacing:0.04em;">REGLAS DE LA REDONDILLA</strong>
           ${rulesFormatted}
         </div>
       `;
+    }
 
-      document.getElementById('pdf-modal-content').innerHTML = html;
+    function buildPDFPlainText(){
+      ensureTurnsLength();
+      const dates=generateBusinessDates(state.turns.length);
+      const diasCortos = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+      const lines = [ state.config.nombre.toUpperCase(), 'Inicio: ' + formatShortDDMM(state.config.fechaInicio), 'Pozo: ' + formatMoneyFromCents(getTotalPotCents()) + ' · ' + state.turns.length + ' manos', '━━━━━━━━━━━━━━' ];
+      dates.forEach(function(iso, idx){
+        const d = parseDateLocal(iso);
+        const calc = getDayCalculation(iso);
+        const names = calc.shares.map(function(sh){ return sh.player ? sh.player.name : '—'; }).join(' / ') || 'Sin asignar';
+        const neto = calc.shares.map(function(sh){ return formatMoneyFromCents(sh.netTargetCents); }).join(' / ') || '—';
+        lines.push('#'+(idx+1)+' · ' + diasCortos[d.getDay()] + ' ' + formatShortDDMM(iso) + ' · ' + names + ' — ' + neto);
+      });
+      lines.push('', 'REGLAS DE LA REDONDILLA', '━━━━━━━━━━━━━━');
+      let rawRules = (state.config.reglas || DEFAULT_RULES).trim();
+      rawRules = rawRules.replace(/^NORMAS DE LA REDONDILLA\s*/i, '');
+      rawRules = rawRules.replace(/^REGLAS DE LA REDONDILLA\s*/i, '');
+      lines.push(rawRules);
+      return lines.join('\n');
+    }
+
+    function generatePDF(){
+      if(!state.players.length) return showToast('Agrega participantes primero');
+      document.getElementById('pdf-modal-content').innerHTML = buildPDFHtml();
+      document.getElementById('pdf-print-btn').classList.remove('hidden');
+      document.getElementById('pdf-share-btn').classList.add('hidden');
       document.getElementById('pdf-modal').classList.remove('hidden');
       window.scrollTo({top:0, behavior:'smooth'});
     }
 
-    function closePDFModal(){
-      document.getElementById('pdf-modal').classList.add('hidden');
+    function generateCapture(){
+      if(!state.players.length) return showToast('Agrega participantes primero');
+      document.getElementById('pdf-modal-content').innerHTML = buildPDFHtml();
+      document.getElementById('pdf-print-btn').classList.add('hidden');
+      document.getElementById('pdf-share-btn').classList.remove('hidden');
+      document.getElementById('pdf-modal').classList.remove('hidden');
+      window.scrollTo({top:0, behavior:'smooth'});
     }
+
+    function shareCapture(){
+      const text = buildPDFPlainText();
+      if (navigator.share) {
+        navigator.share({ title: state.config.nombre || 'Redondilla', text: text }).catch(function(){ copyTextFallback(text, 'Resumen copiado para enviar'); });
+      } else {
+        copyTextFallback(text, 'Resumen copiado para WhatsApp');
+      }
+    }
+
+    function closePDFModal(){ document.getElementById('pdf-modal').classList.add('hidden'); }
 
     function loadSampleData(){
       state.config.nombre='Redondilla Diciembre';
@@ -1332,10 +1245,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
 
     window.addEventListener('DOMContentLoaded', function(){
       loadState();
-      if (state.config.dark) {
-        document.body.classList.add('dark');
-        document.getElementById('theme-icon').textContent = '☀️';
-      }
+      if (state.config.dark) { document.body.classList.add('dark'); document.getElementById('theme-icon').textContent = '☀️'; }
       ensureTurnsLength();
       renderAll();
       renderHistory();
