@@ -272,3 +272,275 @@
 4. Si el pozo se comparte, se divide en partes iguales entre los beneficiarios.
 5. Los pagos se registran como: Pagó, Tarde, Parcial o Falta.
 6. El orden de las manos se sortea o se asigna manualmente.
+7. Al finalizar la ronda se archiva en el historial.`;
+
+    let state = { config: { nombre: 'Redondilla Diario', fechaInicio: new Date().toISOString().slice(0,10), feriados: [], reglas: DEFAULT_RULES }, players: [], turns: [], payments: {}, splits: {}, selectedDate: null, history: [] };
+
+    function uid(){ return 'id_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+    function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
+    function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY); if(!r) return; const p=JSON.parse(r); if(p&&p.config&&Array.isArray(p.players)){ state=Object.assign(state,p); if(!state.splits) state.splits={}; if(!state.payments) state.payments={}; if(!Array.isArray(state.history)) state.history=[]; } }catch(e){} }
+    function toCents(v){ const n=Number(v); return isFinite(n)?Math.round(n*100):0; }
+    function fromCents(c){ return Math.round(c)/100; }
+    function formatMoney(v){ return 'S/ '+Number(v||0).toFixed(2); }
+    function formatMoneyFromCents(c){ return 'S/ '+(Math.round(c||0)/100).toFixed(2); }
+    function formatDateISO(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+    function parseDateLocal(iso){ const a=iso.split('-').map(Number); return new Date(a[0],a[1]-1,a[2]); }
+    function formatDateNice(iso){ const d=parseDateLocal(iso); const m=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']; return d.getDate()+' '+m[d.getMonth()]+' '+d.getFullYear(); }
+    function formatDateLong(iso){ const d=parseDateLocal(iso); const ds=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado']; const ms=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']; return ds[d.getDay()]+' '+d.getDate()+' de '+ms[d.getMonth()]; }
+    function formatShortDDMM(iso){ if(!iso) return '--/--'; const d=parseDateLocal(iso); return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'); }
+    function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+    function generateBusinessDates(count){ const dates=[]; if(!count||count<=0) return dates; const fer=new Set(state.config.feriados||[]); let cur=parseDateLocal(state.config.fechaInicio||formatDateISO(new Date())); let g=0; while(dates.length<count&&g<2000){ g++; const iso=formatDateISO(cur); if(cur.getDay()!==0&&!fer.has(iso)) dates.push(iso); cur.setDate(cur.getDate()+1); } return dates; }
+    function getPlayerAmountCents(p){ return toCents(p.monto||0); }
+    function getPlayerAmount(p){ return fromCents(getPlayerAmountCents(p)); }
+    function getTotalPotCents(){ return state.players.reduce(function(a,p){ return a+getPlayerAmountCents(p); },0); }
+    function ensureTurnsLength(){ const n=state.players.length; while(state.turns.length<n) state.turns.push({slot1:'',slot2:''}); if(state.turns.length>n) state.turns.length=n; }
+    function getAllSlots(){ const s=[]; state.players.forEach(function(p){ const c=getPlayerAmountCents(p); if(c<=0) return; if(c>=100){ s.push({slotId:'full_'+p.id,playerId:p.id,label:p.name+' — '+formatMoneyFromCents(c),isHalf:false,shareCents:c,fullCents:c}); } else { s.push({slotId:'half_'+p.id,playerId:p.id,label:p.name+' (medio turno) — '+formatMoneyFromCents(c),isHalf:true,shareCents:c,fullCents:c*2}); } }); return s; }
+    function getHandsSummaryText(p){ const c=getPlayerAmountCents(p); return c>=100 ? formatMoneyFromCents(c)+' · turno completo' : formatMoneyFromCents(c)+' · medio turno (2× = '+formatMoneyFromCents(c*2)+')'; }
+    function getHandsCountLabel(e){ return toCents(e)>=100?'turno completo':'medio turno'; }
+    function getPaidCentsForRecord(rec,exp){ if(!rec) return 0; const st=rec.status||'falta'; if(st==='pago'||st==='tarde') return exp; if(st==='falta') return 0; return Math.max(0,Math.min(exp,toCents(rec.amountPaid||0))); }
+
+    function getDayCalculation(dateIso){
+      ensureTurnsLength();
+      const dates=generateBusinessDates(state.turns.length);
+      const idx=Math.max(0,dates.indexOf(dateIso));
+      const turn=state.turns[idx]||{slot1:'',slot2:''};
+      const allSlots=getAllSlots();
+      const selectedSlots=[turn.slot1,turn.slot2].filter(Boolean).map(function(id){ return allSlots.find(function(s){ return s.slotId===id; }); }).filter(Boolean);
+      const totalPotCents=getTotalPotCents();
+      const activePlayerIds=new Set(selectedSlots.map(function(s){ return s.playerId; }));
+      const isShared=selectedSlots.length===2;
+      const shares=selectedSlots.map(function(s){ const p=state.players.find(function(x){ return x.id===s.playerId; })||null; return {player:p,slot:s}; });
+      const payers=state.players.filter(function(p){ return !activePlayerIds.has(p.id); }).map(function(p){ const c=getPlayerAmountCents(p); return {player:p,dueTodayCents:c,dueToday:fromCents(c),excludedCents:0}; });
+      const allocations={}, assignment={};
+      if(isShared&&shares.length===2){
+        const totalDue=payers.reduce(function(a,b){ return a+b.dueTodayCents; },0);
+        const halfTarget=Math.floor(totalDue/2); let acc=0;
+        payers.forEach(function(item){ const p=item.player; const saved=(state.splits&&state.splits[dateIso]&&state.splits[dateIso][p.id])||'';
+          if(saved){ const ben=shares.find(function(sh){ return sh.player&&sh.player.id===saved; })||shares[0]; allocations[p.id]=[{targetId:ben.player?ben.player.id:'',amountCents:item.dueTodayCents}]; assignment[p.id]=ben.player?ben.player.id:''; return; }
+          if(acc<halfTarget&&shares[0].player){ allocations[p.id]=[{targetId:shares[0].player.id,amountCents:item.dueTodayCents}]; assignment[p.id]=shares[0].player.id; acc+=item.dueTodayCents; }
+          else if(shares[1].player){ allocations[p.id]=[{targetId:shares[1].player.id,amountCents:item.dueTodayCents}]; assignment[p.id]=shares[1].player.id; }
+        });
+      } else if(shares[0]&&shares[0].player){ payers.forEach(function(item){ allocations[item.player.id]=[{targetId:shares[0].player.id,amountCents:item.dueTodayCents}]; assignment[item.player.id]=shares[0].player.id; }); }
+      const dayPayments=state.payments[dateIso]||{};
+      let recaudadoCents=0;
+      payers.forEach(function(item){ const rec=dayPayments[item.player.id]; if(rec) recaudadoCents+=getPaidCentsForRecord(rec,item.dueTodayCents); });
+      const faltaCents=Math.max(0,totalPotCents-recaudadoCents);
+      const turnInfo={ title:selectedSlots.length?selectedSlots.map(function(s){ return s.label.replace(/\s—.*/,''); }).join(' + '):'Sin asignar', slots:selectedSlots.map(function(s){ return {slotId:s.slotId,playerId:s.playerId,isHalf:s.isHalf}; }) };
+      return {idx:idx,turnInfo:turnInfo,totalPotCents:totalPotCents,isShared:isShared,shares:shares,payers:payers,allocations:allocations,assignment:assignment,recaudadoCents:recaudadoCents,faltaCents:faltaCents};
+    }
+
+    function switchTab(tab){ ['inicio','jugadores','calendario'].forEach(function(t){ const sec=document.getElementById('tab-'+t); const btn=document.getElementById('nav-'+t); if(sec) sec.classList.toggle('hidden',t!==tab); if(btn) btn.classList.toggle('active',t===tab); }); window.scrollTo({top:0,behavior:'smooth'}); }
+    let toastTimer=null;
+    function showToast(msg){ const el=document.getElementById('toast'); if(!el) return; el.textContent=msg; el.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.add('hidden'); },2200); }
+    function copyTextFallback(text,okMsg){ if(!text) return; if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){ showToast(okMsg||'Copiado'); }).catch(function(){ fallbackCopy(text,okMsg); }); } else fallbackCopy(text,okMsg); }
+    function fallbackCopy(text,okMsg){ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); showToast(okMsg||'Copiado'); }catch(e){ showToast('No se pudo copiar'); } document.body.removeChild(ta); }
+    function buildWhatsAppUrl(phone,msg){ const c=(phone||'').replace(/\D/g,''); return (c?'https://wa.me/'+c+'?text=':'https://wa.me/?text=')+encodeURIComponent(msg||''); }
+
+    function saveConfig(){ state.config.nombre=document.getElementById('cfg-nombre').value.trim()||'Redondilla Diario'; const f=document.getElementById('cfg-fecha-inicio').value; if(f) state.config.fechaInicio=f; saveState(); renderAll(); showToast('Configuración guardada'); }
+    function saveRulesLive(v){ state.config.reglas=v; saveState(); }
+    function copyRules(){ copyTextFallback(state.config.reglas||DEFAULT_RULES,'Reglas copiadas'); }
+    function addHoliday(){ const i=document.getElementById('holiday-input'); const iso=i.value; if(!iso) return showToast('Elige una fecha'); if(!state.config.feriados.includes(iso)){ state.config.feriados.push(iso); saveState(); renderInicio(); showToast('Feriado agregado'); } i.value=''; }
+    function removeHoliday(iso){ state.config.feriados=(state.config.feriados||[]).filter(function(f){ return f!==iso; }); saveState(); renderInicio(); }
+
+    function renderBalanceAlert(id,calc){ const el=document.getElementById(id); if(!el) return; if(!calc.isShared){ el.classList.add('hidden'); return; } el.classList.remove('hidden'); el.textContent='Pozo compartido entre '+calc.shares[0].player.name+' y '+calc.shares[1].player.name+'.'; el.className='rounded-2xl p-3 text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100'; }
+
+    function renderInicio(){
+      ensureTurnsLength();
+      document.getElementById('cfg-nombre').value=state.config.nombre||'';
+      document.getElementById('cfg-fecha-inicio').value=state.config.fechaInicio||'';
+      document.getElementById('cfg-reglas').value=state.config.reglas||DEFAULT_RULES;
+      const holidays=state.config.feriados||[];
+      document.getElementById('holidays-list').innerHTML=holidays.map(function(h){ return '<span class="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-bold px-2 py-1 rounded-full">'+formatShortDDMM(h)+'<button onclick="removeHoliday(\''+h+'\')" class="text-amber-500 font-black">×</button></span>'; }).join('');
+      const dates=generateBusinessDates(state.turns.length);
+      document.getElementById('headerPotBadge').textContent='Pozo: '+formatMoneyFromCents(getTotalPotCents());
+      if(!dates.length){ document.getElementById('hero-date-label').textContent='Sin turnos activos'; document.getElementById('hero-turn-badge').textContent='Turno #—'; document.getElementById('hero-recipient').textContent='Sin asignar'; document.getElementById('metric-meta').textContent='S/ 0'; document.getElementById('metric-recaudado').textContent='S/ 0'; document.getElementById('metric-faltante').textContent='S/ 0'; document.getElementById('hero-progress-bar').style.width='0%'; document.getElementById('hero-progress-text').textContent='0% cubierto'; document.getElementById('hero-balance-alert').classList.add('hidden'); return; }
+      const targetDate=(state.selectedDate&&dates.includes(state.selectedDate))?state.selectedDate:dates[0];
+      if(!state.selectedDate) state.selectedDate=targetDate;
+      const calc=getDayCalculation(targetDate);
+      document.getElementById('hero-date-label').textContent=formatDateLong(targetDate);
+      document.getElementById('hero-turn-badge').textContent='Turno #'+(calc.idx+1);
+      document.getElementById('hero-recipient').textContent=calc.turnInfo.title;
+      document.getElementById('metric-meta').textContent=formatMoneyFromCents(calc.totalPotCents);
+      document.getElementById('metric-recaudado').textContent=formatMoneyFromCents(calc.recaudadoCents);
+      document.getElementById('metric-faltante').textContent=formatMoneyFromCents(calc.faltaCents);
+      const pct=calc.totalPotCents>0?Math.min(100,Math.round((calc.recaudadoCents/calc.totalPotCents)*100)):0;
+      document.getElementById('hero-progress-bar').style.width=pct+'%';
+      document.getElementById('hero-progress-text').textContent=pct+'% cubierto';
+      renderBalanceAlert('hero-balance-alert',calc);
+      const handBuilt=buildHandMessageForDate(targetDate);
+      document.getElementById('inicio-hand-wa-link').href='https://wa.me/?text='+encodeURIComponent(handBuilt.text);
+      const rep=buildDailyReportText(targetDate);
+      document.getElementById('inicio-summary-wa-link').href='https://wa.me/?text='+encodeURIComponent(rep);
+      document.getElementById('rules-wa-link').href='https://wa.me/?text='+encodeURIComponent(state.config.reglas||DEFAULT_RULES);
+    }
+
+    function buildHandMessageForDate(dateIso){
+      ensureTurnsLength();
+      const dates=generateBusinessDates(state.turns.length);
+      if(!dates.length) return {text:'Agrega participantes para generar el mensaje de la mano.',slots:[]};
+      const targetDate=(dateIso&&dates.includes(dateIso))?dateIso:dates[0];
+      const calc=getDayCalculation(targetDate);
+      const totalManos=dates.length;
+      const lines=['*'+state.config.nombre.toUpperCase()+'*','Mano '+(calc.idx+1)+'/'+totalManos+' · '+formatDateNice(targetDate),'Pozo total: *'+formatMoneyFromCents(calc.totalPotCents)+'*','_El que recibe no paga su cuota hoy_'];
+      if(!calc.turnInfo.slots.length){ lines.push(''); lines.push('Beneficiario por asignar en la pestaña Jugadores.'); return {text:lines.join('\n'),slots:[]}; }
+      if(!calc.isShared){ const sh=calc.shares[0]; const p=sh?sh.player:null; lines.push(''); lines.push('*Recibe · '+(p?p.name:calc.turnInfo.title)+'*'); if(p&&(p.cuenta||p.phone||p.titular)){ lines.push((p.metodoPago||'Yape / Plin')+': '+(p.cuenta||p.phone)+(p.titular?' · '+p.titular:'')); } else { lines.push('_Sin datos de pago registrados._'); } const aportan=calc.payers.map(function(item){ return '• '+item.player.name+' — '+formatMoneyFromCents(item.dueTodayCents); }); if(aportan.length){ lines.push(''); lines.push('*Pagan hoy*'); lines.push.apply(lines,aportan); } }
+      else { lines.push(''); lines.push('*Reciben · '+calc.shares.map(function(sh){ return sh.player?sh.player.name:'—'; }).join(' y ')+'*'); calc.shares.forEach(function(sh,i){ const p=sh.player; const ge=[]; calc.payers.forEach(function(item){ const allocs=calc.allocations[item.player.id]||[]; const found=allocs.find(function(a){ return a.targetId===(p?p.id:''); }); if(!found) return; ge.push('• '+item.player.name+' — '+formatMoneyFromCents(found.amountCents)); }); lines.push(''); lines.push('*0'+(i+1)+' · '+(p?p.name:'—')+'*'); if(p&&(p.cuenta||p.phone||p.titular)){ lines.push((p.metodoPago||'Yape / Plin')+': '+(p.cuenta||p.phone)+(p.titular?' · '+p.titular:'')); } if(ge.length){ lines.push('*Le pagan:*'); lines.push.apply(lines,ge); } }); }
+      lines.push(''); lines.push('Captura al grupo al completar.');
+      return {text:lines.join('\n'),slots:calc.turnInfo.slots};
+    }
+
+    function buildDailyReportText(dateIso){
+      ensureTurnsLength();
+      const dates=generateBusinessDates(state.turns.length);
+      if(!dates.length) return '';
+      const targetDate=(dateIso&&dates.includes(dateIso))?dateIso:dates[0];
+      const calc=getDayCalculation(targetDate);
+      const dayPayments=state.payments[targetDate]||{};
+      const totalManos=dates.length;
+      const lines=['*'+state.config.nombre.toUpperCase()+' — RESUMEN*','Mano '+(calc.idx+1)+'/'+totalManos+' · '+formatDateNice(targetDate),'Pozo total: '+formatMoneyFromCents(calc.totalPotCents),'Recaudado: '+formatMoneyFromCents(calc.recaudadoCents)+' · Falta: '+formatMoneyFromCents(calc.faltaCents)];
+      lines.push('Recibe: *'+calc.turnInfo.title+'*');
+      const alDia=[],tarde=[],parciales=[],pendientes=[];
+      calc.payers.forEach(function(item){ const p=item.player; const rec=dayPayments[p.id]||{status:'falta',note:''}; const paidCents=getPaidCentsForRecord(rec,item.dueTodayCents); const nota=rec.note?' · _'+rec.note+'_':''; if(rec.status==='pago') alDia.push('• '+p.name+' — '+formatMoneyFromCents(paidCents)+nota); else if(rec.status==='tarde') tarde.push('• '+p.name+' — '+formatMoneyFromCents(paidCents)+nota); else if(rec.status==='parcial') parciales.push('• '+p.name+' — '+formatMoneyFromCents(paidCents)+' (falta '+formatMoneyFromCents(Math.max(0,item.dueTodayCents-paidCents))+')'+nota); else pendientes.push('• '+p.name+' — '+formatMoneyFromCents(item.dueTodayCents)+nota); });
+      if(alDia.length){ lines.push(''); lines.push('*Al día ('+alDia.length+')*'); lines.push.apply(lines,alDia); }
+      if(tarde.length){ lines.push(''); lines.push('*Tarde ('+tarde.length+')*'); lines.push.apply(lines,tarde); }
+      if(parciales.length){ lines.push(''); lines.push('*Parciales ('+parciales.length+')*'); lines.push.apply(lines,parciales); }
+      if(pendientes.length){ lines.push(''); lines.push('*Pendientes ('+pendientes.length+')*'); lines.push.apply(lines,pendientes); }
+      return lines.join('\n');
+    }
+
+    function copyDailyReport(){ const t=buildDailyReportText(state.selectedDate); if(!t) return showToast('No hay turnos para reportar'); copyTextFallback(t,'Resumen copiado para WhatsApp'); }
+    function copyHandMessage(){ const b=buildHandMessageForDate(state.selectedDate); copyTextFallback(b.text,'Mensaje de la mano copiado'); }
+    function toggleHandEditPanel(){ const p=document.getElementById('cal-hand-edit-panel'); p.classList.toggle('hidden'); if(!p.classList.contains('hidden')) renderHandEditPanel(); }
+    function renderHandEditPanel(){ const panel=document.getElementById('cal-hand-edit-panel'); const dates=generateBusinessDates(state.turns.length); if(!dates.length) return; const calc=getDayCalculation(state.selectedDate); if(!calc.turnInfo.slots.length){ panel.innerHTML='<p class="text-[11px] text-slate-400">Asigna un beneficiario a este turno primero.</p>'; return; } const metodos=['Yape','Plin','Yape / Plin','BCP','Interbank','BBVA','Scotiabank','Otro banco / CCI']; panel.innerHTML=calc.turnInfo.slots.map(function(s){ const p=state.players.find(function(x){ return x.id===s.playerId; }); if(!p) return ''; const opts=metodos.map(function(m){ return '<option value="'+m+'"'+((p.metodoPago||'Yape')===m?' selected':'')+'>'+m+'</option>'; }).join(''); return '<div class="bg-blue-50/50 border border-blue-100 rounded-2xl p-3 space-y-2"><p class="text-[11px] font-bold text-blue-800">'+escapeHtml(p.name)+'</p><div class="grid grid-cols-2 gap-2"><select onchange="quickUpdatePlayerPay(\''+p.id+'\', \'metodoPago\', this.value)" class="fintech-input px-2.5 py-1.5 text-xs">'+opts+'</select><input type="text" value="'+escapeHtml(p.cuenta||'')+'" oninput="quickUpdatePlayerPay(\''+p.id+'\', \'cuenta\', this.value)" placeholder="N° o CCI" class="fintech-input px-2.5 py-1.5 text-xs"></div><input type="text" value="'+escapeHtml(p.titular||'')+'" oninput="quickUpdatePlayerPay(\''+p.id+'\', \'titular\', this.value)" placeholder="Titular de la cuenta" class="w-full fintech-input px-2.5 py-1.5 text-xs"></div>'; }).join(''); }
+    function quickUpdatePlayerPay(id,field,value){ const idx=state.players.findIndex(function(p){ return p.id===id; }); if(idx===-1) return; state.players[idx][field]=value; saveState(); const b=buildHandMessageForDate(state.selectedDate); document.getElementById('cal-hand-msg-preview').textContent=b.text; document.getElementById('cal-hand-wa-link').href='https://wa.me/?text='+encodeURIComponent(b.text); document.getElementById('inicio-hand-wa-link').href='https://wa.me/?text='+encodeURIComponent(b.text); renderJugadores(); }
+    function assignTurnSlot(index,slotKey,slotId){ ensureTurnsLength(); state.turns[index][slotKey]=slotId; if(slotKey==='slot1'&&slotId){ const sObj=getAllSlots().find(function(s){ return s.slotId===slotId; }); if(sObj&&!sObj.isHalf) state.turns[index].slot2=''; } saveState(); renderAll(); }
+
+    function randomizeTurns(){
+      ensureTurnsLength();
+      const allSlots=getAllSlots();
+      if(!allSlots.length) return showToast('Registra participantes primero');
+      const assigned=new Set();
+      state.turns.forEach(function(t){ if(t.slot1) assigned.add(t.slot1); if(t.slot2) assigned.add(t.slot2); });
+      const uFull=allSlots.filter(function(s){ return !assigned.has(s.slotId)&&!s.isHalf; }).map(function(s){ return s.slotId; });
+      const uHalf=allSlots.filter(function(s){ return !assigned.has(s.slotId)&&s.isHalf; }).map(function(s){ return s.slotId; });
+      if(!uFull.length&&!uHalf.length) return showToast('Todos los cupos ya están asignados');
+      function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=arr[i]; arr[i]=arr[j]; arr[j]=tmp; } }
+      shuffle(uFull); shuffle(uHalf);
+      let completed=0;
+      state.turns.forEach(function(t){ if(t.slot1&&!t.slot2){ const s1=allSlots.find(function(s){ return s.slotId===t.slot1; }); if(s1&&s1.isHalf&&uHalf.length){ t.slot2=uHalf.shift(); completed++; } } });
+      state.turns.forEach(function(t){ if(!t.slot1&&!t.slot2){ if(uFull.length){ t.slot1=uFull.shift(); completed++; } else if(uHalf.length){ t.slot1=uHalf.shift(); if(uHalf.length) t.slot2=uHalf.shift(); completed++; } } });
+      saveState(); renderAll(); showToast('Listo: '+completed+' turno(s) completado(s)');
+    }
+
+    function exportJSON(){ const s=JSON.stringify(state,null,2); const b=new Blob([s],{type:'application/json'}); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download='respaldo-redondilla-'+formatDateISO(new Date())+'.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u); showToast('Respaldo JSON descargado'); }
+    function importJSON(event){ const file=event.target.files?event.target.files[0]:null; if(!file) return; const reader=new FileReader(); reader.onload=function(e){ try{ const parsed=JSON.parse(e.target.result); if(parsed&&parsed.config&&Array.isArray(parsed.players)){ state=parsed; if(!state.splits) state.splits={}; ensureTurnsLength(); saveState(); renderAll(); showToast('Respaldo restaurado correctamente'); } else { showToast('Archivo JSON inválido'); } }catch(err){ showToast('Error al leer el JSON'); } }; reader.readAsText(file); event.target.value=''; }
+
+    function archiveCurrentRedondilla(){
+      if(!state.players.length) return showToast('No hay participantes para archivar');
+      ensureTurnsLength();
+      const dates=generateBusinessDates(state.turns.length);
+      let totalRecaudadoCents=0; const lateCounts={};
+      Object.keys(state.payments||{}).forEach(function(dateIso){ const dayObj=state.payments[dateIso]||{}; state.players.forEach(function(p){ const rec=dayObj[p.id]; if(!rec) return; totalRecaudadoCents+=getPaidCentsForRecord(rec,getPlayerAmountCents(p)); if(rec.status==='tarde') lateCounts[p.name]=(lateCounts[p.name]||0)+1; }); });
+      const entry={ id:uid(), nombre:state.config.nombre||'Redondilla', fechaInicio:dates[0]||state.config.fechaInicio, fechaFin:dates[dates.length-1]||state.config.fechaInicio, pozoDiario:getTotalPotCents()/100, totalRecaudado:fromCents(totalRecaudadoCents), players:state.players.map(function(p){ return {name:p.name,monto:getPlayerAmount(p)}; }), lateSummary:Object.entries(lateCounts).map(function(a){ return {name:a[0],count:a[1]}; }) };
+      if(!Array.isArray(state.history)) state.history=[];
+      state.history.unshift(entry); saveState(); renderHistory(); showToast('Redondilla guardada en historial');
+    }
+    function deleteHistoryEntry(id){ state.history=(state.history||[]).filter(function(h){ return h.id!==id; }); saveState(); renderHistory(); showToast('Registro eliminado'); }
+    function renderHistory(){ const list=document.getElementById('history-list'); const countEl=document.getElementById('history-count'); const items=state.history||[]; if(countEl) countEl.textContent=items.length; if(!list) return; if(!items.length){ list.innerHTML='<p class="text-[11px] text-slate-400 text-center py-2">Aún no hay redondillas archivadas.</p>'; return; } list.innerHTML=items.map(function(h){ const lateHtml=(h.lateSummary&&h.lateSummary.length)?h.lateSummary.map(function(l){ return '<span class="inline-block bg-amber-50 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded-full">'+escapeHtml(l.name)+' ('+l.count+'x)</span>'; }).join(' '):'<span class="text-[11px] text-emerald-600 font-semibold">Sin pagos tarde</span>'; const playersHtml=(h.players||[]).map(function(p){ return '<div class="flex justify-between text-[11px] py-1 border-b border-slate-100 last:border-0"><span class="text-slate-700 font-medium">'+escapeHtml(p.name)+'</span><span class="text-slate-900 font-bold">'+formatMoney(p.monto)+'</span></div>'; }).join(''); return '<details class="group bg-slate-50 border border-slate-900/[0.06] rounded-2xl overflow-hidden"><summary class="p-3.5 flex items-center justify-between gap-2 cursor-pointer list-none"><div class="min-w-0"><p class="text-xs font-bold text-slate-900 truncate">'+escapeHtml(h.nombre)+'</p><p class="text-[10px] text-slate-500 mt-0.5">'+formatShortDDMM(h.fechaInicio)+' – '+formatShortDDMM(h.fechaFin)+' · '+h.players.length+' jug.</p></div><div class="text-right shrink-0 flex items-center gap-2"><div><p class="text-xs font-extrabold text-blue-700">'+formatMoney(h.totalRecaudado)+'</p><p class="text-[9px] text-slate-400">recaudado</p></div><svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></div></summary><div class="px-3.5 pb-3.5 pt-2.5 border-t border-slate-200/60 space-y-2.5 bg-white"><div><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Participantes y montos</p><div>'+playersHtml+'</div></div><div><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pagos tarde</p><div class="flex flex-wrap gap-1">'+lateHtml+'</div></div><div class="flex justify-end pt-1"><button onclick="deleteHistoryEntry(\''+h.id+'\')" class="text-[11px] font-semibold text-rose-500">Eliminar del historial</button></div></div></details>'; }).join(''); }
+
+    function savePlayer(){
+      const editId=document.getElementById('player-edit-id').value;
+      const name=document.getElementById('player-name').value.trim();
+      const phone=document.getElementById('player-phone').value.trim().replace(/\s+/g,'');
+      const monto=Number(document.getElementById('player-monto').value);
+      const metodoPago=document.getElementById('player-metodo').value||'Yape';
+      const cuenta=document.getElementById('player-cuenta').value.trim();
+      const titular=document.getElementById('player-titular').value.trim();
+      if(!name) return showToast('Ingresa el nombre');
+      if(!monto||monto<=0) return showToast('Ingresa un monto válido');
+      if(editId){ const idx=state.players.findIndex(function(p){ return p.id===editId; }); if(idx!==-1){ state.players[idx]=Object.assign({},state.players[idx],{name:name,phone:phone,monto:monto,metodoPago:metodoPago,cuenta:cuenta,titular:titular}); cancelEditPlayer(); showToast('Participante actualizado'); } }
+      else { state.players.push({id:uid(),name:name,phone:phone,monto:monto,metodoPago:metodoPago,cuenta:cuenta,titular:titular}); showToast('Participante agregado'); }
+      document.getElementById('player-name').value=''; document.getElementById('player-phone').value=''; document.getElementById('player-monto').value=''; document.getElementById('player-metodo').value='Yape'; document.getElementById('player-cuenta').value=''; document.getElementById('player-titular').value='';
+      ensureTurnsLength(); saveState(); renderAll();
+    }
+    function editPlayer(id){ const p=state.players.find(function(x){ return x.id===id; }); if(!p) return; document.getElementById('player-edit-id').value=p.id; document.getElementById('player-name').value=p.name; document.getElementById('player-phone').value=p.phone||''; document.getElementById('player-monto').value=getPlayerAmount(p); document.getElementById('player-metodo').value=p.metodoPago||'Yape'; document.getElementById('player-cuenta').value=p.cuenta||''; document.getElementById('player-titular').value=p.titular||''; document.getElementById('form-player-title').textContent='Editar Participante'; document.getElementById('btn-save-player').textContent='Guardar cambios'; document.getElementById('btn-cancel-edit').classList.remove('hidden'); window.scrollTo({top:0,behavior:'smooth'}); }
+    function cancelEditPlayer(){ document.getElementById('player-edit-id').value=''; document.getElementById('player-name').value=''; document.getElementById('player-phone').value=''; document.getElementById('player-monto').value=''; document.getElementById('player-metodo').value='Yape'; document.getElementById('player-cuenta').value=''; document.getElementById('player-titular').value=''; document.getElementById('form-player-title').textContent='Nuevo Participante'; document.getElementById('btn-save-player').textContent='+ Agregar Participante'; document.getElementById('btn-cancel-edit').classList.add('hidden'); }
+    function deletePlayer(id){ state.players=state.players.filter(function(p){ return p.id!==id; }); ensureTurnsLength(); saveState(); renderAll(); showToast('Participante eliminado'); }
+
+    function renderJugadores(){
+      ensureTurnsLength();
+      document.getElementById('players-count').textContent=state.players.length;
+      document.getElementById('players-total-pot').textContent='Pozo: '+formatMoneyFromCents(getTotalPotCents());
+      const list=document.getElementById('players-list');
+      if(!state.players.length){ list.innerHTML='<p class="text-xs text-slate-400 text-center py-5">Aún no hay participantes. Agrega uno arriba o carga el ejemplo en Inicio.</p>'; }
+      else { list.innerHTML=state.players.map(function(p){ const waUrl=buildWhatsAppUrl(p.phone,'Hola '+p.name+', te escribo respecto a '+state.config.nombre+'.'); return '<div class="bg-slate-50 border border-slate-900/[0.05] rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><p class="text-sm font-bold text-slate-900 truncate">'+escapeHtml(p.name)+'</p><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 shrink-0">'+formatMoneyFromCents(getPlayerAmountCents(p))+'</span></div><p class="text-[11px] font-semibold text-blue-600 mt-0.5">'+getHandsSummaryText(p)+'</p><p class="text-[11px] text-slate-500 truncate">'+(p.cuenta?escapeHtml(p.metodoPago||'Yape')+': '+escapeHtml(p.cuenta):(p.phone?escapeHtml(p.phone):'Sin cuenta'))+(p.titular?' · '+escapeHtml(p.titular):'')+'</p></div><div class="flex items-center gap-1.5 shrink-0"><a href="'+waUrl+'" target="_blank" rel="noopener" class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center" title="WhatsApp"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2z"/></svg></a><button onclick="editPlayer(\''+p.id+'\')" class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-600 flex items-center justify-center" title="Editar"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6.232-6.232a2.5 2.5 0 113.536 3.536L12.536 14.536a2 2 0 01-.878.513L9 16l.951-2.658A2 2 0 0110.464 12.464L9 11z"/></svg></button><button onclick="deletePlayer(\''+p.id+'\')" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center" title="Eliminar"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button></div></div>'; }).join(''); }
+      const turnsEl=document.getElementById('turns-list');
+      if(!state.turns.length){ turnsEl.innerHTML='<p class="text-xs text-slate-400 text-center py-4">Agrega participantes para generar los turnos.</p>'; return; }
+      const dates=generateBusinessDates(state.turns.length);
+      const allSlots=getAllSlots();
+      const assignedIds=new Set(); state.turns.forEach(function(t){ if(t.slot1) assignedIds.add(t.slot1); if(t.slot2) assignedIds.add(t.slot2); });
+      turnsEl.innerHTML=state.turns.map(function(t,idx){ const cur1=t.slot1||''; const cur2=t.slot2||''; const s1Obj=allSlots.find(function(s){ return s.slotId===cur1; }); const show2=Boolean(s1Obj&&s1Obj.isHalf); const opts1=allSlots.filter(function(s){ return s.slotId===cur1||!assignedIds.has(s.slotId); }).map(function(s){ return '<option value="'+s.slotId+'"'+(s.slotId===cur1?' selected':'')+'>'+escapeHtml(s.label)+'</option>'; }).join(''); const opts2=show2?allSlots.filter(function(s){ return s.isHalf&&(s.slotId===cur2||!assignedIds.has(s.slotId)); }).map(function(s){ return '<option value="'+s.slotId+'"'+(s.slotId===cur2?' selected':'')+'>'+escapeHtml(s.label)+'</option>'; }).join(''):''; return '<div class="bg-slate-50 border border-slate-900/[0.05] rounded-2xl p-2.5 space-y-2"><div class="flex items-center gap-2.5"><div class="w-12 text-center shrink-0"><span class="block text-[11px] font-extrabold text-blue-700">#'+(idx+1)+'</span><span class="block text-[10px] font-semibold text-slate-500">'+formatShortDDMM(dates[idx])+'</span></div><select onchange="assignTurnSlot('+idx+', \'slot1\', this.value)" class="flex-1 fintech-input px-3 py-2 text-xs font-semibold"><option value="">— Sin asignar —</option>'+opts1+'</select></div>'+(show2?'<div class="flex items-center gap-2.5 pl-14"><select onchange="assignTurnSlot('+idx+', \'slot2\', this.value)" class="flex-1 fintech-input px-3 py-2 text-xs font-semibold border-dashed border-blue-300 bg-blue-50/40"><option value="">— 2° medio turno (opcional) —</option>'+opts2+'</select></div>':'')+'</div>'; }).join('');
+    }
+
+    function selectCalendarDate(iso){ state.selectedDate=iso; saveState(); renderCalendario(); renderInicio(); }
+    function setPaymentStatus(dateIso,playerId,status,expectedDue){ if(!state.payments[dateIso]) state.payments[dateIso]={}; const ex=state.payments[dateIso][playerId]||{}; let amountPaid=ex.amountPaid; if(status==='pago'||status==='tarde') amountPaid=expectedDue; else if(status==='parcial'&&(amountPaid===undefined||amountPaid===''||Number(amountPaid)>=expectedDue)) amountPaid=Math.round((expectedDue/2)*100)/100; else if(status==='falta') amountPaid=0; state.payments[dateIso][playerId]={status:status,amountPaid:amountPaid,note:ex.note||''}; saveState(); renderCalendario(); renderInicio(); }
+    function updatePaymentField(dateIso,playerId,field,value){ if(!state.payments[dateIso]) state.payments[dateIso]={}; const ex=state.payments[dateIso][playerId]||{status:'falta',amountPaid:0,note:''}; ex[field]=value; state.payments[dateIso][playerId]=ex; saveState(); if(field==='amountPaid'){ const calc=getDayCalculation(dateIso); document.getElementById('cal-collected-label').textContent='Recaudado: '+formatMoneyFromCents(calc.recaudadoCents); document.getElementById('cal-missing-label').textContent='Falta: '+formatMoneyFromCents(calc.faltaCents); renderInicio(); } }
+
+    function renderCalendario(){
+      ensureTurnsLength();
+      const dates=generateBusinessDates(state.turns.length);
+      const strip=document.getElementById('calendar-dates');
+      const list=document.getElementById('cal-participants-list');
+      if(!dates.length){ strip.innerHTML='<span class="text-xs text-slate-400">Agrega jugadores para ver el calendario.</span>'; document.getElementById('cal-day-label').textContent='Sin fechas'; document.getElementById('cal-recipient-name').textContent='—'; document.getElementById('cal-net-note').textContent=''; document.getElementById('cal-pot-total').textContent='S/ 0'; document.getElementById('cal-balance-alert').classList.add('hidden'); list.innerHTML=''; return; }
+      if(!state.selectedDate||!dates.includes(state.selectedDate)) state.selectedDate=dates[0];
+      strip.innerHTML=dates.map(function(iso,idx){ const active=iso===state.selectedDate; const d=parseDateLocal(iso); const dias=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']; return '<button onclick="selectCalendarDate(\''+iso+'\')" class="shrink-0 w-16 py-2.5 rounded-2xl border text-center transition-all '+(active?'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-600/25':'bg-slate-50 text-slate-700 border-slate-200/70')+'"><span class="block text-[10px] font-semibold '+(active?'text-blue-100':'text-slate-400')+'">'+dias[d.getDay()]+'</span><span class="block text-sm font-extrabold leading-tight mt-0.5">'+d.getDate()+'</span><span class="block text-[9px] font-bold '+(active?'text-blue-100':'text-slate-400')+'">#'+(idx+1)+'</span></button>'; }).join('');
+      const calc=getDayCalculation(state.selectedDate);
+      document.getElementById('cal-day-label').textContent=formatDateLong(state.selectedDate)+' · Turno #'+(calc.idx+1);
+      document.getElementById('cal-recipient-name').textContent=calc.turnInfo.slots.length?calc.turnInfo.title:'Sin asignar';
+      document.getElementById('cal-net-note').textContent=calc.isShared?'Pozo compartido entre '+calc.shares[0].player.name+' y '+calc.shares[1].player.name:'El que recibe no paga su cuota hoy';
+      document.getElementById('cal-pot-total').textContent=formatMoneyFromCents(calc.totalPotCents);
+      document.getElementById('cal-collected-label').textContent='Recaudado: '+formatMoneyFromCents(calc.recaudadoCents);
+      document.getElementById('cal-missing-label').textContent='Falta: '+formatMoneyFromCents(calc.faltaCents);
+      renderBalanceAlert('cal-balance-alert',calc);
+      const repText=buildDailyReportText(state.selectedDate);
+      document.getElementById('cal-summary-wa-link').href='https://wa.me/?text='+encodeURIComponent(repText);
+      const handBuilt=buildHandMessageForDate(state.selectedDate);
+      document.getElementById('cal-hand-msg-preview').textContent=handBuilt.text;
+      document.getElementById('cal-hand-wa-link').href='https://wa.me/?text='+encodeURIComponent(handBuilt.text);
+      const dayPayments=state.payments[state.selectedDate]||{};
+      list.innerHTML=calc.payers.map(function(item){ const p=item.player; const expectedCents=item.dueTodayCents; const expected=item.dueToday; const rec=dayPayments[p.id]||{status:'falta',amountPaid:0,note:''}; const st=rec.status||'falta'; const paidVal=rec.amountPaid!==undefined?rec.amountPaid:0; const handsLabel=getHandsCountLabel(expected); const notaTxt=rec.note?' (Nota: '+rec.note+')':''; const allocs=calc.allocations[p.id]||[]; const isSplitPayer=calc.isShared&&allocs.length>1; const savedManual=(state.splits&&state.splits[state.selectedDate]&&state.splits[state.selectedDate][p.id])||''; const targetId=calc.assignment[p.id]; const targetBeneficiary=state.players.find(function(x){ return x.id===targetId; }); const splitSummaryBadge=isSplitPayer?'<p class="text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-xl px-2.5 py-1 inline-block">'+allocs.map(function(a){ const ben=state.players.find(function(x){ return x.id===a.targetId; }); return formatMoneyFromCents(a.amountCents)+' a '+escapeHtml(ben?ben.name:'—'); }).join(' · ')+'</p>':''; const splitSelector=calc.isShared?'<select onchange="setPayerSplit(\''+state.selectedDate+'\', \''+p.id+'\', this.value)" class="fintech-input px-2.5 py-1 text-[11px] font-bold text-blue-700 bg-blue-50/70 border-blue-200"><option value="" '+(!savedManual?'selected':'')+'>Balance automático</option>'+calc.shares.map(function(sh){ return '<option value="'+(sh.player?sh.player.id:'')+'" '+(savedManual===(sh.player?sh.player.id:'')?'selected':'')+'>Todo a '+escapeHtml(sh.player?sh.player.name:'—')+'</option>'; }).join('')+'</select>':''; const targetText=isSplitPayer?allocs.map(function(a){ const ben=state.players.find(function(x){ return x.id===a.targetId; }); return '*'+formatMoneyFromCents(a.amountCents)+'* a *'+(ben?ben.name:'—')+'*'; }).join(' y '):(targetBeneficiary?'depositar a *'+targetBeneficiary.name+'*':''); let waMsg=''; if(st==='pago') waMsg='¡Hola '+p.name+'! Confirmado tu pago de hoy ('+formatDateNice(state.selectedDate)+') por *'+formatMoneyFromCents(toCents(paidVal||expected))+'* ('+handsLabel+')'+(targetText?' ('+targetText+')':'')+' en '+state.config.nombre+'.'+notaTxt+' ¡Gracias por tu puntualidad!'; else if(st==='tarde') waMsg='Hola '+p.name+', registramos tu pago de *'+formatMoneyFromCents(toCents(paidVal||expected))+'* ('+handsLabel+', marcado como Tarde) del '+formatDateNice(state.selectedDate)+' en '+state.config.nombre+'.'+notaTxt+' ¡Gracias!'; else if(st==='parcial') waMsg='Hola '+p.name+', registramos un abono parcial de *'+formatMoney(paidVal)+'* en '+state.config.nombre+' ('+formatDateNice(state.selectedDate)+'). Tu cuota hoy es *'+formatMoneyFromCents(expectedCents)+'* ('+handsLabel+'), queda pendiente *'+formatMoneyFromCents(Math.max(0,expectedCents-toCents(paidVal)))+'*.'+notaTxt; else waMsg='Hola '+p.name+', te recuerdo tu cuota de hoy ('+formatDateNice(state.selectedDate)+') de la redondilla *'+state.config.nombre+'* por *'+formatMoneyFromCents(expectedCents)+'* ('+handsLabel+')'+(targetText?', '+targetText:'')+'. Cuando realices tu pago me pasas el comprobante por favor. ¡Gracias!'; const waUrl=buildWhatsAppUrl(p.phone,waMsg); return '<div class="fintech-card p-4 space-y-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0 space-y-1"><p class="text-sm font-bold text-slate-900 truncate">'+escapeHtml(p.name)+'</p><p class="text-[11px] text-slate-500">Cuota hoy: <span class="font-bold text-slate-700">'+formatMoneyFromCents(expectedCents)+'</span>'+(item.excludedCents>0?' <span class="text-emerald-600">(descontado '+formatMoneyFromCents(item.excludedCents)+')</span>':'')+'</p>'+splitSummaryBadge+splitSelector+'</div><a href="'+waUrl+'" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-[11px] font-bold flex items-center gap-1 shrink-0">WhatsApp</a></div><div class="grid grid-cols-4 gap-1.5"><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'pago\', '+expected+')" class="pill-btn '+(st==='pago'?'active-pago':'')+'">Pagó</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'tarde\', '+expected+')" class="pill-btn '+(st==='tarde'?'active-tarde':'')+'">Tarde</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'parcial\', '+expected+')" class="pill-btn '+(st==='parcial'?'active-parcial':'')+'">Parcial</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'falta\', '+expected+')" class="pill-btn '+(st==='falta'?'active-falta':'')+'">Falta</button></div><div class="grid grid-cols-3 gap-2"><div><label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Pagado (S/)</label><input type="number" step="0.01" min="0" value="'+paidVal+'" oninput="updatePaymentField(\''+state.selectedDate+'\', \''+p.id+'\', \'amountPaid\', this.value)" class="w-full fintech-input px-2.5 py-1.5 text-xs font-bold"></div><div class="col-span-2"><label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Nota / N° operación</label><input type="text" value="'+escapeHtml(rec.note||'')+'" oninput="updatePaymentField(\''+state.selectedDate+'\', \''+p.id+'\', \'note\', this.value)" placeholder="Ej. Yape op 123456" class="w-full fintech-input px-2.5 py-1.5 text-xs"></div></div></div>'; }).join('');
+    }
+
+    function setPayerSplit(dateIso,playerId,targetId){ if(!state.splits[dateIso]) state.splits[dateIso]={}; state.splits[dateIso][playerId]=targetId; saveState(); renderCalendario(); }
+
+    function generatePDF(){
+      ensureTurnsLength();
+      const dates=generateBusinessDates(state.turns.length);
+      if(!state.players.length) return showToast('Agrega participantes primero');
+      const rows=state.turns.map(function(t,i){ const calc=getDayCalculation(dates[i]); const bg=i%2===0?'#FFFFFF':'#F8FAFC'; return '<tr style="background:'+bg+';"><td style="padding:10px 12px;border-bottom:1px solid #E2E8F0;font-weight:700;color:#1D4ED8;">#'+(i+1)+'</td><td style="padding:10px 12px;border-bottom:1px solid #E2E8F0;color:#334155;">'+formatDateNice(dates[i])+'</td><td style="padding:10px 12px;border-bottom:1px solid #E2E8F0;font-weight:600;color:#0F172A;">'+escapeHtml(calc.turnInfo.title)+'</td><td style="padding:10px 12px;border-bottom:1px solid #E2E8F0;text-align:right;font-weight:700;color:#0F172A;">'+formatMoneyFromCents(calc.totalPotCents)+'</td></tr>'; }).join('');
+      const rulesFormatted=escapeHtml(state.config.reglas||DEFAULT_RULES).replace(/\n/g,'<br>');
+      const win=window.open('','_blank'); if(!win) return showToast('Permite las ventanas emergentes para ver el PDF');
+      win.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>'+escapeHtml(state.config.nombre)+' — Lista Oficial</title><style>body{font-family:Segoe UI,system-ui,sans-serif;color:#0F172A;margin:0;padding:28px;background:#F1F5F9;}.sheet{max-width:720px;margin:0 auto;background:#FFF;border-radius:16px;padding:28px;box-shadow:0 10px 30px rgba(15,23,42,0.08);}.header{background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#FFF;padding:20px 24px;border-radius:12px;margin-bottom:20px;}table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;}th{text-align:left;padding:10px 12px;background:#EFF6FF;color:#1E40AF;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;border-bottom:2px solid #BFDBFE;}.rules{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:16px;font-size:12px;line-height:1.6;color:#334155;}.print-btn{display:inline-block;margin-bottom:16px;padding:10px 18px;background:#2563EB;color:#FFF;border:none;border-radius:10px;font-weight:700;cursor:pointer;}@media print{body{background:#FFF;padding:0;}.sheet{box-shadow:none;}.print-btn{display:none;}}</style></head><body><div class="sheet"><button class="print-btn" onclick="window.print()">Imprimir / Guardar como PDF</button><div class="header"><h1 style="margin:0;font-size:20px;">'+escapeHtml(state.config.nombre)+'</h1><p style="margin:6px 0 0;font-size:12px;opacity:0.9;">Inicio: '+formatShortDDMM(state.config.fechaInicio)+' &nbsp;·&nbsp; Pozo base: '+formatMoneyFromCents(getTotalPotCents())+' &nbsp;·&nbsp; Sin domingos'+(state.config.feriados.length?' ni feriados ('+state.config.feriados.map(formatShortDDMM).join(', ')+')':'')+'</p></div><table><thead><tr><th>Turno</th><th>Fecha</th><th>Participante</th><th style="text-align:right;">Pozo del día</th></tr></thead><tbody>'+rows+'</tbody></table><div class="rules"><strong style="color:#1E40AF;display:block;margin-bottom:6px;">REGLAS DE LA REDONDILLA</strong>'+rulesFormatted+'</div></div></body></html>');
+      win.document.close();
+    }
+
+    function loadSampleData(){
+      state.config.nombre='Redondilla Diciembre'; state.config.fechaInicio=formatDateISO(new Date()); state.config.feriados=['2026-12-25']; state.config.reglas=DEFAULT_RULES;
+      state.players=[{id:'p1',name:'Daniela Vargas',phone:'51900000001',metodoPago:'Yape / Plin',cuenta:'900000001',titular:'Daniela V.',monto:100},{id:'p2',name:'Alimer Adams',phone:'51900000002',metodoPago:'Yape',cuenta:'900000002',titular:'Alimer A.',monto:200},{id:'p3',name:'Ricardo Vargas',phone:'51900000003',metodoPago:'BCP',cuenta:'191-12345678-0-11',titular:'Ricardo V.',monto:250},{id:'p4',name:'Yeús Blanco',phone:'51900000004',metodoPago:'Plin',cuenta:'900000004',titular:'Yeis Blanco M.',monto:300},{id:'p5',name:'José Maita',phone:'51900000005',metodoPago:'Interbank',cuenta:'200-300400500',titular:'José M.',monto:100},{id:'p6',name:'Jecler Colina',phone:'51900000006',metodoPago:'Yape',cuenta:'900000006',titular:'Jecler C.',monto:150},{id:'p7',name:'Luis Elías',phone:'51900000007',metodoPago:'Yape / Plin',cuenta:'900000007',titular:'Luis E.',monto:50},{id:'p8',name:'Orlando Quintero',phone:'51900000008',metodoPago:'BBVA',cuenta:'0011-0123-0100',titular:'Orlando Q.',monto:50}];
+      ensureTurnsLength();
+      const allSlots=getAllSlots();
+      const d1=allSlots.find(function(s){ return s.playerId==='p1'; });
+      const h1=allSlots.find(function(s){ return s.playerId==='p7'&&s.isHalf; });
+      const h2=allSlots.find(function(s){ return s.playerId==='p8'&&s.isHalf; });
+      if(d1) state.turns[0]={slot1:d1.slotId,slot2:''};
+      if(h1&&h2) state.turns[1]={slot1:h1.slotId,slot2:h2.slotId};
+      saveState(); renderAll(); showToast('Ejemplo cargado');
+    }
+
+    function renderAll(){ renderInicio(); renderJugadores(); renderCalendario(); }
+
+    window.addEventListener('DOMContentLoaded', function(){ loadState(); ensureTurnsLength(); renderAll(); renderHistory(); });
+    if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(function(){}); }
+  </script>
+</body>
+</html>
