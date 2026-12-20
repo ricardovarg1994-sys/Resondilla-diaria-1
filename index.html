@@ -222,6 +222,9 @@
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
+        <button onclick="requestNotifPermission()" class="w-8 h-8 rounded-xl glass-row flex items-center justify-center text-slate-700 dark:text-slate-200" title="Activar notificaciones">
+          <span>🔔</span>
+        </button>
         <button onclick="toggleTheme()" class="w-8 h-8 rounded-xl glass-row flex items-center justify-center text-slate-700 dark:text-slate-200" title="Modo claro/oscuro">
           <span id="theme-icon">🌙</span>
         </button>
@@ -416,6 +419,34 @@
           <div class="text-right shrink-0"><p class="text-[10px] font-semibold text-slate-500">A recaudar hoy</p><p id="cal-pot-total" class="text-base font-extrabold text-blue-700 dark:text-blue-400">S/ 0</p></div>
         </div>
         <div id="cal-balance-alert" class="hidden rounded-2xl p-3 text-xs font-semibold"></div>
+
+        <!-- Todos pagaron -->
+        <div id="cal-all-paid-box" class="hidden rounded-2xl p-3 bg-emerald-500/15 border border-emerald-300/40 space-y-2">
+          <p class="text-xs font-bold text-emerald-800 dark:text-emerald-300">✅ ¡Todos pagaron hoy!</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyAllPaidMessage()" class="btn-primary py-2 px-3 text-[11px] font-bold">Copiar agradecimiento</button>
+            <a id="cal-all-paid-wa" href="#" target="_blank" rel="noopener" class="btn-wa py-2 px-3 text-[11px] font-bold flex items-center justify-center">WhatsApp</a>
+          </div>
+        </div>
+
+        <!-- Fin de redondilla -->
+        <div id="cal-end-round-box" class="hidden rounded-2xl p-3 bg-indigo-500/15 border border-indigo-300/40 space-y-2">
+          <p class="text-xs font-bold text-indigo-800 dark:text-indigo-300">🎉 Última mano de la redondilla</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyEndRoundMessage()" class="btn-primary py-2 px-3 text-[11px] font-bold">Copiar mensaje final</button>
+            <a id="cal-end-round-wa" href="#" target="_blank" rel="noopener" class="btn-wa py-2 px-3 text-[11px] font-bold flex items-center justify-center">WhatsApp</a>
+          </div>
+        </div>
+
+        <!-- Faltan por pagar (después de 8pm) -->
+        <div id="cal-late-reminder-box" class="hidden rounded-2xl p-3 bg-amber-500/15 border border-amber-300/40 space-y-2">
+          <p class="text-xs font-bold text-amber-800 dark:text-amber-300">⏰ Hora límite pasada — faltan por pagar</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyLateReminderMessage()" class="btn-primary py-2 px-3 text-[11px] font-bold">Copiar aviso a morosos</button>
+            <a id="cal-late-reminder-wa" href="#" target="_blank" rel="noopener" class="btn-wa py-2 px-3 text-[11px] font-bold flex items-center justify-center">WhatsApp</a>
+          </div>
+        </div>
+
         <div class="flex items-center justify-between text-xs pt-2 border-t border-white/40 dark:border-white/10">
           <span class="font-semibold text-emerald-700 dark:text-emerald-400" id="cal-collected-label">Recaudado: S/ 0</span>
           <span class="font-semibold text-rose-600 dark:text-rose-400" id="cal-missing-label">Falta: S/ 0</span>
@@ -473,7 +504,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'redondilla_diario_v12';
+    const STORAGE_KEY = 'redondilla_diario_v13';
     const DEFAULT_RULES = `Las Normas serán las siguientes en la REDONDILLA.
 
 1. Ser Muy Responsable. Puntual, Aquí todos somos Importantes.
@@ -503,7 +534,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
     function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
     function loadState(){
       try{
-        const r=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('redondilla_diario_v11')||localStorage.getItem('redondilla_diario_v10');
+        const r=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('redondilla_diario_v12')||localStorage.getItem('redondilla_diario_v11');
         if(!r) return;
         const p=JSON.parse(r);
         if(p&&p.config&&Array.isArray(p.players)){
@@ -928,16 +959,79 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       if(!state.players.length) return showToast('No hay participantes para archivar');
       ensureTurnsLength();
       const dates=generateBusinessDates(state.turns.length);
-      let totalRecaudadoCents=0; const lateCounts={};
-      Object.keys(state.payments||{}).forEach(function(dateIso){
-        const dayObj=state.payments[dateIso]||{};
-        state.players.forEach(function(p){ const rec=dayObj[p.id]; if(!rec) return; totalRecaudadoCents+=getPaidCentsForRecord(rec,getPlayerAmountCents(p)); if(rec.status==='tarde') lateCounts[p.name]=(lateCounts[p.name]||0)+1; });
+
+      let totalRecaudadoCents=0;
+      const lateCounts={};
+      const playerSummary = {};
+
+      state.players.forEach(function(p){
+        playerSummary[p.id] = { name: p.name, monto: getPlayerAmount(p), paidCents: 0, lateCount: 0, misManos: [] };
       });
-      const entry={ id:uid(), nombre:state.config.nombre||'Redondilla', fechaInicio:dates[0]||state.config.fechaInicio, fechaFin:dates[dates.length-1]||state.config.fechaInicio, pozoDiario:getTotalPotCents()/100, totalRecaudado:fromCents(totalRecaudadoCents), players:state.players.map(function(p){ return {name:p.name,monto:getPlayerAmount(p)}; }), lateSummary:Object.entries(lateCounts).map(function(a){ return {name:a[0],count:a[1]}; }) };
-      if(!Array.isArray(state.history)) state.history=[];
-      state.history.unshift(entry); saveState(); renderHistory(); showToast('Redondilla guardada en historial');
+
+      state.turns.forEach(function(t, idx){
+        const numMano = idx + 1;
+        const allSlots = getAllSlots();
+        [t.slot1, t.slot2].filter(Boolean).forEach(function(slotId){
+          const sObj = allSlots.find(function(s){ return s.slotId === slotId; });
+          if(sObj && playerSummary[sObj.playerId]){
+            const label = sObj.isHalf ? ('#' + numMano + ' (½)') : ('#' + numMano);
+            playerSummary[sObj.playerId].misManos.push(label);
+          }
+        });
+      });
+
+      Object.keys(state.payments || {}).forEach(function(dateIso){
+        const dayObj = state.payments[dateIso] || {};
+        state.players.forEach(function(p){
+          const rec = dayObj[p.id]; if(!rec) return;
+          const paidC = getPaidCentsForRecord(rec, getPlayerAmountCents(p));
+          totalRecaudadoCents += paidC;
+          if(playerSummary[p.id]) playerSummary[p.id].paidCents += paidC;
+          if(rec.status === 'tarde'){
+            lateCounts[p.name] = (lateCounts[p.name] || 0) + 1;
+            if(playerSummary[p.id]) playerSummary[p.id].lateCount += 1;
+          }
+        });
+      });
+
+      const entry = {
+        id: uid(),
+        nombre: state.config.nombre || 'Redondilla',
+        fechaInicio: dates[0] || state.config.fechaInicio,
+        fechaFin: dates[dates.length - 1] || state.config.fechaInicio,
+        baseMano: state.config.baseMano || 100,
+        frecuencia: state.config.frecuencia || 'diaria',
+        pozoTotal: getTotalPotCents() / 100,
+        totalRecaudado: fromCents(totalRecaudadoCents),
+        totalManos: state.turns.length,
+        players: state.players.map(function(p){
+          const s = playerSummary[p.id] || {};
+          return { name: p.name, monto: getPlayerAmount(p), paid: fromCents(s.paidCents || 0), lateCount: s.lateCount || 0, manos: (s.misManos || []).join(', ') || '—' };
+        }),
+        lateSummary: Object.entries(lateCounts).map(function(a){ return { name: a[0], count: a[1] }; })
+      };
+
+      if(!Array.isArray(state.history)) state.history = [];
+      state.history.unshift(entry);
+
+      // Limpiar SOLO turnos y pagos, conservar jugadores
+      state.turns = [];
+      state.payments = {};
+      state.splits = {};
+      state.selectedDate = null;
+      state.config.nombre = 'Nueva Redondilla';
+      state.config.fechaInicio = formatDateISO(new Date());
+      state.config.feriados = [];
+
+      ensureTurnsLength();
+      saveState();
+      renderAll();
+      renderHistory();
+      showToast('Redondilla archivada. Jugadores conservados para la siguiente.');
     }
+
     function deleteHistoryEntry(id){ state.history=(state.history||[]).filter(function(h){ return h.id!==id; }); saveState(); renderHistory(); showToast('Registro eliminado'); }
+
     function renderHistory(){
       const list=document.getElementById('history-list'); const countEl=document.getElementById('history-count');
       const items=state.history||[];
@@ -946,8 +1040,11 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       if(!items.length){ list.innerHTML='<p class="text-[11px] text-slate-400 text-center py-2">Aún no hay redondillas archivadas.</p>'; return; }
       list.innerHTML=items.map(function(h){
         const lateHtml=(h.lateSummary&&h.lateSummary.length)?h.lateSummary.map(function(l){ return '<span class="inline-block bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full">'+escapeHtml(l.name)+' ('+l.count+'x)</span>'; }).join(' '):'<span class="text-[11px] text-emerald-600 font-semibold">Sin pagos tarde</span>';
-        const playersHtml=(h.players||[]).map(function(p){ return '<div class="flex justify-between text-[11px] py-1 border-b border-white/40 dark:border-white/10 last:border-0"><span class="text-slate-700 dark:text-slate-300 font-medium">'+escapeHtml(p.name)+'</span><span class="text-slate-900 font-bold">'+formatMoney(p.monto)+'</span></div>'; }).join('');
-        return '<details class="group glass-row rounded-2xl overflow-hidden"><summary class="p-3.5 flex items-center justify-between gap-2 cursor-pointer list-none"><div class="min-w-0"><p class="text-xs font-bold text-slate-900 truncate">'+escapeHtml(h.nombre)+'</p><p class="text-[10px] text-slate-500 mt-0.5">'+formatShortDDMM(h.fechaInicio)+' – '+formatShortDDMM(h.fechaFin)+' · '+h.players.length+' jug.</p></div><div class="text-right shrink-0 flex items-center gap-2"><div><p class="text-xs font-extrabold text-blue-700 dark:text-blue-400">'+formatMoney(h.totalRecaudado)+'</p><p class="text-[9px] text-slate-400">recaudado</p></div><svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></div></summary><div class="px-3.5 pb-3.5 pt-2.5 border-t border-white/40 dark:border-white/10 space-y-2.5"><div><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Participantes y montos</p><div>'+playersHtml+'</div></div><div><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pagos tarde</p><div class="flex flex-wrap gap-1">'+lateHtml+'</div></div><div class="flex justify-end pt-1"><button onclick="deleteHistoryEntry(\''+h.id+'\')" class="text-[11px] font-semibold text-rose-500">Eliminar del historial</button></div></div></details>';
+        const playersHtml=(h.players||[]).map(function(p){
+          const lateTag = p.lateCount > 0 ? '<span class="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded-full">🕒 '+p.lateCount+'</span>' : '<span class="text-[10px] text-emerald-600">Al día</span>';
+          return '<div class="py-2 border-b border-white/40 dark:border-white/10 last:border-0 space-y-0.5"><div class="flex justify-between items-center gap-2"><span class="text-slate-800 dark:text-slate-100 font-bold text-xs">'+escapeHtml(p.name)+'</span><div class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-900">'+formatMoney(p.monto)+'</span>'+lateTag+'</div></div><div class="text-[10.5px] text-slate-500">Manos: <b class="text-blue-700 dark:text-blue-400">'+escapeHtml(p.manos || '—')+'</b> · Pagó: '+formatMoney(p.paid || 0)+'</div></div>';
+        }).join('');
+        return '<details class="group glass-row rounded-2xl overflow-hidden"><summary class="p-3.5 flex items-center justify-between gap-2 cursor-pointer list-none"><div class="min-w-0"><p class="text-xs font-bold text-slate-900 truncate">'+escapeHtml(h.nombre)+'</p><p class="text-[10px] text-slate-500 mt-0.5">'+formatShortDDMM(h.fechaInicio)+' – '+formatShortDDMM(h.fechaFin)+' · Base S/ '+(h.baseMano||100)+' · '+(h.totalManos||0)+' manos</p></div><div class="text-right shrink-0 flex items-center gap-2"><div><p class="text-xs font-extrabold text-blue-700 dark:text-blue-400">'+formatMoney(h.totalRecaudado)+'</p><p class="text-[9px] text-slate-400">recaudado</p></div><svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></div></summary><div class="px-3.5 pb-3.5 pt-2.5 border-t border-white/40 dark:border-white/10 space-y-2.5"><div><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Participantes · manos · tardanzas</p><div>'+playersHtml+'</div></div><div><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pagos tarde</p><div class="flex flex-wrap gap-1">'+lateHtml+'</div></div><div class="flex justify-end pt-1"><button onclick="deleteHistoryEntry(\''+h.id+'\')" class="text-[11px] font-semibold text-rose-500">Eliminar del historial</button></div></div></details>';
       }).join('');
     }
 
@@ -1046,6 +1143,60 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       if(field==='amountPaid'){ const calc=getDayCalculation(dateIso); document.getElementById('cal-collected-label').textContent='Recaudado: '+formatMoneyFromCents(calc.recaudadoCents); document.getElementById('cal-missing-label').textContent='Falta: '+formatMoneyFromCents(calc.faltaCents); renderInicio(); }
     }
 
+    function buildAllPaidMessage(dateIso){
+      const calc = getDayCalculation(dateIso);
+      return [
+        state.config.nombre.toUpperCase(),
+        'Mano #' + (calc.idx + 1) + ' · ' + formatDateNice(dateIso),
+        '',
+        '✅ ¡Todos pagaron hoy!',
+        'Recaudado completo: ' + formatMoneyFromCents(calc.recaudadoCents),
+        '',
+        'Muchas gracias a todos por su puntualidad.'
+      ].join('\n');
+    }
+    function copyAllPaidMessage(){ copyTextFallback(buildAllPaidMessage(state.selectedDate), 'Agradecimiento copiado'); }
+
+    function buildEndRoundMessage(){
+      return [
+        '🎉 ¡FIN DE LA REDONDILLA!',
+        state.config.nombre.toUpperCase(),
+        'Manos completadas: ' + state.turns.length,
+        '',
+        'Queremos agradecer a todos por su puntualidad y responsabilidad durante toda la ronda.',
+        '¡Gracias por ser parte de esta redondilla!',
+        '',
+        'Bendiciones para todos 🙏'
+      ].join('\n');
+    }
+    function copyEndRoundMessage(){ copyTextFallback(buildEndRoundMessage(), 'Mensaje final copiado'); }
+
+    function getPendingPayersList(dateIso){
+      const calc = getDayCalculation(dateIso);
+      const dayPayments = state.payments[dateIso] || {};
+      return calc.payers.filter(function(item){
+        const rec = dayPayments[item.player.id] || { status: 'falta' };
+        return rec.status !== 'pago' && rec.status !== 'tarde';
+      }).map(function(item){ return item.player.name; });
+    }
+
+    function buildLateReminderMessage(dateIso){
+      const calc = getDayCalculation(dateIso);
+      const pend = getPendingPayersList(dateIso);
+      const lines = [
+        state.config.nombre.toUpperCase(),
+        'Mano #' + (calc.idx + 1) + ' · ' + formatDateNice(dateIso),
+        '',
+        '⏰ Ya es hora límite de pago (8:00 p.m.).',
+        'Por favor, los que faltan por pagar agradecemos su pago:',
+        ''
+      ];
+      pend.forEach(function(n){ lines.push('🕒 ' + n); });
+      lines.push('', 'Gracias por su puntualidad 🙏');
+      return lines.join('\n');
+    }
+    function copyLateReminderMessage(){ copyTextFallback(buildLateReminderMessage(state.selectedDate), 'Aviso de morosos copiado'); }
+
     function renderCalendario(){
       ensureTurnsLength();
       const dates=generateBusinessDates(state.turns.length);
@@ -1070,6 +1221,34 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       document.getElementById('cal-collected-label').textContent='Recaudado: '+formatMoneyFromCents(calc.recaudadoCents);
       document.getElementById('cal-missing-label').textContent='Falta: '+formatMoneyFromCents(calc.faltaCents);
       renderBalanceAlert('cal-balance-alert',calc);
+
+      const allPaidBox = document.getElementById('cal-all-paid-box');
+      const allPaidWa = document.getElementById('cal-all-paid-wa');
+      const allPaid = calc.netTotalCents > 0 && calc.recaudadoCents >= calc.netTotalCents;
+      if(allPaidBox){
+        allPaidBox.classList.toggle('hidden', !allPaid);
+        if(allPaidWa) allPaidWa.href = 'https://wa.me/?text=' + encodeURIComponent(buildAllPaidMessage(state.selectedDate));
+      }
+
+      const endRoundBox = document.getElementById('cal-end-round-box');
+      const endRoundWa = document.getElementById('cal-end-round-wa');
+      const isLast = calc.idx === dates.length - 1;
+      if(endRoundBox){
+        endRoundBox.classList.toggle('hidden', !isLast);
+        if(endRoundWa) endRoundWa.href = 'https://wa.me/?text=' + encodeURIComponent(buildEndRoundMessage());
+      }
+
+      const lateBox = document.getElementById('cal-late-reminder-box');
+      const lateWa = document.getElementById('cal-late-reminder-wa');
+      const now = new Date();
+      const isAfter8pm = now.getHours() >= 20;
+      const pendingList = getPendingPayersList(state.selectedDate);
+      const showLate = isAfter8pm && pendingList.length > 0 && !allPaid;
+      if(lateBox){
+        lateBox.classList.toggle('hidden', !showLate);
+        if(lateWa) lateWa.href = 'https://wa.me/?text=' + encodeURIComponent(buildLateReminderMessage(state.selectedDate));
+      }
+
       const repText=buildDailyReportText(state.selectedDate);
       document.getElementById('cal-summary-wa-link').href='https://wa.me/?text='+encodeURIComponent(repText);
       const handBuilt=buildHandMessageForDate(state.selectedDate);
@@ -1087,17 +1266,17 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
         const targetBeneficiary=state.players.find(function(x){ return x.id===targetId; });
         const splitSummaryBadge=calc.isShared?'<p class="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 border border-indigo-300/40 rounded-xl px-2.5 py-1 inline-block">'+allocs.map(function(a){ const ben=state.players.find(function(x){ return x.id===a.targetId; }); return formatMoneyFromCents(a.amountCents)+' a '+escapeHtml(ben?ben.name:'—'); }).join(' · ')+'</p>':'';
         const targetText=allocs.length?allocs.map(function(a){ const ben=state.players.find(function(x){ return x.id===a.targetId; }); return '*'+formatMoneyFromCents(a.amountCents)+'* a *'+(ben?ben.name:'—')+'*'; }).join(' y '):(targetBeneficiary?'depositar a *'+targetBeneficiary.name+'*':'');
+        const isLateNow = st !== 'pago' && isAfter8pm;
+        const clockIcon = isLateNow ? '<span class="inline-block ml-1 text-amber-600 dark:text-amber-400" title="Pasó la hora límite">🕒</span>' : '';
         let waMsg='';
         if(st==='pago') waMsg='¡Hola '+p.name+'! Confirmado tu pago de hoy ('+formatDateNice(state.selectedDate)+') por *'+formatMoneyFromCents(toCents(paidVal||expected))+'* ('+handsLabel+')'+(targetText?' ('+targetText+')':'')+' en '+state.config.nombre+'.'+notaTxt+' ¡Gracias!';
         else if(st==='tarde') waMsg='Hola '+p.name+', registramos tu pago de *'+formatMoneyFromCents(toCents(paidVal||expected))+'* ('+handsLabel+', Tarde) del '+formatDateNice(state.selectedDate)+' en '+state.config.nombre+'.'+notaTxt+' ¡Gracias!';
         else if(st==='parcial') waMsg='Hola '+p.name+', registramos un abono parcial de *'+formatMoney(paidVal)+'* en '+state.config.nombre+' ('+formatDateNice(state.selectedDate)+'). Tu cuota hoy es *'+formatMoneyFromCents(expectedCents)+'* ('+handsLabel+'), queda pendiente *'+formatMoneyFromCents(Math.max(0,expectedCents-toCents(paidVal)))+'*.'+notaTxt;
         else waMsg='Hola '+p.name+', te recuerdo tu cuota de hoy ('+formatDateNice(state.selectedDate)+') de la redondilla *'+state.config.nombre+'* por *'+formatMoneyFromCents(expectedCents)+'* ('+handsLabel+')'+(targetText?', '+targetText:'')+'. Cuando realices tu pago me pasas el comprobante por favor. ¡Gracias!';
         const waUrl=buildWhatsAppUrl(p.phone,waMsg);
-        return '<div class="fintech-card p-4 space-y-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0 space-y-1"><p class="text-sm font-bold text-slate-900 truncate">'+escapeHtml(p.name)+'</p><p class="text-[11px] text-slate-500">Cuota hoy: <span class="font-bold text-slate-700 dark:text-slate-200">'+formatMoneyFromCents(expectedCents)+'</span></p>'+splitSummaryBadge+'</div><a href="'+waUrl+'" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold flex items-center gap-1 shrink-0">WhatsApp</a></div><div class="grid grid-cols-4 gap-1.5"><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'pago\', '+expected+')" class="pill-btn '+(st==='pago'?'active-pago':'')+'">Pagó</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'tarde\', '+expected+')" class="pill-btn '+(st==='tarde'?'active-tarde':'')+'">Tarde</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'parcial\', '+expected+')" class="pill-btn '+(st==='parcial'?'active-parcial':'')+'">Parcial</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'falta\', '+expected+')" class="pill-btn '+(st==='falta'?'active-falta':'')+'">Falta</button></div><div class="grid grid-cols-3 gap-2"><div><label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Pagado (S/)</label><input type="number" step="0.01" min="0" value="'+paidVal+'" oninput="updatePaymentField(\''+state.selectedDate+'\', \''+p.id+'\', \'amountPaid\', this.value)" class="w-full fintech-input px-2.5 py-1.5 text-xs font-bold"></div><div class="col-span-2"><label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Nota / N° operación</label><input type="text" value="'+escapeHtml(rec.note||'')+'" oninput="updatePaymentField(\''+state.selectedDate+'\', \''+p.id+'\', \'note\', this.value)" placeholder="Ej. Yape op 123456" class="w-full fintech-input px-2.5 py-1.5 text-xs"></div></div></div>';
+        return '<div class="fintech-card p-4 space-y-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0 space-y-1"><p class="text-sm font-bold text-slate-900 truncate">'+escapeHtml(p.name)+clockIcon+'</p><p class="text-[11px] text-slate-500">Cuota hoy: <span class="font-bold text-slate-700 dark:text-slate-200">'+formatMoneyFromCents(expectedCents)+'</span></p>'+splitSummaryBadge+'</div><a href="'+waUrl+'" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold flex items-center gap-1 shrink-0">WhatsApp</a></div><div class="grid grid-cols-4 gap-1.5"><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'pago\', '+expected+')" class="pill-btn '+(st==='pago'?'active-pago':'')+'">Pagó</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'tarde\', '+expected+')" class="pill-btn '+(st==='tarde'?'active-tarde':'')+'">Tarde</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'parcial\', '+expected+')" class="pill-btn '+(st==='parcial'?'active-parcial':'')+'">Parcial</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'falta\', '+expected+')" class="pill-btn '+(st==='falta'?'active-falta':'')+'">Falta</button></div><div class="grid grid-cols-3 gap-2"><div><label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Pagado (S/)</label><input type="number" step="0.01" min="0" value="'+paidVal+'" oninput="updatePaymentField(\''+state.selectedDate+'\', \''+p.id+'\', \'amountPaid\', this.value)" class="w-full fintech-input px-2.5 py-1.5 text-xs font-bold"></div><div class="col-span-2"><label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Nota / N° operación</label><input type="text" value="'+escapeHtml(rec.note||'')+'" oninput="updatePaymentField(\''+state.selectedDate+'\', \''+p.id+'\', \'note\', this.value)" placeholder="Ej. Yape op 123456" class="w-full fintech-input px-2.5 py-1.5 text-xs"></div></div></div>';
       }).join('');
     }
-
-    function setPayerSplit(dateIso,playerId,targetId){ if(!state.splits[dateIso]) state.splits[dateIso]={}; state.splits[dateIso][playerId]=targetId; saveState(); renderCalendario(); }
 
     function buildPDFHtml(){
       ensureTurnsLength();
@@ -1219,6 +1398,67 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
 
     function closePDFModal(){ document.getElementById('pdf-modal').classList.add('hidden'); }
 
+    // NOTIFICACIONES / RECORDATORIOS
+    function requestNotifPermission(){
+      if(!('Notification' in window)) return showToast('Este dispositivo no soporta notificaciones');
+      Notification.requestPermission().then(function(perm){
+        if(perm === 'granted'){
+          showToast('Notificaciones activadas');
+          scheduleDailyReminders();
+        } else {
+          showToast('Permiso de notificaciones denegado');
+        }
+      });
+    }
+
+    function showLocalNotification(title, body){
+      if(('Notification' in window) && Notification.permission === 'granted'){
+        try { new Notification(title, { body: body }); } catch(e){}
+      }
+      showToast(title + ' — ' + body);
+    }
+
+    function scheduleDailyReminders(){
+      // Programación básica cuando la app está abierta
+      const now = new Date();
+      const today = formatDateISO(now);
+      const dateObj = state.selectedDate || today;
+
+      // 7:00 a.m. recordar mensaje de quién recibe
+      const t7 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 7, 0, 0);
+      const ms7 = t7.getTime() - now.getTime();
+      if (ms7 > 0) {
+        setTimeout(function(){
+          const hand = buildHandMessageForDate(dateObj);
+          showLocalNotification('Redondilla · 7:00 a.m.', 'Es hora de enviar el mensaje de la mano de hoy.');
+        }, ms7);
+      }
+
+      // 8:00 p.m. hora límite
+      const t20 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 0, 0);
+      const ms20 = t20.getTime() - now.getTime();
+      if (ms20 > 0) {
+        setTimeout(function(){
+          const pend = getPendingPayersList(dateObj);
+          if (pend.length > 0) {
+            showLocalNotification('Redondilla · 8:00 p.m.', 'Hora límite de pago. Faltan: ' + pend.join(', '));
+          }
+        }, ms20);
+      }
+
+      // 8:30 p.m. lista de los que faltan
+      const t2030 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 30, 0);
+      const ms2030 = t2030.getTime() - now.getTime();
+      if (ms2030 > 0) {
+        setTimeout(function(){
+          const pend = getPendingPayersList(dateObj);
+          if (pend.length > 0) {
+            showLocalNotification('Redondilla · 8:30 p.m.', 'Aún faltan por pagar: ' + pend.join(', '));
+          }
+        }, ms2030);
+      }
+    }
+
     function loadSampleData(){
       state.config.nombre='Redondilla Diciembre';
       state.config.fechaInicio=formatDateISO(new Date());
@@ -1249,6 +1489,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       ensureTurnsLength();
       renderAll();
       renderHistory();
+      scheduleDailyReminders();
     });
     if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(function(){}); }
   </script>
