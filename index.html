@@ -102,7 +102,7 @@
           <button onclick="copyDailyReport()" class="btn-primary py-3 px-3 text-xs font-bold flex items-center justify-center gap-1.5">Copiar resumen</button>
           <a id="inicio-summary-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-3 px-3 text-xs font-bold flex items-center justify-center gap-1.5">WhatsApp</a>
         </div>
-        <button onclick="generatePDF()" class="w-full btn-secondary py-2.5 px-3 text-xs font-bold text-blue-700 flex items-center justify-center gap-1.5">Generar PDF oficial</button>
+        <button onclick="generatePDF()" class="w-full btn-secondary py-2.5 px-3 text-xs font-bold text-blue-700 flex items-center justify-center gap-1.5">Generar PDF / Captura oficial</button>
         <div class="grid grid-cols-2 gap-2.5">
           <button onclick="exportJSON()" class="btn-secondary py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5">Exportar JSON</button>
           <label class="btn-secondary py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">Importar JSON<input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="importJSON(event)"></label>
@@ -128,7 +128,7 @@
           <div><h3 class="text-sm font-bold text-slate-900">Reglas de la Redondilla</h3><p class="text-[11px] text-slate-500 mt-0.5">Edita las reglas y envíalas directo al grupo.</p></div>
           <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full shrink-0">WhatsApp</span>
         </div>
-        <textarea id="cfg-reglas" rows="6" oninput="saveRulesLive(this.value)" class="w-full fintech-input px-3.5 py-2.5 text-xs leading-relaxed resize-none" placeholder="Escribe las reglas..."></textarea>
+        <textarea id="cfg-reglas" rows="10" oninput="saveRulesLive(this.value)" class="w-full fintech-input px-3.5 py-2.5 text-xs leading-relaxed resize-none" placeholder="Escribe las reglas..."></textarea>
         <div class="grid grid-cols-2 gap-2.5">
           <button onclick="copyRules()" class="btn-primary font-bold py-2.5 px-3 text-xs">Copiar reglas</button>
           <a id="rules-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa font-bold py-2.5 px-3 text-xs flex items-center justify-center">WhatsApp</a>
@@ -188,7 +188,7 @@
         <div><h3 class="text-sm font-bold text-slate-900">Sorteo y Turnos</h3><p class="text-[11px] text-slate-500 mt-0.5">Cada S/ 100 equivale a 1 mano. Los de S/ 50 se emparejan automáticamente.</p></div>
         <div class="grid grid-cols-2 gap-2.5">
           <button onclick="randomizeTurns()" class="btn-primary py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5">Sortear aleatorios</button>
-          <button onclick="generatePDF()" class="btn-secondary py-2.5 px-3 text-xs font-bold text-blue-700 flex items-center justify-center gap-1.5">Generar PDF</button>
+          <button onclick="generatePDF()" class="btn-secondary py-2.5 px-3 text-xs font-bold text-blue-700 flex items-center justify-center gap-1.5">Generar PDF / Captura</button>
         </div>
         <div id="turns-list" class="space-y-2.5"></div>
       </div>
@@ -258,17 +258,21 @@
   <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-xl toast-anim whitespace-nowrap"></div>
 
   <script>
-    const STORAGE_KEY = 'redondilla_diario_v6';
+    const STORAGE_KEY = 'redondilla_diario_v7';
     const BASE_MANO_CENTS = 10000;
     const HALF_MANO_CENTS = 5000;
 
-    const DEFAULT_RULES = `1. Cada mano base es de S/ 100.
-2. Los domingos y feriados no se cobra.
-3. Quien recibe la mano no paga su cuota ese día.
-4. Si el pozo se comparte, se divide en partes iguales entre los beneficiarios.
-5. Los pagos se registran como: Pagó, Tarde, Parcial o Falta.
-6. El orden de las manos se sortea o se asigna manualmente.
-7. Al finalizar la ronda se archiva en el historial.`;
+    const DEFAULT_RULES = `NORMAS DE LA REDONDILLA
+
+1. Ser muy responsable y puntual. Aquí todos somos importantes.
+
+2. Los compañeros que paguen 2 días a la semana después de las 8:00 p.m. tendrán una penalidad: serán retirados de la redondilla por un mes.
+
+3. Si quedan por interno con el compañero que recibe para otro horario o día de pago, deben notificarlo ambos. No nos haremos responsables si llega el día acordado y no les han cancelado.
+
+4. El grupo es exclusivo para temas de la redondilla. Evitemos malos entendidos y mantengamos el orden.
+
+Buenas vibras para todos. Bendiciones. Cualquier duda pueden consultar.`;
 
     let state = { config: { nombre: 'Redondilla Diario', fechaInicio: new Date().toISOString().slice(0,10), feriados: [], reglas: DEFAULT_RULES }, players: [], turns: [], payments: {}, splits: {}, selectedDate: null, history: [] };
 
@@ -850,11 +854,15 @@
       const rows=state.turns.map(function(t,i){
         const calc=getDayCalculation(dates[i]);
         const bg=i%2===0?'#FFFFFF':'#F8FAFC';
-        return '<tr style="background:'+bg+';"><td style="padding:10px 12px;border-bottom:1px solid #E2E8F0;font-weight:700;color:#1D4ED8;">#'+(i+1)+'</td><td style="padding:10px 12px;border-bottom:1px solid #E2E8F0;color:#334155;">'+formatDateNice(dates[i])+'</td><td style="padding:10px 12px;border-bottom:1px solid #E2E8F0;font-weight:600;color:#0F172A;">'+escapeHtml(calc.turnInfo.title)+'</td><td style="padding:10px 12px;border-bottom:1px solid #E2E8F0;text-align:right;font-weight:700;color:#0F172A;">'+formatMoneyFromCents(calc.netTotalCents)+'</td></tr>';
+        const names = calc.shares.length
+          ? calc.shares.map(function(sh){ return sh.player ? sh.player.name : '—'; }).join(' + ')
+          : 'Sin asignar';
+        return '<tr style="background:'+bg+';"><td style="padding:12px 10px;border-bottom:1px solid #E2E8F0;font-weight:800;color:#1D4ED8;font-size:13px;">#'+(i+1)+'</td><td style="padding:12px 10px;border-bottom:1px solid #E2E8F0;color:#475569;font-size:12px;">'+formatDateNice(dates[i])+'</td><td style="padding:12px 10px;border-bottom:1px solid #E2E8F0;font-weight:700;color:#0F172A;font-size:13px;">'+escapeHtml(names)+'</td><td style="padding:12px 10px;border-bottom:1px solid #E2E8F0;text-align:right;font-weight:800;color:#0F172A;font-size:13px;">'+formatMoneyFromCents(calc.netTotalCents)+'</td></tr>';
       }).join('');
       const rulesFormatted=escapeHtml(state.config.reglas||DEFAULT_RULES).replace(/\n/g,'<br>');
-      const win=window.open('','_blank'); if(!win) return showToast('Permite las ventanas emergentes');
-      win.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>'+escapeHtml(state.config.nombre)+' — Lista Oficial</title><style>body{font-family:Segoe UI,system-ui,sans-serif;color:#0F172A;margin:0;padding:28px;background:#F1F5F9;}.sheet{max-width:720px;margin:0 auto;background:#FFF;border-radius:16px;padding:28px;box-shadow:0 10px 30px rgba(15,23,42,0.08);}.header{background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#FFF;padding:20px 24px;border-radius:12px;margin-bottom:20px;}table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;}th{text-align:left;padding:10px 12px;background:#EFF6FF;color:#1E40AF;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;border-bottom:2px solid #BFDBFE;}.rules{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:16px;font-size:12px;line-height:1.6;color:#334155;}.print-btn{display:inline-block;margin-bottom:16px;padding:10px 18px;background:#2563EB;color:#FFF;border:none;border-radius:10px;font-weight:700;cursor:pointer;}@media print{body{background:#FFF;padding:0;}.sheet{box-shadow:none;}.print-btn{display:none;}}</style></head><body><div class="sheet"><button class="print-btn" onclick="window.print()">Imprimir / Guardar como PDF</button><div class="header"><h1 style="margin:0;font-size:20px;">'+escapeHtml(state.config.nombre)+'</h1><p style="margin:6px 0 0;font-size:12px;opacity:0.9;">Inicio: '+formatShortDDMM(state.config.fechaInicio)+' · Pozo: '+formatMoneyFromCents(getTotalPotCents())+' · '+state.turns.length+' manos</p></div><table><thead><tr><th>Mano</th><th>Fecha</th><th>Participante</th><th style="text-align:right;">Neto a recibir</th></tr></thead><tbody>'+rows+'</tbody></table><div class="rules"><strong style="color:#1E40AF;display:block;margin-bottom:6px;">REGLAS DE LA REDONDILLA</strong>'+rulesFormatted+'</div></div></body></html>');
+      const win=window.open('','_blank');
+      if(!win) return showToast('Permite las ventanas emergentes para ver el PDF');
+      win.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>'+escapeHtml(state.config.nombre)+' — Lista Oficial</title><style>body{font-family:Segoe UI,system-ui,-apple-system,sans-serif;color:#0F172A;margin:0;padding:16px;background:#F1F5F9;}.sheet{max-width:680px;margin:0 auto;background:#FFF;border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(15,23,42,0.08);}.actions{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}.btn{border:none;border-radius:12px;padding:11px 16px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block;}.btn-blue{background:#2563EB;color:#FFF;}.btn-gray{background:#E2E8F0;color:#0F172A;}.header{background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#FFF;padding:20px 22px;border-radius:14px;margin-bottom:18px;}.header h1{margin:0;font-size:20px;letter-spacing:-0.01em;}.header p{margin:8px 0 0;font-size:12px;opacity:0.92;}table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;border-radius:12px;overflow:hidden;}th{text-align:left;padding:11px 10px;background:#EFF6FF;color:#1E40AF;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;border-bottom:2px solid #BFDBFE;}.rules{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:16px;font-size:12px;line-height:1.7;color:#334155;}.rules strong{color:#1E40AF;display:block;margin-bottom:8px;font-size:12px;letter-spacing:0.04em;}@media print{body{background:#FFF;padding:0;}.sheet{box-shadow:none;padding:10px;}.actions{display:none;}}</style></head><body><div class="sheet"><div class="actions"><button class="btn btn-blue" onclick="window.print()">Imprimir / Guardar PDF</button><button class="btn btn-gray" onclick="window.close()">Volver a la app</button></div><div class="header"><h1>'+escapeHtml(state.config.nombre)+'</h1><p>Inicio: '+formatShortDDMM(state.config.fechaInicio)+' · Pozo: '+formatMoneyFromCents(getTotalPotCents())+' · '+state.turns.length+' manos</p></div><table><thead><tr><th>Mano</th><th>Fecha</th><th>Participante</th><th style="text-align:right;">Neto a recibir</th></tr></thead><tbody>'+rows+'</tbody></table><div class="rules"><strong>NORMAS DE LA REDONDILLA</strong>'+rulesFormatted+'</div></div></body></html>');
       win.document.close();
     }
 
