@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Redondilla Diario</title>
+  <meta name="theme-color" content="#2563EB">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              500: '#3B82F6',
+              600: '#2563EB',
+              700: '#1D4ED8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #F6F8FC;
+      --surface: #FFFFFF;
+      --border: rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.02);
+      --brand: #2563EB;
+      --wa: #10B981;
+    }
+
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg);
+      color: #0F172A;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .fintech-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .fintech-input {
+      background: #F8FAFC;
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      border-radius: 14px;
+      color: #0F172A;
+      transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+    }
+
+    .fintech-input:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      border-radius: 14px;
+      box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.35);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      background: #F1F5F9;
+      color: #1E293B;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 14px;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    .btn-secondary:active { transform: scale(0.98); background: #E2E8F0; }
+
+    .btn-wa {
+      background: #10B981;
+      color: #FFFFFF;
+      border-radius: 14px;
+      box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.32);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-wa:active { transform: scale(0.98); background: #059669; }
+
+    .floating-nav {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 32px -6px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.04);
+      border-radius: 26px;
+    }
+
+    .nav-item { color: #64748B; transition: all 0.2s ease; border-radius: 18px; }
+    .nav-item.active { color: #2563EB; background: #EFF6FF; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .pill-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      background: #F8FAFC;
+      color: #475569;
+      transition: all 0.15s ease;
+    }
+    .pill-btn.active-pago { background: #10B981; color: #FFFFFF; border-color: #10B981; }
+    .pill-btn.active-tarde { background: #F59E0B; color: #FFFFFF; border-color: #F59E0B; }
+    .pill-btn.active-parcial { background: #3B82F6; color: #FFFFFF; border-color: #3B82F6; }
+    .pill-btn.active-falta { background: #EF4444; color: #FFFFFF; border-color: #EF4444; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim { animation: toastIn 0.22s ease forwards; }
+  </style>
+</head>
+<body class="min-h-screen pb-28">
+
+  <header class="sticky top-0 z-30 bg-[#F6F8FC]/85 backdrop-blur-md border-b border-slate-900/[0.04]">
+    <div class="max-w-lg mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 id="headerTitle" class="text-sm font-extrabold text-slate-900 truncate leading-tight">Redondilla Diario</h1>
+          <p class="text-[11px] font-medium text-slate-500">Matemática exacta en céntimos</p>
+        </div>
+      </div>
+      <div id="headerPotBadge" class="px-2.5 py-1 rounded-full bg-blue-50 border border-blue-100 text-[11px] font-bold text-blue-700 shrink-0">
+        Pozo: S/ 0
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+    <section id="tab-inicio" class="space-y-4">
+      <div class="fintech-card p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Resumen del día</p>
+            <h2 id="hero-date-label" class="text-base font-extrabold text-slate-900 mt-0.5">Sin turnos activos</h2>
+          </div>
+          <span id="hero-turn-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-[11px] font-bold text-slate-600">Turno #—</span>
+        </div>
+
+        <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Recibe hoy (neto, no paga su cuota)</p>
+            <p id="hero-recipient" class="text-sm font-extrabold text-slate-900 truncate mt-0.5">Sin asignar</p>
+          </div>
+          <button onclick="switchTab('calendario')" class="px-3 py-1.5 rounded-xl bg-white border border-blue-100 text-[11px] font-bold text-blue-700 shadow-sm shrink-0">
+            Ver día →
+          </button>
+        </div>
+
+        <div id="hero-balance-alert" class="hidden rounded-2xl p-3 text-xs font-semibold"></div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-slate-50 border border-slate-900/[0.04] rounded-2xl p-3 text-center">
+            <p class="text-[10px] font-semibold text-slate-500">Meta neta</p>
+            <p id="metric-meta" class="text-sm font-extrabold text-slate-900 mt-0.5">S/ 0</p>
+          </div>
+          <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-3 text-center">
+            <p class="text-[10px] font-semibold text-emerald-700">Recaudado</p>
+            <p id="metric-recaudado" class="text-sm font-extrabold text-emerald-700 mt-0.5">S/ 0</p>
+          </div>
+          <div class="bg-rose-50/70 border border-rose-100 rounded-2xl p-3 text-center">
+            <p class="text-[10px] font-semibold text-rose-600">Faltante</p>
+            <p id="metric-faltante" class="text-sm font-extrabold text-rose-600 mt-0.5">S/ 0</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="hero-progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <p id="hero-progress-text" class="text-[11px] font-medium text-slate-500 mt-1.5 text-right">0% cubierto</p>
+        </div>
+      </div>
+
+      <div class="fintech-card p-4 space-y-2.5">
+        <p class="text-xs font-bold text-slate-900 px-0.5">Mensaje de la mano de hoy</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="copyHandMessage()" class="btn-primary py-3 px-3 text-xs font-bold flex items-center justify-center gap-1.5">
+            Copiar mensaje
+          </button>
+          <a id="inicio-hand-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-3 px-3 text-xs font-bold flex items-center justify-center gap-1.5">
+            WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <div class="fintech-card p-4 space-y-2.5">
+        <p class="text-xs font-bold text-slate-900 px-0.5">Resumen del día y utilidades</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="copyDailyReport()" class="btn-primary py-3 px-3 text-xs font-bold flex items-center justify-center gap-1.5">
+            Copiar resumen
+          </button>
+          <a id="inicio-summary-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-3 px-3 text-xs font-bold flex items-center justify-center gap-1.5">
+            WhatsApp
+          </a>
+        </div>
+        <button onclick="generatePDF()" class="w-full btn-secondary py-2.5 px-3 text-xs font-bold text-blue-700 flex items-center justify-center gap-1.5">
+          Generar PDF oficial
+        </button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="exportJSON()" class="btn-secondary py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5">
+            Exportar JSON
+          </button>
+          <label class="btn-secondary py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+            Importar JSON
+            <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="importJSON(event)">
+          </label>
+        </div>
+      </div>
+
+      <div class="fintech-card p-5 space-y-3.5">
+        <h3 class="text-sm font-bold text-slate-900">Configuración de la ronda</h3>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nombre de la Redondilla</label>
+            <input type="text" id="cfg-nombre" class="w-full fintech-input px-3.5 py-2.5 text-sm font-medium" placeholder="Ej. Redondilla Diciembre">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Fecha de inicio</label>
+            <input type="date" id="cfg-fecha-inicio" class="w-full fintech-input px-3.5 py-2.5 text-sm font-medium">
+          </div>
+          <button onclick="saveConfig()" class="w-full btn-primary font-semibold py-2.5 text-sm">
+            Guardar configuración
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+          <div>
+            <p class="text-xs font-bold text-slate-800">Feriados (sin cobro)</p>
+            <p class="text-[11px] text-slate-500">Los domingos siempre se saltan automáticamente.</p>
+          </div>
+          <div class="flex gap-2">
+            <input type="date" id="holiday-input" class="flex-1 fintech-input px-3 py-2 text-xs font-medium">
+            <button onclick="addHoliday()" class="btn-secondary px-4 py-2 text-xs font-bold text-blue-700">+ Agregar</button>
+          </div>
+          <div id="holidays-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <div class="fintech-card p-5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Reglas de la Redondilla</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Edita las reglas y envíalas directo al grupo.</p>
+          </div>
+          <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full shrink-0">WhatsApp</span>
+        </div>
+        <textarea id="cfg-reglas" rows="6" oninput="saveRulesLive(this.value)" class="w-full fintech-input px-3.5 py-2.5 text-xs leading-relaxed resize-none" placeholder="Escribe las reglas..."></textarea>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="copyRules()" class="btn-primary font-bold py-2.5 px-3 text-xs">
+            Copiar reglas
+          </button>
+          <a id="rules-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa font-bold py-2.5 px-3 text-xs flex items-center justify-center">
+            WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <div class="fintech-card p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Historial de Redondillas</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Archiva la ronda al terminar para tu registro.</p>
+          </div>
+          <span id="history-count" class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">0</span>
+        </div>
+        <button onclick="archiveCurrentRedondilla()" class="w-full btn-secondary font-bold py-2.5 px-4 text-xs">
+          Cerrar y guardar en historial
+        </button>
+        <div id="history-list" class="space-y-2.5"></div>
+      </div>
+
+      <div class="fintech-card p-4">
+        <button onclick="loadSampleData()" class="w-full btn-secondary font-semibold py-2.5 text-xs text-slate-700">
+          Cargar datos de ejemplo (pozo S/ 1,200)
+        </button>
+      </div>
+    </section>
+
+    <section id="tab-jugadores" class="hidden space-y-4">
+      <div class="fintech-card p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 id="form-player-title" class="text-sm font-bold text-slate-900">Nuevo Participante</h2>
+          <button id="btn-cancel-edit" onclick="cancelEditPlayer()" class="hidden text-xs font-semibold text-rose-500">Cancelar</button>
+        </div>
+        <input type="hidden" id="player-edit-id">
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nombre / apodo en el grupo *</label>
+            <input type="text" id="player-name" class="w-full fintech-input px-3.5 py-2.5 text-sm" placeholder="Ej. Luis Elías">
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">WhatsApp</label>
+              <input type="tel" id="player-phone" class="w-full fintech-input px-3.5 py-2.5 text-sm" placeholder="51999888777">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Monto diario (S/) *</label>
+              <input type="number" id="player-monto" min="1" step="0.01" class="w-full fintech-input px-3.5 py-2.5 text-sm" placeholder="100">
+            </div>
+          </div>
+          <div class="pt-1 border-t border-slate-100 space-y-2.5">
+            <p class="text-[11px] font-bold text-slate-600">Datos para recibir su mano (Yape / Plin / Banco)</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Método / Banco</label>
+                <select id="player-metodo" class="w-full fintech-input px-3 py-2.5 text-sm">
+                  <option value="Yape">Yape</option>
+                  <option value="Plin">Plin</option>
+                  <option value="Yape / Plin">Yape / Plin</option>
+                  <option value="BCP">BCP</option>
+                  <option value="Interbank">Interbank</option>
+                  <option value="BBVA">BBVA</option>
+                  <option value="Scotiabank">Scotiabank</option>
+                  <option value="Otro banco / CCI">Otro banco / CCI</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Número / Cuenta / CCI</label>
+                <input type="text" id="player-cuenta" class="w-full fintech-input px-3 py-2.5 text-sm" placeholder="999888777 o CCI">
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Titular de la cuenta</label>
+              <input type="text" id="player-titular" class="w-full fintech-input px-3.5 py-2.5 text-sm" placeholder="Nombre real que sale en Yape / Plin / Banco">
+            </div>
+          </div>
+          <button id="btn-save-player" onclick="savePlayer()" class="w-full btn-primary font-bold py-3 text-sm">
+            + Agregar Participante
+          </button>
+        </div>
+      </div>
+
+      <div class="fintech-card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Participantes (<span id="players-count">0</span>)</h3>
+          <span id="players-total-pot" class="text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">Pozo: S/ 0</span>
+        </div>
+        <div id="players-list" class="space-y-2"></div>
+      </div>
+
+      <div class="fintech-card p-5 space-y-3.5">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Sorteo y Turnos</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">Al asignar un cupo exacto, desaparece de los demás selectores.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="randomizeTurns()" class="btn-primary py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5">
+            Sortear aleatorios
+          </button>
+          <button onclick="generatePDF()" class="btn-secondary py-2.5 px-3 text-xs font-bold text-blue-700 flex items-center justify-center gap-1.5">
+            Generar PDF
+          </button>
+        </div>
+        <div id="turns-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <section id="tab-calendario" class="hidden space-y-4">
+      <div class="fintech-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-900">Fechas de cobro</h2>
+          <span class="text-[10px] font-semibold text-slate-500">Sin domingos ni feriados</span>
+        </div>
+        <div id="calendar-dates" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <div class="fintech-card p-5 space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p id="cal-day-label" class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Selecciona una fecha</p>
+            <h3 id="cal-recipient-name" class="text-lg font-extrabold text-slate-900 truncate mt-0.5">—</h3>
+            <p id="cal-net-note" class="text-[11px] font-medium text-slate-500 mt-0.5"></p>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="text-[10px] font-semibold text-slate-500">Neto a recibir</p>
+            <p id="cal-pot-total" class="text-base font-extrabold text-blue-700">S/ 0</p>
+          </div>
+        </div>
+
+        <div id="cal-balance-alert" class="hidden rounded-2xl p-3 text-xs font-semibold"></div>
+
+        <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
+          <span class="font-semibold text-emerald-700" id="cal-collected-label">Recaudado: S/ 0</span>
+          <span class="font-semibold text-rose-600" id="cal-missing-label">Falta: S/ 0</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="copyDailyReport()" class="btn-primary py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5">
+            Copiar resumen
+          </button>
+          <a id="cal-summary-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5">
+            WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <div id="cal-hand-msg-card" class="fintech-card p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Mensaje de la mano</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Listo para enviar al grupo con los datos de pago.</p>
+          </div>
+          <button onclick="toggleHandEditPanel()" class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full shrink-0">
+            Editar datos
+          </button>
+        </div>
+        <div id="cal-hand-edit-panel" class="hidden space-y-2.5 pt-2 border-t border-slate-100"></div>
+        <pre id="cal-hand-msg-preview" class="whitespace-pre-wrap font-sans text-xs leading-relaxed bg-slate-50 border border-slate-200/70 rounded-2xl p-3.5 text-slate-700"></pre>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="copyHandMessage()" class="btn-primary py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5">
+            Copiar mensaje
+          </button>
+          <a id="cal-hand-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5">
+            WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <div id="cal-participants-list" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-sm floating-nav p-1.5">
+    <div class="grid grid-cols-3 gap-1">
+      <button onclick="switchTab('inicio')" id="nav-inicio" class="nav-item active py-2.5 px-2 flex flex-col items-center gap-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+        <span class="text-[10px] font-bold">Inicio</span>
+      </button>
+      <button onclick="switchTab('jugadores')" id="nav-jugadores" class="nav-item py-2.5 px-2 flex flex-col items-center gap-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span class="text-[10px] font-bold">Jugadores</span>
+      </button>
+      <button onclick="switchTab('calendario')" id="nav-calendario" class="nav-item py-2.5 px-2 flex flex-col items-center gap-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+        <span class="text-[10px] font-bold">Calendario</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-xl toast-anim whitespace-nowrap"></div>
+
+  <script>
+    const STORAGE_KEY = 'redondilla_diario_v1';
+    const DEFAULT_RULES = `1. Cada participante aporta su cuota diaria según el monto acordado.
+2. Los domingos y feriados no se cobra.
+3. Quien recibe la mano no paga su cuota ese día.
+4. Si el pozo se comparte, se divide en partes iguales entre los beneficiarios.
+5. Los pagos se registran como: Pagó, Tarde, Parcial o Falta.
+6. El orden de las manos se sortea o se asigna manualmente.
+7. Al finalizar la ronda se archiva en el historial.`;
+
+    let state = {
+      config: { nombre: 'Redondilla Diario', fechaInicio: new Date().toISOString().slice(0,10), feriados: [], reglas: DEFAULT_RULES },
+      players: [], turns: [], payments: {}, splits: {}, selectedDate: null, history: []
+    };
+
+    function uid(){ return 'id_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+    function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
+    function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY); if(!r) return; const p=JSON.parse(r); if(p&&p.config&&Array.isArray(p.players)){ state
