@@ -18,13 +18,20 @@ jobs:
           java-version: 17
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
       - name: Create Android project
         run: |
           mkdir -p app/src/main/java/com/redondilla/diario
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/mipmap-hdpi
+          mkdir -p app/src/main/res/mipmap-mdpi
+          mkdir -p app/src/main/res/mipmap-xhdpi
+          mkdir -p app/src/main/res/mipmap-xxhdpi
+          mkdir -p app/src/main/res/mipmap-xxxhdpi
 
           cat > settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
@@ -107,8 +114,8 @@ jobs:
           EOF
 
           cp index.html app/src/main/assets/
-          cp manifest.json app/src/main/assets/
-          cp sw.js app/src/main/assets/
+          cp manifest.json app/src/main/assets/ 2>/dev/null || true
+          cp sw.js app/src/main/assets/ 2>/dev/null || true
           cp -r icons app/src/main/assets/ 2>/dev/null || true
 
       - name: Setup Gradle
