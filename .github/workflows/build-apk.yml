@@ -22,7 +22,7 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Create Android project and Icon
+      - name: Create Android project and use custom Icon
         run: |
           mkdir -p app/src/main/java/com/redondilla/diario
           mkdir -p app/src/main/assets
@@ -33,37 +33,43 @@ jobs:
           mkdir -p app/src/main/res/mipmap-xxhdpi
           mkdir -p app/src/main/res/mipmap-xxxhdpi
 
-          cat > /tmp/icon.svg <<'EOF'
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-            <defs>
-              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#3B82F6"/>
-                <stop offset="100%" stop-color="#1D4ED8"/>
-              </linearGradient>
-            </defs>
-            <rect width="512" height="512" rx="112" fill="url(#g)"/>
-            <text x="256" y="340" font-family="Arial, sans-serif" font-size="280" font-weight="800" fill="#FFFFFF" text-anchor="middle">R</text>
-          </svg>
-          EOF
+          # Buscar el icono que subiste (coin_money_icon...)
+          ICON_FILE=$(ls coin_money_icon* 2>/dev/null | head -n 1)
+          
+          if [ -n "$ICON_FILE" ]; then
+            echo "Usando tu icono: $ICON_FILE"
+            python3 - "$ICON_FILE" <<'PY'
+          import sys
+          from PIL import Image
 
-          if command -v rsvg-convert >/dev/null 2>&1; then
-            rsvg-convert -w 48 -h 48 /tmp/icon.svg > app/src/main/res/mipmap-mdpi/ic_launcher.png
-            rsvg-convert -w 72 -h 72 /tmp/icon.svg > app/src/main/res/mipmap-hdpi/ic_launcher.png
-            rsvg-convert -w 96 -h 96 /tmp/icon.svg > app/src/main/res/mipmap-xhdpi/ic_launcher.png
-            rsvg-convert -w 144 -h 144 /tmp/icon.svg > app/src/main/res/mipmap-xxhdpi/ic_launcher.png
-            rsvg-convert -w 192 -h 192 /tmp/icon.svg > app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-          elif command -v convert >/dev/null 2>&1; then
-            convert -background none /tmp/icon.svg -resize 48x48 app/src/main/res/mipmap-mdpi/ic_launcher.png
-            convert -background none /tmp/icon.svg -resize 72x72 app/src/main/res/mipmap-hdpi/ic_launcher.png
-            convert -background none /tmp/icon.svg -resize 96x96 app/src/main/res/mipmap-xhdpi/ic_launcher.png
-            convert -background none /tmp/icon.svg -resize 144x144 app/src/main/res/mipmap-xxhdpi/ic_launcher.png
-            convert -background none /tmp/icon.svg -resize 192x192 app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          src = sys.argv[1]
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          img = Image.open(src).convert("RGBA")
+          for folder, size in sizes.items():
+              resized = img.resize((size, size), Image.LANCZOS)
+              resized.save(f"app/src/main/res/{folder}/ic_launcher.png")
+          PY
+          else
+            echo "No se encontró el icono, generando uno por defecto..."
+            python3 - <<'PY'
+          from PIL import Image
+          sizes = {"mipmap-mdpi":48,"mipmap-hdpi":72,"mipmap-xhdpi":96,"mipmap-xxhdpi":144,"mipmap-xxxhdpi":192}
+          for folder, size in sizes.items():
+              img = Image.new("RGBA", (size, size), (37, 99, 235, 255))
+              img.save(f"app/src/main/res/{folder}/ic_launcher.png")
+          PY
           fi
 
           cat > settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-          rootProject.name = "RedondillaDiario"
+          rootProject.name = "Redondilla"
           include ':app'
           EOF
 
@@ -82,8 +88,8 @@ jobs:
                   applicationId "com.redondilla.diario"
                   minSdk 24
                   targetSdk 34
-                  versionCode 3
-                  versionName "1.2"
+                  versionCode 6
+                  versionName "1.5"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -115,7 +121,7 @@ jobs:
                   </intent>
               </queries>
               <application
-                  android:label="Redondilla Diario"
+                  android:label="Redondilla"
                   android:icon="@mipmap/ic_launcher"
                   android:roundIcon="@mipmap/ic_launcher"
                   android:theme="@style/Theme.AppCompat.Light.NoActionBar"
@@ -152,15 +158,12 @@ jobs:
                   webView.setWebViewClient(new WebViewClient() {
                       @Override
                       public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                          String url = request.getUrl().toString();
-                          return handleUrl(url);
+                          return handleUrl(request.getUrl().toString());
                       }
-
                       @Override
                       public boolean shouldOverrideUrlLoading(WebView view, String url) {
                           return handleUrl(url);
                       }
-
                       private boolean handleUrl(String url) {
                           if (url.startsWith("whatsapp://") || url.startsWith("https://wa.me/") || url.startsWith("https://api.whatsapp.com/")) {
                               try {
@@ -197,7 +200,6 @@ jobs:
           cp index.html app/src/main/assets/
           cp manifest.json app/src/main/assets/ 2>/dev/null || true
           cp sw.js app/src/main/assets/ 2>/dev/null || true
-          cp -r icons app/src/main/assets/ 2>/dev/null || true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
@@ -207,8 +209,11 @@ jobs:
       - name: Build Debug APK
         run: gradle :app:assembleDebug
 
+      - name: Rename APK to Redondilla.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk Redondilla.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: redondilla-diario-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: redondilla-apk
+          path: Redondilla.apk
