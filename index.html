@@ -40,6 +40,12 @@
     .pill-btn.active-falta { background: #EF4444; color: #FFFFFF; border-color: #EF4444; }
     @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
     .toast-anim { animation: toastIn 0.22s ease forwards; }
+    @media print {
+      body * { visibility: hidden; }
+      #pdf-modal, #pdf-modal * { visibility: visible; }
+      #pdf-modal { position: absolute; left: 0; top: 0; width: 100%; background: #FFF; padding: 0; }
+      #pdf-modal .btn-primary, #pdf-modal .btn-secondary { display: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen pb-28">
@@ -257,8 +263,19 @@
 
   <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-xl toast-anim whitespace-nowrap"></div>
 
+  <!-- Visor interno de PDF / Captura (no sale de la app) -->
+  <div id="pdf-modal" class="fixed inset-0 z-50 hidden bg-slate-200 overflow-y-auto p-3">
+    <div class="max-w-xl mx-auto">
+      <div class="flex gap-2 mb-3">
+        <button onclick="window.print()" class="btn-primary px-4 py-2.5 text-xs font-bold">Imprimir / Guardar PDF</button>
+        <button onclick="closePDFModal()" class="btn-secondary px-4 py-2.5 text-xs font-bold">Volver a la app</button>
+      </div>
+      <div id="pdf-modal-content" class="bg-white rounded-2xl shadow-md p-4"></div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'redondilla_diario_v7';
+    const STORAGE_KEY = 'redondilla_diario_v8';
     const BASE_MANO_CENTS = 10000;
     const HALF_MANO_CENTS = 5000;
 
@@ -278,7 +295,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
 
     function uid(){ return 'id_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
     function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
-    function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('redondilla_diario_v6'); if(!r) return; const p=JSON.parse(r); if(p&&p.config&&Array.isArray(p.players)){ state=Object.assign(state,p); if(!state.splits) state.splits={}; if(!state.payments) state.payments={}; if(!Array.isArray(state.history)) state.history=[]; if(!state.config.reglas) state.config.reglas=DEFAULT_RULES; } }catch(e){} }
+    function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('redondilla_diario_v7'); if(!r) return; const p=JSON.parse(r); if(p&&p.config&&Array.isArray(p.players)){ state=Object.assign(state,p); if(!state.splits) state.splits={}; if(!state.payments) state.payments={}; if(!Array.isArray(state.history)) state.history=[]; if(!state.config.reglas) state.config.reglas=DEFAULT_RULES; } }catch(e){} }
     function toCents(v){ const n=Number(v); return isFinite(n)?Math.round(n*100):0; }
     function fromCents(c){ return Math.round(c)/100; }
     function formatMoney(v){ return 'S/ '+Number(v||0).toFixed(2); }
@@ -852,33 +869,50 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       const dates=generateBusinessDates(state.turns.length);
       if(!state.players.length) return showToast('Agrega participantes primero');
 
-      const rows=state.turns.map(function(t,i){
-        const calc=getDayCalculation(dates[i]);
-        const bg=i%2===0?'#FFFFFF':'#F8FAFC';
+      const diasCortos = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 
-        let names = '';
+      const rows = state.turns.map(function(t, i){
+        const iso = dates[i];
+        const d = parseDateLocal(iso);
+        const diaNombre = diasCortos[d.getDay()];
+        const calc = getDayCalculation(iso);
+        const bg = i % 2 === 0 ? '#FFFFFF' : '#F8FAFC';
+
+        let namesHtml = '';
         if(calc.shares.length === 0){
-          names = 'Sin asignar';
-        } else if(calc.shares.length === 1){
-          names = calc.shares[0].player ? calc.shares[0].player.name : '—';
+          namesHtml = '<span style="color:#94A3B8;font-weight:600;">Sin asignar</span>';
         } else {
-          names = calc.shares.map(function(sh){ return sh.player ? sh.player.name : '—'; }).join(' + ');
+          const arr = calc.shares.map(function(sh){
+            return escapeHtml(sh.player ? sh.player.name : '—');
+          });
+          if(arr.length === 2){
+            namesHtml = '<div style="font-weight:700;color:#0F172A;line-height:1.45;">'
+              + arr[0] + ' <span style="color:#2563EB;font-weight:800;margin:0 3px;">/</span> ' + arr[1]
+              + '</div>';
+          } else {
+            namesHtml = '<div style="font-weight:700;color:#0F172A;">' + arr[0] + '</div>';
+          }
         }
 
-        let netText = '';
+        let netHtml = '';
         if(calc.shares.length === 2){
-          netText = calc.shares.map(function(sh){ return formatMoneyFromCents(sh.netTargetCents); }).join(' + ');
+          const n1 = formatMoneyFromCents(calc.shares[0].netTargetCents);
+          const n2 = formatMoneyFromCents(calc.shares[1].netTargetCents);
+          netHtml = '<div style="font-weight:800;color:#0F172A;line-height:1.45;">'
+            + n1 + ' <span style="color:#CBD5E1;font-weight:400;margin:0 3px;">/</span> ' + n2
+            + '</div>';
         } else if(calc.shares.length === 1){
-          netText = formatMoneyFromCents(calc.shares[0].netTargetCents);
+          netHtml = '<div style="font-weight:800;color:#0F172A;">' + formatMoneyFromCents(calc.shares[0].netTargetCents) + '</div>';
         } else {
-          netText = '—';
+          netHtml = '<div style="color:#94A3B8;">—</div>';
         }
 
         return '<tr style="background:'+bg+';">'
-          + '<td style="padding:10px 8px;border-bottom:1px solid #E2E8F0;font-weight:800;color:#1D4ED8;font-size:12px;white-space:nowrap;">#'+(i+1)+'</td>'
-          + '<td style="padding:10px 8px;border-bottom:1px solid #E2E8F0;color:#475569;font-size:11.5px;white-space:nowrap;">'+formatDateNice(dates[i])+'</td>'
-          + '<td style="padding:10px 8px;border-bottom:1px solid #E2E8F0;font-weight:700;color:#0F172A;font-size:12px;">'+escapeHtml(names)+'</td>'
-          + '<td style="padding:10px 8px;border-bottom:1px solid #E2E8F0;text-align:right;font-weight:800;color:#0F172A;font-size:12px;white-space:nowrap;">'+netText+'</td>'
+          + '<td style="padding:12px 8px;border-bottom:1px solid #E2E8F0;font-weight:800;color:#1D4ED8;font-size:12px;white-space:nowrap;vertical-align:middle;">#'+(i+1)+'</td>'
+          + '<td style="padding:12px 8px;border-bottom:1px solid #E2E8F0;color:#1E40AF;font-weight:700;font-size:11.5px;white-space:nowrap;vertical-align:middle;">'+diaNombre+'</td>'
+          + '<td style="padding:12px 8px;border-bottom:1px solid #E2E8F0;color:#475569;font-size:11.5px;white-space:nowrap;vertical-align:middle;">'+formatDateNice(iso)+'</td>'
+          + '<td style="padding:12px 10px;border-bottom:1px solid #E2E8F0;font-size:12px;vertical-align:middle;">'+namesHtml+'</td>'
+          + '<td style="padding:12px 8px;border-bottom:1px solid #E2E8F0;text-align:right;font-size:12px;white-space:nowrap;vertical-align:middle;">'+netHtml+'</td>'
           + '</tr>';
       }).join('');
 
@@ -887,68 +921,36 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       rawRules = rawRules.replace(/^REGLAS DE LA REDONDILLA\s*/i, '');
       const rulesFormatted = escapeHtml(rawRules).replace(/\n/g, '<br>');
 
-      const win=window.open('','_blank');
-      if(!win) return showToast('Permite las ventanas emergentes para ver el PDF');
+      const html = `
+        <div style="background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#FFF;padding:15px 18px;border-radius:12px;margin-bottom:14px;">
+          <h1 style="margin:0;font-size:17px;font-weight:800;">${escapeHtml(state.config.nombre)}</h1>
+          <p style="margin:5px 0 0;font-size:11px;opacity:0.92;">Inicio: ${formatShortDDMM(state.config.fechaInicio)} · Pozo: ${formatMoneyFromCents(getTotalPotCents())} · ${state.turns.length} manos · Sin domingos</p>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;">
+          <thead>
+            <tr>
+              <th style="text-align:left;padding:10px 8px;background:#EFF6FF;color:#1E40AF;font-size:10px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;">Mano</th>
+              <th style="text-align:left;padding:10px 8px;background:#EFF6FF;color:#1E40AF;font-size:10px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;">Día</th>
+              <th style="text-align:left;padding:10px 8px;background:#EFF6FF;color:#1E40AF;font-size:10px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;">Fecha</th>
+              <th style="text-align:left;padding:10px 8px;background:#EFF6FF;color:#1E40AF;font-size:10px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;">Participante</th>
+              <th style="text-align:right;padding:10px 8px;background:#EFF6FF;color:#1E40AF;font-size:10px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;">Neto a recibir</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:15px;font-size:11.5px;line-height:1.7;color:#334155;">
+          <strong style="color:#1E40AF;display:block;margin-bottom:8px;font-size:11px;letter-spacing:0.04em;">REGLAS DE LA REDONDILLA</strong>
+          ${rulesFormatted}
+        </div>
+      `;
 
-      win.document.write(`
-        <!DOCTYPE html>
-        <html lang="es">
-        <head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>${escapeHtml(state.config.nombre)} — Lista Oficial</title>
-          <style>
-            body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #0F172A; margin: 0; padding: 14px; background: #F1F5F9; }
-            .sheet { max-width: 640px; margin: 0 auto; background: #FFF; border-radius: 16px; padding: 18px; box-shadow: 0 8px 24px rgba(15,23,42,0.06); }
-            .actions { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-            .btn { border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 12px; cursor: pointer; text-decoration: none; display: inline-block; }
-            .btn-blue { background: #2563EB; color: #FFF; }
-            .btn-gray { background: #E2E8F0; color: #0F172A; }
-            .header { background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #FFF; padding: 14px 18px; border-radius: 12px; margin-bottom: 14px; }
-            .header h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
-            .header p { margin: 5px 0 0; font-size: 11px; opacity: 0.92; }
-            table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 14px; }
-            th { text-align: left; padding: 9px 8px; background: #EFF6FF; color: #1E40AF; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 2px solid #BFDBFE; white-space: nowrap; }
-            th:last-child, td:last-child { text-align: right; }
-            .rules { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; font-size: 11.5px; line-height: 1.65; color: #334155; }
-            .rules strong { color: #1E40AF; display: block; margin-bottom: 8px; font-size: 11px; letter-spacing: 0.04em; }
-            @media print {
-              body { background: #FFF; padding: 0; }
-              .sheet { box-shadow: none; padding: 4px; }
-              .actions { display: none; }
-            }
-          </style>
-        </head>
-        <body>
-          <div class="sheet">
-            <div class="actions">
-              <button class="btn btn-blue" onclick="window.print()">Imprimir / Guardar como PDF</button>
-              <button class="btn btn-gray" onclick="window.close()">Volver a la app</button>
-            </div>
-            <div class="header">
-              <h1>${escapeHtml(state.config.nombre)}</h1>
-              <p>Inicio: ${formatShortDDMM(state.config.fechaInicio)} · Pozo: ${formatMoneyFromCents(getTotalPotCents())} · ${state.turns.length} manos · Sin domingos</p>
-            </div>
-            <table>
-              <thead>
-                <tr>
-                  <th>Mano</th>
-                  <th>Fecha</th>
-                  <th>Participante</th>
-                  <th>Neto a recibir</th>
-                </tr>
-              </thead>
-              <tbody>${rows}</tbody>
-            </table>
-            <div class="rules">
-              <strong>REGLAS DE LA REDONDILLA</strong>
-              ${rulesFormatted}
-            </div>
-          </div>
-        </body>
-        </html>
-      `);
-      win.document.close();
+      document.getElementById('pdf-modal-content').innerHTML = html;
+      document.getElementById('pdf-modal').classList.remove('hidden');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function closePDFModal(){
+      document.getElementById('pdf-modal').classList.add('hidden');
     }
 
     function loadSampleData(){
