@@ -33,7 +33,6 @@ jobs:
           mkdir -p app/src/main/res/mipmap-xxhdpi
           mkdir -p app/src/main/res/mipmap-xxxhdpi
 
-          # Crear icono SVG y convertirlo a PNG en todos los tamaños
           cat > /tmp/icon.svg <<'EOF'
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
             <defs>
@@ -83,8 +82,8 @@ jobs:
                   applicationId "com.redondilla.diario"
                   minSdk 24
                   targetSdk 34
-                  versionCode 2
-                  versionName "1.1"
+                  versionCode 3
+                  versionName "1.2"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -105,6 +104,16 @@ jobs:
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
+              <queries>
+                  <intent>
+                      <action android:name="android.intent.action.VIEW" />
+                      <data android:scheme="whatsapp" />
+                  </intent>
+                  <intent>
+                      <action android:name="android.intent.action.VIEW" />
+                      <data android:scheme="https" />
+                  </intent>
+              </queries>
               <application
                   android:label="Redondilla Diario"
                   android:icon="@mipmap/ic_launcher"
@@ -123,7 +132,10 @@ jobs:
 
           cat > app/src/main/java/com/redondilla/diario/MainActivity.java <<'EOF'
           package com.redondilla.diario;
+          import android.content.Intent;
+          import android.net.Uri;
           import android.os.Bundle;
+          import android.webkit.WebResourceRequest;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
           import androidx.appcompat.app.AppCompatActivity;
@@ -136,7 +148,46 @@ jobs:
                   webView.getSettings().setJavaScriptEnabled(true);
                   webView.getSettings().setDomStorageEnabled(true);
                   webView.getSettings().setAllowFileAccess(true);
-                  webView.setWebViewClient(new WebViewClient());
+
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                          String url = request.getUrl().toString();
+                          return handleUrl(url);
+                      }
+
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                          return handleUrl(url);
+                      }
+
+                      private boolean handleUrl(String url) {
+                          if (url.startsWith("whatsapp://") || url.startsWith("https://wa.me/") || url.startsWith("https://api.whatsapp.com/")) {
+                              try {
+                                  Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                                  intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                  startActivity(intent);
+                                  return true;
+                              } catch (Exception e) {
+                                  e.printStackTrace();
+                                  return true;
+                              }
+                          }
+                          if (url.startsWith("http://") || url.startsWith("https://")) {
+                              return false;
+                          }
+                          try {
+                              Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                              intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              startActivity(intent);
+                              return true;
+                          } catch (Exception e) {
+                              e.printStackTrace();
+                              return true;
+                          }
+                      }
+                  });
+
                   webView.loadUrl("file:///android_asset/index.html");
                   setContentView(webView);
               }
