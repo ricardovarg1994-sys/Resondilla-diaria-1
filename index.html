@@ -12,12 +12,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'] },
-          colors: { brand: { 50: '#EFF6FF', 100: '#DBEAFE', 500: '#3B82F6', 600: '#2563EB', 700: '#1D4ED8' } }
-        }
-      }
+      theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'] }, colors: { brand: { 50: '#EFF6FF', 100: '#DBEAFE', 500: '#3B82F6', 600: '#2563EB', 700: '#1D4ED8' } } } }
     }
   </script>
   <style>
@@ -53,9 +48,7 @@
     <div class="max-w-lg mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center text-white shadow-sm shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-          </svg>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </div>
         <div class="min-w-0">
           <h1 id="headerTitle" class="text-sm font-extrabold text-slate-900 truncate leading-tight">Redondilla Diario</h1>
@@ -85,7 +78,7 @@
         </div>
         <div id="hero-balance-alert" class="hidden rounded-2xl p-3 text-xs font-semibold"></div>
         <div class="grid grid-cols-3 gap-2.5">
-          <div class="bg-slate-50 border border-slate-900/[0.04] rounded-2xl p-3 text-center"><p class="text-[10px] font-semibold text-slate-500">Neto hoy</p><p id="metric-meta" class="text-sm font-extrabold text-slate-900 mt-0.5">S/ 0</p></div>
+          <div class="bg-slate-50 border border-slate-900/[0.04] rounded-2xl p-3 text-center"><p class="text-[10px] font-semibold text-slate-500">A recaudar hoy</p><p id="metric-meta" class="text-sm font-extrabold text-slate-900 mt-0.5">S/ 0</p></div>
           <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-3 text-center"><p class="text-[10px] font-semibold text-emerald-700">Recaudado</p><p id="metric-recaudado" class="text-sm font-extrabold text-emerald-700 mt-0.5">S/ 0</p></div>
           <div class="bg-rose-50/70 border border-rose-100 rounded-2xl p-3 text-center"><p class="text-[10px] font-semibold text-rose-600">Faltante</p><p id="metric-faltante" class="text-sm font-extrabold text-rose-600 mt-0.5">S/ 0</p></div>
         </div>
@@ -216,7 +209,7 @@
             <h3 id="cal-recipient-name" class="text-lg font-extrabold text-slate-900 truncate mt-0.5">—</h3>
             <p id="cal-net-note" class="text-[11px] font-medium text-slate-500 mt-0.5"></p>
           </div>
-          <div class="text-right shrink-0"><p class="text-[10px] font-semibold text-slate-500">Neto a recibir</p><p id="cal-pot-total" class="text-base font-extrabold text-blue-700">S/ 0</p></div>
+          <div class="text-right shrink-0"><p class="text-[10px] font-semibold text-slate-500">A recaudar hoy</p><p id="cal-pot-total" class="text-base font-extrabold text-blue-700">S/ 0</p></div>
         </div>
         <div id="cal-balance-alert" class="hidden rounded-2xl p-3 text-xs font-semibold"></div>
         <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
@@ -265,7 +258,7 @@
   <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-xl toast-anim whitespace-nowrap"></div>
 
   <script>
-    const STORAGE_KEY = 'redondilla_diario_v3';
+    const STORAGE_KEY = 'redondilla_diario_v4';
     const BASE_MANO_CENTS = 10000;
     const HALF_MANO_CENTS = 5000;
 
@@ -277,31 +270,11 @@
 6. El orden de las manos se sortea o se asigna manualmente.
 7. Al finalizar la ronda se archiva en el historial.`;
 
-    let state = {
-      config: { nombre: 'Redondilla Diario', fechaInicio: new Date().toISOString().slice(0,10), feriados: [], reglas: DEFAULT_RULES },
-      players: [],
-      turns: [],
-      payments: {},
-      splits: {},
-      selectedDate: null,
-      history: []
-    };
+    let state = { config: { nombre: 'Redondilla Diario', fechaInicio: new Date().toISOString().slice(0,10), feriados: [], reglas: DEFAULT_RULES }, players: [], turns: [], payments: {}, splits: {}, selectedDate: null, history: [] };
 
     function uid(){ return 'id_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
     function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
-    function loadState(){
-      try{
-        const r=localStorage.getItem(STORAGE_KEY) || localStorage.getItem('redondilla_diario_v2') || localStorage.getItem('redondilla_diario_v1');
-        if(!r) return;
-        const p=JSON.parse(r);
-        if(p&&p.config&&Array.isArray(p.players)){
-          state=Object.assign(state,p);
-          if(!state.splits) state.splits={};
-          if(!state.payments) state.payments={};
-          if(!Array.isArray(state.history)) state.history=[];
-        }
-      }catch(e){}
-    }
+    function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('redondilla_diario_v3'); if(!r) return; const p=JSON.parse(r); if(p&&p.config&&Array.isArray(p.players)){ state=Object.assign(state,p); if(!state.splits) state.splits={}; if(!state.payments) state.payments={}; if(!Array.isArray(state.history)) state.history=[]; } }catch(e){} }
     function toCents(v){ const n=Number(v); return isFinite(n)?Math.round(n*100):0; }
     function fromCents(c){ return Math.round(c)/100; }
     function formatMoney(v){ return 'S/ '+Number(v||0).toFixed(2); }
@@ -316,33 +289,9 @@
     function getPlayerAmountCents(p){ return toCents(p.monto||0); }
     function getPlayerAmount(p){ return fromCents(getPlayerAmountCents(p)); }
     function getTotalPotCents(){ return state.players.reduce(function(a,p){ return a+getPlayerAmountCents(p); },0); }
-
-    function getTotalManosCount(){
-      const total = getTotalPotCents();
-      if (total <= 0) return 0;
-      return Math.ceil(total / BASE_MANO_CENTS);
-    }
-
-    function ensureTurnsLength(){
-      const n = getTotalManosCount();
-      while(state.turns.length < n) state.turns.push({slot1:'',slot2:''});
-      if(state.turns.length > n) state.turns.length = n;
-    }
-
-    function generateBusinessDates(count){
-      const dates=[];
-      if(!count||count<=0) return dates;
-      const fer=new Set(state.config.feriados||[]);
-      let cur=parseDateLocal(state.config.fechaInicio||formatDateISO(new Date()));
-      let g=0;
-      while(dates.length<count&&g<2000){
-        g++;
-        const iso=formatDateISO(cur);
-        if(cur.getDay()!==0&&!fer.has(iso)) dates.push(iso);
-        cur.setDate(cur.getDate()+1);
-      }
-      return dates;
-    }
+    function getTotalManosCount(){ const total = getTotalPotCents(); if (total <= 0) return 0; return Math.ceil(total / BASE_MANO_CENTS); }
+    function ensureTurnsLength(){ const n = getTotalManosCount(); while(state.turns.length < n) state.turns.push({slot1:'',slot2:''}); if(state.turns.length > n) state.turns.length = n; }
+    function generateBusinessDates(count){ const dates=[]; if(!count||count<=0) return dates; const fer=new Set(state.config.feriados||[]); let cur=parseDateLocal(state.config.fechaInicio||formatDateISO(new Date())); let g=0; while(dates.length<count&&g<2000){ g++; const iso=formatDateISO(cur); if(cur.getDay()!==0&&!fer.has(iso)) dates.push(iso); cur.setDate(cur.getDate()+1); } return dates; }
 
     function getAllSlots(){
       const s=[];
@@ -352,47 +301,72 @@
         const fulls = Math.floor(totalCents / BASE_MANO_CENTS);
         const rem = totalCents % BASE_MANO_CENTS;
         for (let i = 0; i < fulls; i++) {
-          s.push({
-            slotId: 'full_' + p.id + '_' + i,
-            playerId: p.id,
-            label: p.name + (fulls > 1 ? ' (mano ' + (i+1) + '/' + fulls + ')' : '') + ' — ' + formatMoneyFromCents(BASE_MANO_CENTS),
-            isHalf: false,
-            shareCents: BASE_MANO_CENTS,
-            fullCents: BASE_MANO_CENTS
-          });
+          s.push({ slotId: 'full_' + p.id + '_' + i, playerId: p.id, label: p.name + (fulls > 1 ? ' (mano ' + (i+1) + '/' + fulls + ')' : '') + ' — ' + formatMoneyFromCents(BASE_MANO_CENTS), isHalf: false, shareCents: BASE_MANO_CENTS, fullCents: BASE_MANO_CENTS });
         }
         if (rem === HALF_MANO_CENTS) {
-          s.push({
-            slotId: 'half_' + p.id,
-            playerId: p.id,
-            label: p.name + ' (media mano) — ' + formatMoneyFromCents(HALF_MANO_CENTS),
-            isHalf: true,
-            shareCents: HALF_MANO_CENTS,
-            fullCents: BASE_MANO_CENTS
-          });
+          s.push({ slotId: 'half_' + p.id, playerId: p.id, label: p.name + ' (media mano) — ' + formatMoneyFromCents(HALF_MANO_CENTS), isHalf: true, shareCents: HALF_MANO_CENTS, fullCents: BASE_MANO_CENTS });
         }
       });
       return s;
     }
 
-    function getHandsSummaryText(p){
-      const c = getPlayerAmountCents(p);
-      const fulls = Math.floor(c / BASE_MANO_CENTS);
-      const rem = c % BASE_MANO_CENTS;
-      const parts = [];
-      if (fulls > 0) parts.push(fulls + (fulls === 1 ? ' mano completa' : ' manos completas'));
-      if (rem === HALF_MANO_CENTS) parts.push('media mano');
-      return formatMoneyFromCents(c) + ' · ' + parts.join(' + ');
-    }
-
+    function getHandsSummaryText(p){ const c = getPlayerAmountCents(p); const fulls = Math.floor(c / BASE_MANO_CENTS); const rem = c % BASE_MANO_CENTS; const parts = []; if (fulls > 0) parts.push(fulls + (fulls === 1 ? ' mano completa' : ' manos completas')); if (rem === HALF_MANO_CENTS) parts.push('media mano'); return formatMoneyFromCents(c) + ' · ' + parts.join(' + '); }
     function getHandsCountLabel(e){ return toCents(e) === HALF_MANO_CENTS ? 'media mano' : 'mano completa'; }
+    function getPaidCentsForRecord(rec,exp){ if(!rec) return 0; const st=rec.status||'falta'; if(st==='pago'||st==='tarde') return exp; if(st==='falta') return 0; return Math.max(0,Math.min(exp,toCents(rec.amountPaid||0))); }
 
-    function getPaidCentsForRecord(rec,exp){
-      if(!rec) return 0;
-      const st=rec.status||'falta';
-      if(st==='pago'||st==='tarde') return exp;
-      if(st==='falta') return 0;
-      return Math.max(0,Math.min(exp,toCents(rec.amountPaid||0)));
+    // Algoritmo exacto para asignar pagadores a 2 beneficiarios
+    function assignPayersExact(payers, shares) {
+      const allocations = {}, assignment = {};
+      const target0 = shares[0].netTargetCents;
+      const target1 = shares[1].netTargetCents;
+      const id0 = shares[0].player.id;
+      const id1 = shares[1].player.id;
+
+      // 1. Intentar subconjunto exacto para el beneficiario 0
+      const n = payers.length;
+      let foundIdx = -1;
+      for (let mask = 1; mask < (1 << n); mask++) {
+        let sum = 0;
+        for (let i = 0; i < n; i++) if (mask & (1 << i)) sum += payers[i].dueTodayCents;
+        if (sum === target0) { foundIdx = mask; break; }
+      }
+
+      if (foundIdx !== -1) {
+        for (let i = 0; i < n; i++) {
+          const item = payers[i];
+          const toZero = Boolean(foundIdx & (1 << i));
+          const tid = toZero ? id0 : id1;
+          allocations[item.player.id] = [{ targetId: tid, amountCents: item.dueTodayCents }];
+          assignment[item.player.id] = tid;
+        }
+        return { allocations, assignment, exact: true };
+      }
+
+      // 2. Si no hay subconjunto exacto, llenar a 0 hasta su meta y el resto a 1
+      let acc0 = 0;
+      payers.forEach(function(item){
+        const p = item.player;
+        const due = item.dueTodayCents;
+        if (acc0 < target0) {
+          const need = target0 - acc0;
+          if (due <= need) {
+            allocations[p.id] = [{ targetId: id0, amountCents: due }];
+            assignment[p.id] = id0;
+            acc0 += due;
+          } else {
+            allocations[p.id] = [
+              { targetId: id0, amountCents: need },
+              { targetId: id1, amountCents: due - need }
+            ];
+            assignment[p.id] = id0;
+            acc0 += need;
+          }
+        } else {
+          allocations[p.id] = [{ targetId: id1, amountCents: due }];
+          assignment[p.id] = id1;
+        }
+      });
+      return { allocations, assignment, exact: false };
     }
 
     function getDayCalculation(dateIso){
@@ -423,29 +397,11 @@
         return { player: p, dueTodayCents: c, dueToday: fromCents(c), excludedCents: 0 };
       });
 
-      const allocations={}, assignment={};
+      let allocations={}, assignment={};
       if(isShared && shares.length === 2){
-        const totalDue = payers.reduce(function(a,b){ return a+b.dueTodayCents; },0);
-        const halfTarget = Math.floor(totalDue / 2);
-        let acc = 0;
-        payers.forEach(function(item){
-          const p = item.player;
-          const saved=(state.splits&&state.splits[dateIso]&&state.splits[dateIso][p.id])||'';
-          if(saved){
-            const ben=shares.find(function(sh){ return sh.player&&sh.player.id===saved; })||shares[0];
-            allocations[p.id]=[{targetId:ben.player?ben.player.id:'',amountCents:item.dueTodayCents}];
-            assignment[p.id]=ben.player?ben.player.id:'';
-            return;
-          }
-          if(acc < halfTarget && shares[0].player){
-            allocations[p.id]=[{targetId:shares[0].player.id,amountCents:item.dueTodayCents}];
-            assignment[p.id]=shares[0].player.id;
-            acc += item.dueTodayCents;
-          } else if(shares[1].player){
-            allocations[p.id]=[{targetId:shares[1].player.id,amountCents:item.dueTodayCents}];
-            assignment[p.id]=shares[1].player.id;
-          }
-        });
+        const res = assignPayersExact(payers, shares);
+        allocations = res.allocations;
+        assignment = res.assignment;
       } else if(shares[0] && shares[0].player){
         payers.forEach(function(item){
           allocations[item.player.id]=[{targetId:shares[0].player.id,amountCents:item.dueTodayCents}];
@@ -490,8 +446,13 @@
       const el=document.getElementById(id); if(!el) return;
       if(!calc.isShared){ el.classList.add('hidden'); return; }
       el.classList.remove('hidden');
-      el.textContent='Pozo compartido entre '+calc.shares[0].player.name+' y '+calc.shares[1].player.name+'.';
-      el.className='rounded-2xl p-3 text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100';
+      const s0 = calc.shares[0], s1 = calc.shares[1];
+      const t0 = s0.player ? getPlayerAmountCents(s0.player) : 0;
+      const t1 = s1.player ? getPlayerAmountCents(s1.player) : 0;
+      el.innerHTML = 'Pozo compartido (mitad '+formatMoneyFromCents(Math.floor(calc.netTotalCents/2))+')<br>'
+        + '• <b>'+s0.player.name+'</b> recibe <b>'+formatMoneyFromCents(s0.netTargetCents)+'</b> (mitad − su cuota '+formatMoneyFromCents(t0)+')<br>'
+        + '• <b>'+s1.player.name+'</b> recibe <b>'+formatMoneyFromCents(s1.netTargetCents)+'</b> (mitad − su cuota '+formatMoneyFromCents(t1)+')';
+      el.className='rounded-2xl p-3 text-xs font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 space-y-1';
     }
 
     function renderInicio(){
@@ -531,20 +492,22 @@
       const targetDate=(dateIso&&dates.includes(dateIso))?dateIso:dates[0];
       const calc=getDayCalculation(targetDate);
       const totalManos=dates.length;
-      const lines=['*'+state.config.nombre.toUpperCase()+'*','Mano '+(calc.idx+1)+'/'+totalManos+' · '+formatDateNice(targetDate),'Pozo total: *'+formatMoneyFromCents(calc.totalPotCents)+'*'];
+      const lines=['*'+state.config.nombre.toUpperCase()+'*','Mano '+(calc.idx+1)+'/'+totalManos+' · '+formatDateNice(targetDate),'Pozo total: *'+formatMoneyFromCents(calc.totalPotCents)+'*','A recaudar hoy: *'+formatMoneyFromCents(calc.netTotalCents)+'*'];
       if(!calc.turnInfo.slots.length){ lines.push(''); lines.push('Beneficiario por asignar en la pestaña Jugadores.'); return {text:lines.join('\n'),slots:[]}; }
       if(!calc.isShared){
         const sh=calc.shares[0]; const p=sh?sh.player:null;
         lines.push('_Hoy no paga su cuota: '+(p?p.name:'—')+'_');
-        lines.push(''); lines.push('*Recibe · '+(p?p.name:calc.turnInfo.title)+'*');
+        lines.push(''); lines.push('*Recibe · '+(p?p.name:calc.turnInfo.title)+'* — *'+formatMoneyFromCents(sh.netTargetCents)+'*');
         if(p&&(p.cuenta||p.phone||p.titular)){ lines.push((p.metodoPago||'Yape / Plin')+': '+(p.cuenta||p.phone)+(p.titular?' · '+p.titular:'')); }
         const aportan=calc.payers.map(function(item){ return '• '+item.player.name+' — '+formatMoneyFromCents(item.dueTodayCents); });
         if(aportan.length){ lines.push(''); lines.push('*Aportan hoy*'); lines.push.apply(lines,aportan); }
       } else {
         lines.push('_Los que reciben no pagan su cuota hoy_');
-        lines.push(''); lines.push('*Reciben · '+calc.shares.map(function(sh){ return sh.player?sh.player.name:'—'; }).join(' y ')+'*');
+        const mitad = Math.floor(calc.netTotalCents / 2);
+        lines.push('Mitad del pozo: '+formatMoneyFromCents(mitad)+' c/u');
         calc.shares.forEach(function(sh,i){
-          const p=sh.player; const ge=[];
+          const p=sh.player; const cuotaPropia = p ? getPlayerAmountCents(p) : 0;
+          const ge=[];
           calc.payers.forEach(function(item){
             const allocs=calc.allocations[item.player.id]||[];
             const found=allocs.find(function(a){ return a.targetId===(p?p.id:''); });
@@ -552,6 +515,7 @@
             ge.push('• '+item.player.name+' — '+formatMoneyFromCents(found.amountCents));
           });
           lines.push(''); lines.push('*0'+(i+1)+' · '+(p?p.name:'—')+'*');
+          lines.push('Recibe: *'+formatMoneyFromCents(sh.netTargetCents)+'* (mitad '+formatMoneyFromCents(mitad)+' − su cuota '+formatMoneyFromCents(cuotaPropia)+')');
           if(p&&(p.cuenta||p.phone||p.titular)){ lines.push((p.metodoPago||'Yape / Plin')+': '+(p.cuenta||p.phone)+(p.titular?' · '+p.titular:'')); }
           if(ge.length){ lines.push('*Le pagan:*'); lines.push.apply(lines,ge); }
         });
@@ -568,8 +532,14 @@
       const calc=getDayCalculation(targetDate);
       const dayPayments=state.payments[targetDate]||{};
       const totalManos=dates.length;
-      const lines=['*'+state.config.nombre.toUpperCase()+' — RESUMEN*','Mano '+(calc.idx+1)+'/'+totalManos+' · '+formatDateNice(targetDate),'Pozo total: '+formatMoneyFromCents(calc.totalPotCents),'Recaudado: '+formatMoneyFromCents(calc.recaudadoCents)+' · Falta: '+formatMoneyFromCents(calc.faltaCents)];
+      const lines=['*'+state.config.nombre.toUpperCase()+' — RESUMEN*','Mano '+(calc.idx+1)+'/'+totalManos+' · '+formatDateNice(targetDate),'Pozo total: '+formatMoneyFromCents(calc.totalPotCents),'A recaudar hoy: '+formatMoneyFromCents(calc.netTotalCents),'Recaudado: '+formatMoneyFromCents(calc.recaudadoCents)+' · Falta: '+formatMoneyFromCents(calc.faltaCents)];
       lines.push('Recibe: *'+calc.turnInfo.title+'*');
+      if(calc.isShared){
+        calc.shares.forEach(function(sh){
+          if(!sh.player) return;
+          lines.push('• '+sh.player.name+': *'+formatMoneyFromCents(sh.netTargetCents)+'*');
+        });
+      }
       const alDia=[],tarde=[],parciales=[],pendientes=[];
       calc.payers.forEach(function(item){
         const p=item.player; const rec=dayPayments[p.id]||{status:'falta',note:''};
@@ -804,8 +774,8 @@
       document.getElementById('cal-day-label').textContent=formatDateLong(state.selectedDate)+' · Mano #'+(calc.idx+1)+' de '+dates.length;
       document.getElementById('cal-recipient-name').textContent=calc.turnInfo.slots.length?calc.turnInfo.title:'Sin asignar';
       document.getElementById('cal-net-note').textContent=calc.isShared
-        ? 'Pozo compartido entre '+calc.shares[0].player.name+' y '+calc.shares[1].player.name+' (ninguno paga su cuota hoy)'
-        : 'Pozo total '+formatMoneyFromCents(calc.totalPotCents)+' − su cuota '+formatMoneyFromCents(calc.excludedCents)+' = '+formatMoneyFromCents(calc.netTotalCents);
+        ? 'Pozo total '+formatMoneyFromCents(calc.totalPotCents)+' ÷ 2 = '+formatMoneyFromCents(Math.floor(calc.netTotalCents/2))+' por persona (menos su cuota)'
+        : 'Pozo total '+formatMoneyFromCents(calc.totalPotCents)+' − su cuota '+formatMoneyFromCents(calc.excludedCents);
       document.getElementById('cal-pot-total').textContent=formatMoneyFromCents(calc.netTotalCents);
       document.getElementById('cal-collected-label').textContent='Recaudado: '+formatMoneyFromCents(calc.recaudadoCents);
       document.getElementById('cal-missing-label').textContent='Falta: '+formatMoneyFromCents(calc.faltaCents);
@@ -823,20 +793,18 @@
         const st=rec.status||'falta'; const paidVal=rec.amountPaid!==undefined?rec.amountPaid:0;
         const handsLabel=getHandsCountLabel(expected); const notaTxt=rec.note?' (Nota: '+rec.note+')':'';
         const allocs=calc.allocations[p.id]||[];
-        const isSplitPayer=calc.isShared&&allocs.length>1;
-        const savedManual=(state.splits&&state.splits[state.selectedDate]&&state.splits[state.selectedDate][p.id])||'';
+        const isSplitPayer=allocs.length>1 || (calc.isShared && allocs.length===1);
         const targetId=calc.assignment[p.id];
         const targetBeneficiary=state.players.find(function(x){ return x.id===targetId; });
-        const splitSummaryBadge=isSplitPayer?'<p class="text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-xl px-2.5 py-1 inline-block">'+allocs.map(function(a){ const ben=state.players.find(function(x){ return x.id===a.targetId; }); return formatMoneyFromCents(a.amountCents)+' a '+escapeHtml(ben?ben.name:'—'); }).join(' · ')+'</p>':'';
-        const splitSelector=calc.isShared?'<select onchange="setPayerSplit(\''+state.selectedDate+'\', \''+p.id+'\', this.value)" class="fintech-input px-2.5 py-1 text-[11px] font-bold text-blue-700 bg-blue-50/70 border-blue-200"><option value="" '+(!savedManual?'selected':'')+'>Balance automático</option>'+calc.shares.map(function(sh){ return '<option value="'+(sh.player?sh.player.id:'')+'" '+(savedManual===(sh.player?sh.player.id:'')?'selected':'')+'>Todo a '+escapeHtml(sh.player?sh.player.name:'—')+'</option>'; }).join('')+'</select>':'';
-        const targetText=isSplitPayer?allocs.map(function(a){ const ben=state.players.find(function(x){ return x.id===a.targetId; }); return '*'+formatMoneyFromCents(a.amountCents)+'* a *'+(ben?ben.name:'—')+'*'; }).join(' y '):(targetBeneficiary?'depositar a *'+targetBeneficiary.name+'*':'');
+        const splitSummaryBadge=calc.isShared?'<p class="text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-xl px-2.5 py-1 inline-block">'+allocs.map(function(a){ const ben=state.players.find(function(x){ return x.id===a.targetId; }); return formatMoneyFromCents(a.amountCents)+' a '+escapeHtml(ben?ben.name:'—'); }).join(' · ')+'</p>':'';
+        const targetText=allocs.length?allocs.map(function(a){ const ben=state.players.find(function(x){ return x.id===a.targetId; }); return '*'+formatMoneyFromCents(a.amountCents)+'* a *'+(ben?ben.name:'—')+'*'; }).join(' y '):(targetBeneficiary?'depositar a *'+targetBeneficiary.name+'*':'');
         let waMsg='';
-        if(st==='pago') waMsg='¡Hola '+p.name+'! Confirmado tu pago de hoy ('+formatDateNice(state.selectedDate)+') por *'+formatMoneyFromCents(toCents(paidVal||expected))+'* ('+handsLabel+')'+(targetText?' ('+targetText+')':'')+' en '+state.config.nombre+'.'+notaTxt+' ¡Gracias por tu puntualidad!';
-        else if(st==='tarde') waMsg='Hola '+p.name+', registramos tu pago de *'+formatMoneyFromCents(toCents(paidVal||expected))+'* ('+handsLabel+', marcado como Tarde) del '+formatDateNice(state.selectedDate)+' en '+state.config.nombre+'.'+notaTxt+' ¡Gracias!';
+        if(st==='pago') waMsg='¡Hola '+p.name+'! Confirmado tu pago de hoy ('+formatDateNice(state.selectedDate)+') por *'+formatMoneyFromCents(toCents(paidVal||expected))+'* ('+handsLabel+')'+(targetText?' ('+targetText+')':'')+' en '+state.config.nombre+'.'+notaTxt+' ¡Gracias!';
+        else if(st==='tarde') waMsg='Hola '+p.name+', registramos tu pago de *'+formatMoneyFromCents(toCents(paidVal||expected))+'* ('+handsLabel+', Tarde) del '+formatDateNice(state.selectedDate)+' en '+state.config.nombre+'.'+notaTxt+' ¡Gracias!';
         else if(st==='parcial') waMsg='Hola '+p.name+', registramos un abono parcial de *'+formatMoney(paidVal)+'* en '+state.config.nombre+' ('+formatDateNice(state.selectedDate)+'). Tu cuota hoy es *'+formatMoneyFromCents(expectedCents)+'* ('+handsLabel+'), queda pendiente *'+formatMoneyFromCents(Math.max(0,expectedCents-toCents(paidVal)))+'*.'+notaTxt;
         else waMsg='Hola '+p.name+', te recuerdo tu cuota de hoy ('+formatDateNice(state.selectedDate)+') de la redondilla *'+state.config.nombre+'* por *'+formatMoneyFromCents(expectedCents)+'* ('+handsLabel+')'+(targetText?', '+targetText:'')+'. Cuando realices tu pago me pasas el comprobante por favor. ¡Gracias!';
         const waUrl=buildWhatsAppUrl(p.phone,waMsg);
-        return '<div class="fintech-card p-4 space-y-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0 space-y-1"><p class="text-sm font-bold text-slate-900 truncate">'+escapeHtml(p.name)+'</p><p class="text-[11px] text-slate-500">Cuota hoy: <span class="font-bold text-slate-700">'+formatMoneyFromCents(expectedCents)+'</span></p>'+splitSummaryBadge+splitSelector+'</div><a href="'+waUrl+'" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-[11px] font-bold flex items-center gap-1 shrink-0">WhatsApp</a></div><div class="grid grid-cols-4 gap-1.5"><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'pago\', '+expected+')" class="pill-btn '+(st==='pago'?'active-pago':'')+'">Pagó</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'tarde\', '+expected+')" class="pill-btn '+(st==='tarde'?'active-tarde':'')+'">Tarde</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'parcial\', '+expected+')" class="pill-btn '+(st==='parcial'?'active-parcial':'')+'">Parcial</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'falta\', '+expected+')" class="pill-btn '+(st==='falta'?'active-falta':'')+'">Falta</button></div><div class="grid grid-cols-3 gap-2"><div><label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Pagado (S/)</label><input type="number" step="0.01" min="0" value="'+paidVal+'" oninput="updatePaymentField(\''+state.selectedDate+'\', \''+p.id+'\', \'amountPaid\', this.value)" class="w-full fintech-input px-2.5 py-1.5 text-xs font-bold"></div><div class="col-span-2"><label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Nota / N° operación</label><input type="text" value="'+escapeHtml(rec.note||'')+'" oninput="updatePaymentField(\''+state.selectedDate+'\', \''+p.id+'\', \'note\', this.value)" placeholder="Ej. Yape op 123456" class="w-full fintech-input px-2.5 py-1.5 text-xs"></div></div></div>';
+        return '<div class="fintech-card p-4 space-y-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0 space-y-1"><p class="text-sm font-bold text-slate-900 truncate">'+escapeHtml(p.name)+'</p><p class="text-[11px] text-slate-500">Cuota hoy: <span class="font-bold text-slate-700">'+formatMoneyFromCents(expectedCents)+'</span></p>'+splitSummaryBadge+'</div><a href="'+waUrl+'" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-[11px] font-bold flex items-center gap-1 shrink-0">WhatsApp</a></div><div class="grid grid-cols-4 gap-1.5"><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'pago\', '+expected+')" class="pill-btn '+(st==='pago'?'active-pago':'')+'">Pagó</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'tarde\', '+expected+')" class="pill-btn '+(st==='tarde'?'active-tarde':'')+'">Tarde</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'parcial\', '+expected+')" class="pill-btn '+(st==='parcial'?'active-parcial':'')+'">Parcial</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'falta\', '+expected+')" class="pill-btn '+(st==='falta'?'active-falta':'')+'">Falta</button></div><div class="grid grid-cols-3 gap-2"><div><label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Pagado (S/)</label><input type="number" step="0.01" min="0" value="'+paidVal+'" oninput="updatePaymentField(\''+state.selectedDate+'\', \''+p.id+'\', \'amountPaid\', this.value)" class="w-full fintech-input px-2.5 py-1.5 text-xs font-bold"></div><div class="col-span-2"><label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Nota / N° operación</label><input type="text" value="'+escapeHtml(rec.note||'')+'" oninput="updatePaymentField(\''+state.selectedDate+'\', \''+p.id+'\', \'note\', this.value)" placeholder="Ej. Yape op 123456" class="w-full fintech-input px-2.5 py-1.5 text-xs"></div></div></div>';
       }).join('');
     }
 
@@ -874,7 +842,7 @@
       ];
       ensureTurnsLength();
       randomizeTurns();
-      showToast('Ejemplo cargado y sorteado: '+state.turns.length+' manos');
+      showToast('Ejemplo cargado: '+state.turns.length+' manos');
     }
 
     function renderAll(){ renderInicio(); renderJugadores(); renderCalendario(); }
