@@ -32,7 +32,6 @@
       --brand: #2563EB;
       --shadow-glass: 0 12px 32px -8px rgba(37, 99, 235, 0.18), inset 0 1px 0 rgba(255,255,255,0.85);
     }
-
     body.dark {
       --bg: #060A12;
       --glass: rgba(20, 30, 48, 0.55);
@@ -43,34 +42,22 @@
       --brand: #60A5FA;
       --shadow-glass: 0 14px 34px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255,255,255,0.12);
     }
-
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-
     body {
-      background-color: var(--bg);
-      color: var(--text);
+      background-color: var(--bg); color: var(--text);
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      margin: 0; padding: 0; overflow-x: hidden;
-      min-height: 100vh;
-      position: relative;
+      margin: 0; padding: 0; overflow-x: hidden; min-height: 100vh; position: relative;
       transition: background-color 0.3s ease, color 0.3s ease;
     }
-
     body::before {
-      content: "";
-      position: fixed;
-      inset: -20%;
-      z-index: -1;
-      pointer-events: none;
+      content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
       background:
         radial-gradient(circle at 15% 18%, rgba(59, 130, 246, 0.45), transparent 42%),
         radial-gradient(circle at 85% 12%, rgba(139, 92, 246, 0.42), transparent 40%),
         radial-gradient(circle at 75% 82%, rgba(16, 185, 129, 0.32), transparent 45%),
         radial-gradient(circle at 20% 85%, rgba(236, 72, 153, 0.26), transparent 42%);
-      filter: blur(42px);
-      opacity: 0.95;
+      filter: blur(42px); opacity: 0.95;
     }
-
     body.dark::before {
       background:
         radial-gradient(circle at 15% 18%, rgba(37, 99, 235, 0.50), transparent 42%),
@@ -79,127 +66,50 @@
         radial-gradient(circle at 20% 85%, rgba(236, 72, 153, 0.22), transparent 42%);
       opacity: 0.85;
     }
-
     .fintech-card {
-      background: var(--glass);
-      backdrop-filter: blur(26px) saturate(190%);
-      -webkit-backdrop-filter: blur(26px) saturate(190%);
-      border: 1.2px solid var(--glass-border);
-      border-radius: 24px;
-      box-shadow: var(--shadow-glass);
+      background: var(--glass); backdrop-filter: blur(26px) saturate(190%); -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border: 1.2px solid var(--glass-border); border-radius: 24px; box-shadow: var(--shadow-glass);
       transition: background-color 0.3s ease, border-color 0.3s ease;
     }
-
     .fintech-input {
-      background: rgba(255, 255, 255, 0.55);
-      border: 1px solid rgba(15, 23, 42, 0.10);
-      border-radius: 14px;
-      color: #0F172A;
+      background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(15, 23, 42, 0.10); border-radius: 14px; color: #0F172A;
       transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
     }
-    body.dark .fintech-input {
-      background: rgba(15, 23, 42, 0.55);
-      border-color: rgba(255, 255, 255, 0.14);
-      color: #F8FAFC;
-    }
-    .fintech-input:focus {
-      outline: none;
-      background: rgba(255, 255, 255, 0.85);
-      border-color: var(--brand);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
-    }
+    body.dark .fintech-input { background: rgba(15, 23, 42, 0.55); border-color: rgba(255, 255, 255, 0.14); color: #F8FAFC; }
+    .fintech-input:focus { outline: none; background: rgba(255, 255, 255, 0.85); border-color: var(--brand); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); }
     body.dark .fintech-input:focus { background: rgba(15, 23, 42, 0.85); }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-      color: #FFFFFF; border-radius: 14px;
-      box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.45);
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
+    .btn-primary { background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; border-radius: 14px; box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.45); transition: transform 0.12s ease; }
     .btn-primary:active { transform: scale(0.98); }
-
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.65);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #1E293B;
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      border-radius: 14px;
-      transition: background-color 0.15s ease, transform 0.12s ease;
-    }
-    body.dark .btn-secondary {
-      background: rgba(30, 41, 59, 0.65);
-      color: #E2E8F0;
-      border-color: rgba(255, 255, 255, 0.12);
-    }
+    .btn-secondary { background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: #1E293B; border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 14px; transition: transform 0.12s ease; }
+    body.dark .btn-secondary { background: rgba(30, 41, 59, 0.65); color: #E2E8F0; border-color: rgba(255, 255, 255, 0.12); }
     .btn-secondary:active { transform: scale(0.98); }
-
-    .btn-wa {
-      background: #10B981; color: #FFFFFF; border-radius: 14px;
-      box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.32);
-      transition: transform 0.12s ease, background-color 0.15s ease;
-    }
+    .btn-wa { background: #10B981; color: #FFF; border-radius: 14px; box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.32); transition: transform 0.12s ease; }
     .btn-wa:active { transform: scale(0.98); background: #059669; }
-
     .floating-nav {
-      background: rgba(255, 255, 255, 0.55);
-      backdrop-filter: blur(30px) saturate(200%);
-      -webkit-backdrop-filter: blur(30px) saturate(200%);
-      border: 1.2px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255,255,255,0.9);
-      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.55); backdrop-filter: blur(30px) saturate(200%); -webkit-backdrop-filter: blur(30px) saturate(200%);
+      border: 1.2px solid rgba(255, 255, 255, 0.85); box-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255,255,255,0.9); border-radius: 28px;
     }
-    body.dark .floating-nav {
-      background: rgba(15, 23, 42, 0.62);
-      border-color: rgba(255, 255, 255, 0.15);
-      box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255,255,255,0.12);
-    }
-
-    .nav-item { color: #475569; transition: all 0.2s ease; border-radius: 20px; }
+    body.dark .floating-nav { background: rgba(15, 23, 42, 0.62); border-color: rgba(255, 255, 255, 0.15); box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255,255,255,0.12); }
+    .nav-item { color: #475569; transition: all 0.2s ease; border-radius: 18px; }
     body.dark .nav-item { color: #94A3B8; }
-    .nav-item.active { color: #2563EB; background: rgba(255, 255, 255, 0.75); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15); }
+    .nav-item.active { color: #2563EB; background: rgba(255, 255, 255, 0.78); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15); }
     body.dark .nav-item.active { color: #60A5FA; background: rgba(59, 130, 246, 0.22); }
-
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    .pill-btn {
-      font-size: 11px; font-weight: 700; padding: 7px 10px; border-radius: 12px;
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      background: rgba(255, 255, 255, 0.55);
-      color: #475569;
-      transition: all 0.15s ease;
-    }
+    .pill-btn { font-size: 11px; font-weight: 700; padding: 7px 8px; border-radius: 12px; border: 1px solid rgba(15, 23, 42, 0.08); background: rgba(255, 255, 255, 0.55); color: #475569; transition: all 0.15s ease; }
     body.dark .pill-btn { background: rgba(30, 41, 59, 0.65); color: #CBD5E1; border-color: rgba(255,255,255,0.10); }
     .pill-btn.active-pago { background: #10B981; color: #FFFFFF; border-color: #10B981; }
     .pill-btn.active-tarde { background: #F59E0B; color: #FFFFFF; border-color: #F59E0B; }
     .pill-btn.active-parcial { background: #3B82F6; color: #FFFFFF; border-color: #3B82F6; }
     .pill-btn.active-falta { background: #EF4444; color: #FFFFFF; border-color: #EF4444; }
-
-    .late-badge {
-      background: rgba(245, 158, 11, 0.18);
-      color: #B45309;
-      border: 1px solid rgba(245, 158, 11, 0.38);
-    }
+    .late-badge { background: rgba(245, 158, 11, 0.18); color: #B45309; border: 1px solid rgba(245, 158, 11, 0.38); }
     body.dark .late-badge { color: #FBBF24; }
-
     .text-slate-900 { color: var(--text) !important; }
     .text-slate-500 { color: var(--text-soft) !important; }
-
-    .glass-row {
-      background: rgba(255, 255, 255, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-    body.dark .glass-row {
-      background: rgba(15, 23, 42, 0.45);
-      border-color: rgba(255, 255, 255, 0.10);
-    }
-
+    .glass-row { background: rgba(255, 255, 255, 0.45); border: 1px solid rgba(255, 255, 255, 0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    body.dark .glass-row { background: rgba(15, 23, 42, 0.45); border-color: rgba(255, 255, 255, 0.10); }
     @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
     .toast-anim { animation: toastIn 0.22s ease forwards; }
-
     @media print {
       body * { visibility: hidden; }
       #pdf-modal, #pdf-modal * { visibility: visible; }
@@ -217,23 +127,20 @@
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </div>
         <div class="min-w-0">
-          <h1 id="headerTitle" class="text-sm font-extrabold truncate leading-tight text-slate-900">Redondilla Diario</h1>
+          <h1 class="text-sm font-extrabold truncate leading-tight text-slate-900">Redondilla Diario</h1>
           <p class="text-[11px] font-medium text-slate-500">Control exacto en céntimos</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button onclick="requestNotifPermission()" class="w-8 h-8 rounded-xl glass-row flex items-center justify-center text-slate-700 dark:text-slate-200" title="Activar notificaciones">
-          <span>🔔</span>
-        </button>
-        <button onclick="toggleTheme()" class="w-8 h-8 rounded-xl glass-row flex items-center justify-center text-slate-700 dark:text-slate-200" title="Modo claro/oscuro">
-          <span id="theme-icon">🌙</span>
-        </button>
-        <div id="headerPotBadge" class="px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-300/40 text-[11px] font-bold text-blue-700 dark:text-blue-300">Pozo: S/ 0</div>
+        <button onclick="requestNotifPermission()" class="w-8 h-8 rounded-xl glass-row flex items-center justify-center text-slate-700 dark:text-slate-200" title="Activar notificaciones">🔔</button>
+        <button onclick="toggleTheme()" class="w-8 h-8 rounded-xl glass-row flex items-center justify-center text-slate-700 dark:text-slate-200" title="Modo claro/oscuro"><span id="theme-icon">🌙</span></button>
+        <div id="headerPotBadge" class="px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-300/40 text-[11px] font-bold text-blue-700 dark:text-blue-300">S/ 0</div>
       </div>
     </div>
   </header>
 
   <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+    <!-- INICIO -->
     <section id="tab-inicio" class="space-y-4">
       <div class="fintech-card p-5 space-y-4">
         <div class="flex items-start justify-between gap-3">
@@ -245,14 +152,14 @@
         </div>
         <div class="glass-row rounded-2xl p-3.5 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Recibe hoy (no paga su cuota)</p>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Recibe hoy</p>
             <p id="hero-recipient" class="text-sm font-extrabold text-slate-900 truncate mt-0.5">Sin asignar</p>
           </div>
           <button onclick="switchTab('calendario')" class="px-3 py-1.5 rounded-xl glass-row text-[11px] font-bold text-blue-700 dark:text-blue-300 shrink-0">Ver día →</button>
         </div>
         <div id="hero-balance-alert" class="hidden rounded-2xl p-3 text-xs font-semibold"></div>
         <div class="grid grid-cols-3 gap-2.5">
-          <div class="glass-row rounded-2xl p-3 text-center"><p class="text-[10px] font-semibold text-slate-500">A recaudar hoy</p><p id="metric-meta" class="text-sm font-extrabold text-slate-900 mt-0.5">S/ 0</p></div>
+          <div class="glass-row rounded-2xl p-3 text-center"><p class="text-[10px] font-semibold text-slate-500">A recaudar</p><p id="metric-meta" class="text-sm font-extrabold text-slate-900 mt-0.5">S/ 0</p></div>
           <div class="glass-row rounded-2xl p-3 text-center"><p class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">Recaudado</p><p id="metric-recaudado" class="text-sm font-extrabold text-emerald-700 dark:text-emerald-400 mt-0.5">S/ 0</p></div>
           <div class="glass-row rounded-2xl p-3 text-center"><p class="text-[10px] font-semibold text-rose-600 dark:text-rose-400">Faltante</p><p id="metric-faltante" class="text-sm font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">S/ 0</p></div>
         </div>
@@ -263,97 +170,23 @@
       </div>
 
       <div class="fintech-card p-4 space-y-2.5">
-        <p class="text-xs font-bold text-slate-900 px-0.5">Mensaje de la mano de hoy</p>
+        <p class="text-xs font-bold text-slate-900 px-0.5">Acciones rápidas del día</p>
         <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="copyHandMessage()" class="btn-primary py-3 px-3 text-xs font-bold flex items-center justify-center gap-1.5">Copiar mensaje</button>
-          <a id="inicio-hand-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-3 px-3 text-xs font-bold flex items-center justify-center gap-1.5">WhatsApp</a>
-        </div>
-      </div>
-
-      <div class="fintech-card p-4 space-y-2.5">
-        <p class="text-xs font-bold text-slate-900 px-0.5">Resumen del día y utilidades</p>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="copyDailyReport()" class="btn-primary py-3 px-3 text-xs font-bold flex items-center justify-center gap-1.5">Copiar resumen</button>
-          <a id="inicio-summary-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-3 px-3 text-xs font-bold flex items-center justify-center gap-1.5">WhatsApp</a>
+          <button onclick="copyHandMessage()" class="btn-primary py-3 px-3 text-xs font-bold">Copiar mensaje</button>
+          <a id="inicio-hand-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-3 px-3 text-xs font-bold flex items-center justify-center">WhatsApp mano</a>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="generatePDF()" class="btn-secondary py-2.5 px-3 text-xs font-bold text-blue-700 dark:text-blue-300 flex items-center justify-center gap-1.5">Generar PDF</button>
-          <button onclick="generateCapture()" class="btn-primary py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5">Generar Captura</button>
+          <button onclick="copyDailyReport()" class="btn-secondary py-2.5 px-3 text-xs font-bold text-blue-700 dark:text-blue-300">Copiar resumen</button>
+          <a id="inicio-summary-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-2.5 px-3 text-xs font-bold flex items-center justify-center">WhatsApp resumen</a>
         </div>
-        <div class="grid grid-cols-3 gap-2">
-          <button onclick="exportCSV()" class="btn-secondary py-2.5 px-2 text-[11px] font-semibold flex items-center justify-center gap-1">CSV / Excel</button>
-          <button onclick="exportJSON()" class="btn-secondary py-2.5 px-2 text-[11px] font-semibold flex items-center justify-center gap-1">Exportar JSON</button>
-          <label class="btn-secondary py-2.5 px-2 text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer">Importar JSON<input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="importJSON(event)"></label>
-        </div>
-      </div>
-
-      <div class="fintech-card p-5 space-y-3.5">
-        <h3 class="text-sm font-bold text-slate-900">Configuración de la ronda</h3>
-        <div class="space-y-3">
-          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Nombre de la Redondilla</label><input type="text" id="cfg-nombre" class="w-full fintech-input px-3.5 py-2.5 text-sm font-medium" placeholder="Ej. Redondilla Diciembre"></div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Fecha de inicio</label><input type="date" id="cfg-fecha-inicio" class="w-full fintech-input px-3.5 py-2.5 text-sm font-medium"></div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Frecuencia</label>
-              <select id="cfg-frecuencia" class="w-full fintech-input px-3 py-2.5 text-sm font-medium">
-                <option value="diaria">Diaria (Lun-Sáb)</option>
-                <option value="semanal">Semanal (cada 7 días)</option>
-                <option value="quincenal">Quincenal (cada 15 días)</option>
-                <option value="mensual">Mensual (1 vez al mes)</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Valor de 1 mano completa (S/)</label>
-              <select id="cfg-base-mano" onchange="onBaseManoChange()" class="w-full fintech-input px-3 py-2.5 text-sm font-medium">
-                <option value="100">S/ 100</option>
-                <option value="150">S/ 150</option>
-                <option value="200">S/ 200</option>
-                <option value="250">S/ 250</option>
-                <option value="300">S/ 300</option>
-                <option value="500">S/ 500</option>
-                <option value="custom">Otro monto...</option>
-              </select>
-            </div>
-            <div id="cfg-base-custom-wrap" class="hidden">
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Monto personalizado (S/)</label>
-              <input type="number" id="cfg-base-custom" min="10" step="10" class="w-full fintech-input px-3 py-2.5 text-sm font-medium" placeholder="Ej. 80">
-            </div>
-          </div>
-          <button onclick="saveConfig()" class="w-full btn-primary font-semibold py-2.5 text-sm">Guardar configuración</button>
-        </div>
-        <div class="pt-3 border-t border-white/40 dark:border-white/10 space-y-2.5">
-          <div><p class="text-xs font-bold text-slate-800 dark:text-slate-100">Feriados (sin cobro)</p><p class="text-[11px] text-slate-500">Los domingos siempre se saltan en modo diario.</p></div>
-          <div class="flex gap-2"><input type="date" id="holiday-input" class="flex-1 fintech-input px-3 py-2 text-xs font-medium"><button onclick="addHoliday()" class="btn-secondary px-4 py-2 text-xs font-bold text-blue-700 dark:text-blue-300">+ Agregar</button></div>
-          <div id="holidays-list" class="flex flex-wrap gap-1.5"></div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="generatePDF()" class="btn-secondary py-2.5 px-3 text-xs font-bold text-blue-700 dark:text-blue-300">Generar PDF</button>
+          <button onclick="generateCapture()" class="btn-primary py-2.5 px-3 text-xs font-bold">Generar Captura</button>
         </div>
       </div>
-
-      <div class="fintech-card p-5 space-y-3.5">
-        <div class="flex items-center justify-between gap-2">
-          <div><h3 class="text-sm font-bold text-slate-900">Reglas de la Redondilla</h3><p class="text-[11px] text-slate-500 mt-0.5">Edita las reglas y envíalas directo al grupo.</p></div>
-          <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50/80 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full shrink-0">WhatsApp</span>
-        </div>
-        <textarea id="cfg-reglas" rows="10" oninput="saveRulesLive(this.value)" class="w-full fintech-input px-3.5 py-2.5 text-xs leading-relaxed resize-none" placeholder="Escribe las reglas..."></textarea>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="copyRules()" class="btn-primary font-bold py-2.5 px-3 text-xs">Copiar reglas</button>
-          <a id="rules-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa font-bold py-2.5 px-3 text-xs flex items-center justify-center">WhatsApp</a>
-        </div>
-      </div>
-
-      <div class="fintech-card p-5 space-y-3.5">
-        <div class="flex items-center justify-between">
-          <div><h3 class="text-sm font-bold text-slate-900">Historial de Redondillas</h3><p class="text-[11px] text-slate-500 mt-0.5">Archiva la ronda al terminar para tu registro.</p></div>
-          <span id="history-count" class="text-[11px] font-bold text-slate-600 glass-row px-2.5 py-0.5 rounded-full">0</span>
-        </div>
-        <button onclick="archiveCurrentRedondilla()" class="w-full btn-secondary font-bold py-2.5 px-4 text-xs">Cerrar y guardar en historial</button>
-        <div id="history-list" class="space-y-2.5"></div>
-      </div>
-
-      <div class="fintech-card p-4"><button onclick="loadSampleData()" class="w-full btn-secondary font-semibold py-2.5 text-xs text-slate-700 dark:text-slate-300">Cargar datos de ejemplo (pozo S/ 1,200 · base S/ 100)</button></div>
     </section>
 
+    <!-- JUGADORES -->
     <section id="tab-jugadores" class="hidden space-y-4">
       <div class="fintech-card p-5 space-y-3.5">
         <div class="flex items-center justify-between">
@@ -362,23 +195,20 @@
         </div>
         <input type="hidden" id="player-edit-id">
         <div class="space-y-3">
-          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Nombre / apodo en el grupo *</label><input type="text" id="player-name" class="w-full fintech-input px-3.5 py-2.5 text-sm" placeholder="Ej. Luis Elías"></div>
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Nombre / apodo *</label><input type="text" id="player-name" class="w-full fintech-input px-3.5 py-2.5 text-sm" placeholder="Ej. Luis Elías"></div>
           <div class="grid grid-cols-2 gap-2.5">
             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">WhatsApp</label><input type="tel" id="player-phone" class="w-full fintech-input px-3.5 py-2.5 text-sm" placeholder="51999888777"></div>
             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Monto diario (S/) *</label><input type="number" id="player-monto" min="1" step="0.01" class="w-full fintech-input px-3.5 py-2.5 text-sm" placeholder="100"></div>
           </div>
-          <div class="pt-1 border-t border-white/40 dark:border-white/10 space-y-2.5">
-            <p class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Datos para recibir su mano (Yape / Plin / Banco)</p>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Método / Banco</label>
-                <select id="player-metodo" class="w-full fintech-input px-3 py-2.5 text-sm">
-                  <option value="Yape">Yape</option><option value="Plin">Plin</option><option value="Yape / Plin">Yape / Plin</option><option value="BCP">BCP</option><option value="Interbank">Interbank</option><option value="BBVA">BBVA</option><option value="Scotiabank">Scotiabank</option><option value="Otro banco / CCI">Otro banco / CCI</option>
-                </select>
-              </div>
-              <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Número / Cuenta / CCI</label><input type="text" id="player-cuenta" class="w-full fintech-input px-3 py-2.5 text-sm" placeholder="999888777 o CCI"></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Método</label>
+              <select id="player-metodo" class="w-full fintech-input px-3 py-2.5 text-sm">
+                <option value="Yape">Yape</option><option value="Plin">Plin</option><option value="Yape / Plin">Yape / Plin</option><option value="BCP">BCP</option><option value="Interbank">Interbank</option><option value="BBVA">BBVA</option><option value="Scotiabank">Scotiabank</option><option value="Otro banco / CCI">Otro banco / CCI</option>
+              </select>
             </div>
-            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Titular de la cuenta</label><input type="text" id="player-titular" class="w-full fintech-input px-3.5 py-2.5 text-sm" placeholder="Nombre real que sale en Yape / Plin / Banco"></div>
+            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Cuenta / CCI</label><input type="text" id="player-cuenta" class="w-full fintech-input px-3 py-2.5 text-sm" placeholder="999888777 o CCI"></div>
           </div>
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Titular</label><input type="text" id="player-titular" class="w-full fintech-input px-3.5 py-2.5 text-sm" placeholder="Nombre real de la cuenta"></div>
           <button id="btn-save-player" onclick="savePlayer()" class="w-full btn-primary font-bold py-3 text-sm">+ Agregar Participante</button>
         </div>
       </div>
@@ -392,23 +222,22 @@
       </div>
 
       <div class="fintech-card p-5 space-y-3.5">
-        <div><h3 class="text-sm font-bold text-slate-900">Sorteo y Turnos</h3><p class="text-[11px] text-slate-500 mt-0.5">Cada mano completa según la base configurada. Las medias manos se emparejan solas.</p></div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="randomizeTurns()" class="btn-primary py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5">Sortear aleatorios</button>
-          <button onclick="generatePDF()" class="btn-secondary py-2.5 px-3 text-xs font-bold text-blue-700 dark:text-blue-300 flex items-center justify-center gap-1.5">Generar PDF</button>
-        </div>
+        <div><h3 class="text-sm font-bold text-slate-900">Sorteo y Turnos</h3><p class="text-[11px] text-slate-500 mt-0.5">Cada mano completa según la base configurada.</p></div>
+        <button onclick="randomizeTurns()" class="btn-primary w-full py-2.5 px-3 text-xs font-bold">Sortear aleatorios</button>
         <div id="turns-list" class="space-y-2.5"></div>
       </div>
     </section>
 
+    <!-- CALENDARIO -->
     <section id="tab-calendario" class="hidden space-y-4">
       <div class="fintech-card p-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-slate-900">Fechas de cobro</h2>
-          <span class="text-[10px] font-semibold text-slate-500">Según frecuencia configurada</span>
+          <span class="text-[10px] font-semibold text-slate-500">Según frecuencia</span>
         </div>
         <div id="calendar-dates" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
+
       <div class="fintech-card p-5 space-y-3">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
@@ -420,29 +249,26 @@
         </div>
         <div id="cal-balance-alert" class="hidden rounded-2xl p-3 text-xs font-semibold"></div>
 
-        <!-- Todos pagaron -->
         <div id="cal-all-paid-box" class="hidden rounded-2xl p-3 bg-emerald-500/15 border border-emerald-300/40 space-y-2">
-          <p class="text-xs font-bold text-emerald-800 dark:text-emerald-300">✅ ¡Todos pagaron hoy!</p>
+          <p class="text-xs font-bold text-emerald-800 dark:text-emerald-300">✅ ¡Todos pagaron hoy! · Feliz noche</p>
           <div class="grid grid-cols-2 gap-2">
             <button onclick="copyAllPaidMessage()" class="btn-primary py-2 px-3 text-[11px] font-bold">Copiar agradecimiento</button>
             <a id="cal-all-paid-wa" href="#" target="_blank" rel="noopener" class="btn-wa py-2 px-3 text-[11px] font-bold flex items-center justify-center">WhatsApp</a>
           </div>
         </div>
 
-        <!-- Fin de redondilla -->
         <div id="cal-end-round-box" class="hidden rounded-2xl p-3 bg-indigo-500/15 border border-indigo-300/40 space-y-2">
-          <p class="text-xs font-bold text-indigo-800 dark:text-indigo-300">🎉 Última mano de la redondilla</p>
+          <p class="text-xs font-bold text-indigo-800 dark:text-indigo-300">🎉 Última mano · Cierre y feliz noche</p>
           <div class="grid grid-cols-2 gap-2">
             <button onclick="copyEndRoundMessage()" class="btn-primary py-2 px-3 text-[11px] font-bold">Copiar mensaje final</button>
             <a id="cal-end-round-wa" href="#" target="_blank" rel="noopener" class="btn-wa py-2 px-3 text-[11px] font-bold flex items-center justify-center">WhatsApp</a>
           </div>
         </div>
 
-        <!-- Faltan por pagar (después de 8pm) -->
         <div id="cal-late-reminder-box" class="hidden rounded-2xl p-3 bg-amber-500/15 border border-amber-300/40 space-y-2">
-          <p class="text-xs font-bold text-amber-800 dark:text-amber-300">⏰ Hora límite pasada — faltan por pagar</p>
+          <p class="text-xs font-bold text-amber-800 dark:text-amber-300">⏰ Pasó la hora límite — faltan por pagar</p>
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="copyLateReminderMessage()" class="btn-primary py-2 px-3 text-[11px] font-bold">Copiar aviso a morosos</button>
+            <button onclick="copyLateReminderMessage()" class="btn-primary py-2 px-3 text-[11px] font-bold">Copiar aviso</button>
             <a id="cal-late-reminder-wa" href="#" target="_blank" rel="noopener" class="btn-wa py-2 px-3 text-[11px] font-bold flex items-center justify-center">WhatsApp</a>
           </div>
         </div>
@@ -452,41 +278,122 @@
           <span class="font-semibold text-rose-600 dark:text-rose-400" id="cal-missing-label">Falta: S/ 0</span>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="copyDailyReport()" class="btn-primary py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5">Copiar resumen</button>
-          <a id="cal-summary-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5">WhatsApp</a>
+          <button onclick="copyDailyReport()" class="btn-primary py-2.5 px-3 text-xs font-bold">Copiar resumen</button>
+          <a id="cal-summary-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-2.5 px-3 text-xs font-bold flex items-center justify-center">WhatsApp</a>
         </div>
       </div>
 
       <div id="cal-hand-msg-card" class="fintech-card p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <div><h3 class="text-sm font-bold text-slate-900">Mensaje de la mano</h3><p class="text-[11px] text-slate-500 mt-0.5">Listo para enviar al grupo con los datos de pago.</p></div>
+          <div><h3 class="text-sm font-bold text-slate-900">Mensaje de la mano</h3><p class="text-[11px] text-slate-500 mt-0.5">Listo para enviar al grupo.</p></div>
           <button onclick="toggleHandEditPanel()" class="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-500/15 px-2.5 py-1 rounded-full shrink-0">Editar datos</button>
         </div>
         <div id="cal-hand-edit-panel" class="hidden space-y-2.5 pt-2 border-t border-white/40 dark:border-white/10"></div>
         <pre id="cal-hand-msg-preview" class="whitespace-pre-wrap font-sans text-xs leading-relaxed glass-row rounded-2xl p-3.5 text-slate-700 dark:text-slate-200"></pre>
         <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="copyHandMessage()" class="btn-primary py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5">Copiar mensaje</button>
-          <a id="cal-hand-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5">WhatsApp</a>
+          <button onclick="copyHandMessage()" class="btn-primary py-2.5 px-3 text-xs font-bold">Copiar mensaje</button>
+          <a id="cal-hand-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa py-2.5 px-3 text-xs font-bold flex items-center justify-center">WhatsApp</a>
         </div>
       </div>
       <div id="cal-participants-list" class="space-y-3"></div>
     </section>
+
+    <!-- AJUSTES -->
+    <section id="tab-ajustes" class="hidden space-y-4">
+      <div class="fintech-card p-5 space-y-3.5">
+        <h3 class="text-sm font-bold text-slate-900">Configuración de la ronda</h3>
+        <div class="space-y-3">
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Nombre de la Redondilla</label><input type="text" id="cfg-nombre" class="w-full fintech-input px-3.5 py-2.5 text-sm font-medium" placeholder="Ej. Redondilla Diciembre"></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Fecha de inicio</label><input type="date" id="cfg-fecha-inicio" class="w-full fintech-input px-3.5 py-2.5 text-sm font-medium"></div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Frecuencia</label>
+              <select id="cfg-frecuencia" class="w-full fintech-input px-3 py-2.5 text-sm font-medium">
+                <option value="diaria">Diaria (Lun-Sáb)</option>
+                <option value="semanal">Semanal</option>
+                <option value="quincenal">Quincenal</option>
+                <option value="mensual">Mensual</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Valor de 1 mano (S/)</label>
+              <select id="cfg-base-mano" onchange="onBaseManoChange()" class="w-full fintech-input px-3 py-2.5 text-sm font-medium">
+                <option value="100">S/ 100</option><option value="150">S/ 150</option><option value="200">S/ 200</option><option value="250">S/ 250</option><option value="300">S/ 300</option><option value="500">S/ 500</option><option value="custom">Otro monto...</option>
+              </select>
+            </div>
+            <div id="cfg-base-custom-wrap" class="hidden">
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Monto personalizado</label>
+              <input type="number" id="cfg-base-custom" min="10" step="10" class="w-full fintech-input px-3 py-2.5 text-sm font-medium" placeholder="Ej. 80">
+            </div>
+          </div>
+          <button onclick="saveConfig()" class="w-full btn-primary font-semibold py-2.5 text-sm">Guardar configuración</button>
+        </div>
+        <div class="pt-3 border-t border-white/40 dark:border-white/10 space-y-2.5">
+          <div><p class="text-xs font-bold text-slate-800 dark:text-slate-100">Feriados (sin cobro)</p></div>
+          <div class="flex gap-2"><input type="date" id="holiday-input" class="flex-1 fintech-input px-3 py-2 text-xs font-medium"><button onclick="addHoliday()" class="btn-secondary px-4 py-2 text-xs font-bold text-blue-700 dark:text-blue-300">+ Agregar</button></div>
+          <div id="holidays-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <div class="fintech-card p-5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div><h3 class="text-sm font-bold text-slate-900">Reglas de la Redondilla</h3></div>
+          <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50/80 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full">WhatsApp</span>
+        </div>
+        <textarea id="cfg-reglas" rows="10" oninput="saveRulesLive(this.value)" class="w-full fintech-input px-3.5 py-2.5 text-xs leading-relaxed resize-none"></textarea>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="copyRules()" class="btn-primary font-bold py-2.5 px-3 text-xs">Copiar reglas</button>
+          <a id="rules-wa-link" href="#" target="_blank" rel="noopener" class="btn-wa font-bold py-2.5 px-3 text-xs flex items-center justify-center">WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="fintech-card p-5 space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">Respaldo y exportación</h3>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="exportCSV()" class="btn-secondary py-2.5 px-2 text-[11px] font-semibold">CSV / Excel</button>
+          <button onclick="exportJSON()" class="btn-secondary py-2.5 px-2 text-[11px] font-semibold">Exportar JSON</button>
+          <label class="btn-secondary py-2.5 px-2 text-[11px] font-semibold cursor-pointer text-center">Importar JSON<input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="importJSON(event)"></label>
+        </div>
+        <button onclick="loadSampleData()" class="w-full btn-secondary font-semibold py-2.5 text-xs text-slate-700 dark:text-slate-300">Cargar datos de ejemplo</button>
+      </div>
+    </section>
+
+    <!-- AVISOS -->
+    <section id="tab-avisos" class="hidden space-y-4">
+      <div class="fintech-card p-5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div><h3 class="text-sm font-bold text-slate-900">Recordatorios y notificaciones</h3><p class="text-[11px] text-slate-500 mt-0.5">7am mano · 8pm límite · 9pm morosos.</p></div>
+          <button onclick="requestNotifPermission()" class="text-[10px] font-bold text-blue-700 dark:text-blue-300 bg-blue-500/15 px-2.5 py-1 rounded-full">🔔 Activar</button>
+        </div>
+        <div id="reminders-list" class="space-y-2"></div>
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <input type="time" id="rem-time" class="fintech-input px-2.5 py-2 text-xs font-bold" value="21:00">
+          <input type="text" id="rem-title" class="fintech-input px-2.5 py-2 text-xs col-span-2" placeholder="Título">
+          <input type="text" id="rem-body" class="fintech-input px-2.5 py-2 text-xs col-span-3" placeholder="Mensaje (se agregan los que faltan)">
+        </div>
+        <button onclick="addReminder()" class="w-full btn-primary font-bold py-2.5 text-xs">+ Agregar recordatorio</button>
+      </div>
+
+      <div class="fintech-card p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div><h3 class="text-sm font-bold text-slate-900">Historial de Redondillas</h3><p class="text-[11px] text-slate-500 mt-0.5">Rondas cerradas con manos y tardanzas.</p></div>
+          <span id="history-count" class="text-[11px] font-bold text-slate-600 glass-row px-2.5 py-0.5 rounded-full">0</span>
+        </div>
+        <button onclick="archiveCurrentRedondilla()" class="w-full btn-secondary font-bold py-2.5 px-4 text-xs">Cerrar y guardar en historial</button>
+        <div id="history-list" class="space-y-2.5"></div>
+      </div>
+    </section>
   </main>
 
-  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-sm floating-nav p-1.5">
-    <div class="grid grid-cols-3 gap-1">
-      <button onclick="switchTab('inicio')" id="nav-inicio" class="nav-item active py-2.5 px-2 flex flex-col items-center gap-1">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-        <span class="text-[10px] font-bold">Inicio</span>
-      </button>
-      <button onclick="switchTab('jugadores')" id="nav-jugadores" class="nav-item py-2.5 px-2 flex flex-col items-center gap-1">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-        <span class="text-[10px] font-bold">Jugadores</span>
-      </button>
-      <button onclick="switchTab('calendario')" id="nav-calendario" class="nav-item py-2.5 px-2 flex flex-col items-center gap-1">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-        <span class="text-[10px] font-bold">Calendario</span>
-      </button>
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-md floating-nav p-1.5">
+    <div class="grid grid-cols-5 gap-1">
+      <button onclick="switchTab('inicio')" id="nav-inicio" class="nav-item active py-2 px-1 flex flex-col items-center gap-0.5"><span class="text-base leading-none">🏠</span><span class="text-[9px] font-bold">Inicio</span></button>
+      <button onclick="switchTab('jugadores')" id="nav-jugadores" class="nav-item py-2 px-1 flex flex-col items-center gap-0.5"><span class="text-base leading-none">👥</span><span class="text-[9px] font-bold">Jugadores</span></button>
+      <button onclick="switchTab('calendario')" id="nav-calendario" class="nav-item py-2 px-1 flex flex-col items-center gap-0.5"><span class="text-base leading-none">📅</span><span class="text-[9px] font-bold">Calendario</span></button>
+      <button onclick="switchTab('ajustes')" id="nav-ajustes" class="nav-item py-2 px-1 flex flex-col items-center gap-0.5"><span class="text-base leading-none">⚙️</span><span class="text-[9px] font-bold">Ajustes</span></button>
+      <button onclick="switchTab('avisos')" id="nav-avisos" class="nav-item py-2 px-1 flex flex-col items-center gap-0.5"><span class="text-base leading-none">🔔</span><span class="text-[9px] font-bold">Avisos</span></button>
     </div>
   </nav>
 
@@ -504,7 +411,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'redondilla_diario_v13';
+    const STORAGE_KEY = 'redondilla_diario_v16';
     const DEFAULT_RULES = `Las Normas serán las siguientes en la REDONDILLA.
 
 1. Ser Muy Responsable. Puntual, Aquí todos somos Importantes.
@@ -517,6 +424,12 @@
 
 Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
 
+    const DEFAULT_REMINDERS = [
+      { id: 'r1', time: '07:00', title: 'Redondilla · 7:00 a.m.', body: 'MANO', type: 'mano' },
+      { id: 'r2', time: '20:00', title: 'Redondilla · 8:00 p.m.', body: 'Estimados compañeros, ya son las 8:00 p.m. (hora límite de pago). Agradecemos a quienes aún faltan por cancelar su cuota, por favor realizar su pago y enviar su comprobante. ¡Gracias por su puntualidad!', type: 'limite' },
+      { id: 'r3', time: '21:00', title: 'Redondilla · 9:00 p.m.', body: 'Estimados, ya pasó la hora límite. Aún figuran como pendientes por pagar:', type: 'morosos' }
+    ];
+
     let state = {
       config: {
         nombre: 'Redondilla Diario',
@@ -525,7 +438,8 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
         reglas: DEFAULT_RULES,
         frecuencia: 'diaria',
         baseMano: 100,
-        dark: false
+        dark: false,
+        reminders: DEFAULT_REMINDERS.slice()
       },
       players: [], turns: [], payments: {}, splits: {}, selectedDate: null, history: []
     };
@@ -534,7 +448,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
     function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
     function loadState(){
       try{
-        const r=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('redondilla_diario_v12')||localStorage.getItem('redondilla_diario_v11');
+        const r=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('redondilla_diario_v15')||localStorage.getItem('redondilla_diario_v14');
         if(!r) return;
         const p=JSON.parse(r);
         if(p&&p.config&&Array.isArray(p.players)){
@@ -545,6 +459,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
           if(!state.config.reglas) state.config.reglas=DEFAULT_RULES;
           if(!state.config.frecuencia) state.config.frecuencia='diaria';
           if(!state.config.baseMano) state.config.baseMano=100;
+          if(!Array.isArray(state.config.reminders) || !state.config.reminders.length) state.config.reminders = DEFAULT_REMINDERS.slice();
         }
       }catch(e){}
     }
@@ -561,189 +476,95 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
 
     function getBaseManoCents(){ return toCents(state.config.baseMano || 100); }
     function getHalfManoCents(){ return Math.floor(getBaseManoCents() / 2); }
-
     function getPlayerAmountCents(p){ return toCents(p.monto||0); }
     function getPlayerAmount(p){ return fromCents(getPlayerAmountCents(p)); }
     function getTotalPotCents(){ return state.players.reduce(function(a,p){ return a+getPlayerAmountCents(p); },0); }
-    function getTotalManosCount(){
-      const total = getTotalPotCents();
-      const base = getBaseManoCents();
-      if (total <= 0 || base <= 0) return 0;
-      return Math.ceil(total / base);
-    }
+    function getTotalManosCount(){ const total = getTotalPotCents(); const base = getBaseManoCents(); if (total <= 0 || base <= 0) return 0; return Math.ceil(total / base); }
     function ensureTurnsLength(){ const n = getTotalManosCount(); while(state.turns.length < n) state.turns.push({slot1:'',slot2:''}); if(state.turns.length > n) state.turns.length = n; }
 
     function generateBusinessDates(count){
-      const dates=[];
-      if(!count||count<=0) return dates;
+      const dates=[]; if(!count||count<=0) return dates;
       const fer=new Set(state.config.feriados||[]);
       const freq = state.config.frecuencia || 'diaria';
-      let cur=parseDateLocal(state.config.fechaInicio||formatDateISO(new Date()));
-      let g=0;
-
-      if (freq === 'semanal') {
-        while (dates.length < count && g < 300) { g++; const iso = formatDateISO(cur); if (!fer.has(iso)) dates.push(iso); cur.setDate(cur.getDate() + 7); }
-      } else if (freq === 'quincenal') {
-        while (dates.length < count && g < 600) { g++; const iso = formatDateISO(cur); if (!fer.has(iso)) dates.push(iso); cur.setDate(cur.getDate() + 15); }
-      } else if (freq === 'mensual') {
-        while (dates.length < count && g < 600) { g++; const iso = formatDateISO(cur); if (!fer.has(iso)) dates.push(iso); cur.setMonth(cur.getMonth() + 1); }
-      } else {
-        while(dates.length<count&&g<2000){ g++; const iso=formatDateISO(cur); if(cur.getDay()!==0&&!fer.has(iso)) dates.push(iso); cur.setDate(cur.getDate()+1); }
-      }
+      let cur=parseDateLocal(state.config.fechaInicio||formatDateISO(new Date())); let g=0;
+      if (freq === 'semanal') { while (dates.length < count && g < 300) { g++; const iso = formatDateISO(cur); if (!fer.has(iso)) dates.push(iso); cur.setDate(cur.getDate() + 7); } }
+      else if (freq === 'quincenal') { while (dates.length < count && g < 600) { g++; const iso = formatDateISO(cur); if (!fer.has(iso)) dates.push(iso); cur.setDate(cur.getDate() + 15); } }
+      else if (freq === 'mensual') { while (dates.length < count && g < 600) { g++; const iso = formatDateISO(cur); if (!fer.has(iso)) dates.push(iso); cur.setMonth(cur.getMonth() + 1); } }
+      else { while(dates.length<count&&g<2000){ g++; const iso=formatDateISO(cur); if(cur.getDay()!==0&&!fer.has(iso)) dates.push(iso); cur.setDate(cur.getDate()+1); } }
       return dates;
     }
 
     function getAllSlots(){
-      const s=[];
-      const baseC = getBaseManoCents();
-      const halfC = getHalfManoCents();
+      const s=[]; const baseC = getBaseManoCents(); const halfC = getHalfManoCents();
       state.players.forEach(function(p){
-        const totalCents = getPlayerAmountCents(p);
-        if (totalCents <= 0 || baseC <= 0) return;
-        const fulls = Math.floor(totalCents / baseC);
-        const rem = totalCents % baseC;
-        for (let i = 0; i < fulls; i++) {
-          s.push({ slotId: 'full_' + p.id + '_' + i, playerId: p.id, label: p.name + (fulls > 1 ? ' (mano ' + (i+1) + '/' + fulls + ')' : '') + ' — ' + formatMoneyFromCents(baseC), isHalf: false, shareCents: baseC, fullCents: baseC });
-        }
-        if (rem === halfC) {
-          s.push({ slotId: 'half_' + p.id, playerId: p.id, label: p.name + ' (media mano) — ' + formatMoneyFromCents(halfC), isHalf: true, shareCents: halfC, fullCents: baseC });
-        }
+        const totalCents = getPlayerAmountCents(p); if (totalCents <= 0 || baseC <= 0) return;
+        const fulls = Math.floor(totalCents / baseC); const rem = totalCents % baseC;
+        for (let i = 0; i < fulls; i++) s.push({ slotId: 'full_' + p.id + '_' + i, playerId: p.id, label: p.name + (fulls > 1 ? ' (mano ' + (i+1) + '/' + fulls + ')' : '') + ' — ' + formatMoneyFromCents(baseC), isHalf: false, shareCents: baseC, fullCents: baseC });
+        if (rem === halfC) s.push({ slotId: 'half_' + p.id, playerId: p.id, label: p.name + ' (media mano) — ' + formatMoneyFromCents(halfC), isHalf: true, shareCents: halfC, fullCents: baseC });
       });
       return s;
     }
 
-    function getHandsSummaryText(p){
-      const c = getPlayerAmountCents(p);
-      const baseC = getBaseManoCents();
-      const fulls = Math.floor(c / baseC);
-      const rem = c % baseC;
-      const parts = [];
-      if (fulls > 0) parts.push(fulls + (fulls === 1 ? ' mano completa' : ' manos completas'));
-      if (rem === getHalfManoCents()) parts.push('media mano');
-      return formatMoneyFromCents(c) + ' · ' + (parts.join(' + ') || '—');
-    }
+    function getHandsSummaryText(p){ const c = getPlayerAmountCents(p); const baseC = getBaseManoCents(); const fulls = Math.floor(c / baseC); const rem = c % baseC; const parts = []; if (fulls > 0) parts.push(fulls + (fulls === 1 ? ' mano' : ' manos')); if (rem === getHalfManoCents()) parts.push('½ mano'); return formatMoneyFromCents(c) + ' · ' + (parts.join(' + ') || '—'); }
     function getHandsCountLabel(e){ return toCents(e) === getHalfManoCents() ? 'media mano' : 'mano completa'; }
     function getPaidCentsForRecord(rec,exp){ if(!rec) return 0; const st=rec.status||'falta'; if(st==='pago'||st==='tarde') return exp; if(st==='falta') return 0; return Math.max(0,Math.min(exp,toCents(rec.amountPaid||0))); }
 
     function assignPayersExact(payers, shares) {
       const allocations = {}, assignment = {};
-      const target0 = shares[0].netTargetCents;
-      const target1 = shares[1].netTargetCents;
-      const id0 = shares[0].player.id;
-      const id1 = shares[1].player.id;
-      const n = payers.length;
+      const target0 = shares[0].netTargetCents, target1 = shares[1].netTargetCents;
+      const id0 = shares[0].player.id, id1 = shares[1].player.id; const n = payers.length;
       let foundIdx = -1;
-      for (let mask = 1; mask < (1 << n); mask++) {
-        let sum = 0;
-        for (let i = 0; i < n; i++) if (mask & (1 << i)) sum += payers[i].dueTodayCents;
-        if (sum === target0) { foundIdx = mask; break; }
-      }
-      if (foundIdx !== -1) {
-        for (let i = 0; i < n; i++) {
-          const item = payers[i];
-          const toZero = Boolean(foundIdx & (1 << i));
-          const tid = toZero ? id0 : id1;
-          allocations[item.player.id] = [{ targetId: tid, amountCents: item.dueTodayCents }];
-          assignment[item.player.id] = tid;
-        }
-        return { allocations, assignment, exact: true };
-      }
+      for (let mask = 1; mask < (1 << n); mask++) { let sum = 0; for (let i = 0; i < n; i++) if (mask & (1 << i)) sum += payers[i].dueTodayCents; if (sum === target0) { foundIdx = mask; break; } }
+      if (foundIdx !== -1) { for (let i = 0; i < n; i++) { const item = payers[i]; const toZero = Boolean(foundIdx & (1 << i)); const tid = toZero ? id0 : id1; allocations[item.player.id] = [{ targetId: tid, amountCents: item.dueTodayCents }]; assignment[item.player.id] = tid; } return { allocations, assignment, exact: true }; }
       let acc0 = 0;
-      payers.forEach(function(item){
-        const p = item.player;
-        const due = item.dueTodayCents;
-        if (acc0 < target0) {
-          const need = target0 - acc0;
-          if (due <= need) { allocations[p.id] = [{ targetId: id0, amountCents: due }]; assignment[p.id] = id0; acc0 += due; }
-          else { allocations[p.id] = [{ targetId: id0, amountCents: need }, { targetId: id1, amountCents: due - need }]; assignment[p.id] = id0; acc0 += need; }
-        } else { allocations[p.id] = [{ targetId: id1, amountCents: due }]; assignment[p.id] = id1; }
-      });
+      payers.forEach(function(item){ const p = item.player, due = item.dueTodayCents; if (acc0 < target0) { const need = target0 - acc0; if (due <= need) { allocations[p.id] = [{ targetId: id0, amountCents: due }]; assignment[p.id] = id0; acc0 += due; } else { allocations[p.id] = [{ targetId: id0, amountCents: need }, { targetId: id1, amountCents: due - need }]; assignment[p.id] = id0; acc0 += need; } } else { allocations[p.id] = [{ targetId: id1, amountCents: due }]; assignment[p.id] = id1; } });
       return { allocations, assignment, exact: false };
     }
 
     function getDayCalculation(dateIso){
-      ensureTurnsLength();
-      const dates=generateBusinessDates(state.turns.length);
-      const idx=Math.max(0,dates.indexOf(dateIso));
-      const turn=state.turns[idx]||{slot1:'',slot2:''};
-      const allSlots=getAllSlots();
+      ensureTurnsLength(); const dates=generateBusinessDates(state.turns.length); const idx=Math.max(0,dates.indexOf(dateIso));
+      const turn=state.turns[idx]||{slot1:'',slot2:''}; const allSlots=getAllSlots();
       const selectedSlots=[turn.slot1,turn.slot2].filter(Boolean).map(function(id){ return allSlots.find(function(s){ return s.slotId===id; }); }).filter(Boolean);
-      const totalPotCents=getTotalPotCents();
-      const activePlayerIds=new Set(selectedSlots.map(function(s){ return s.playerId; }));
-      const isShared = selectedSlots.length === 2;
-
-      const shares = selectedSlots.map(function(s){
-        const p = state.players.find(function(x){ return x.id===s.playerId; }) || null;
-        const cuotaPropiaCents = p ? getPlayerAmountCents(p) : 0;
-        const mitadPozoCents = isShared ? Math.floor(totalPotCents / 2) : totalPotCents;
-        const netTargetCents = Math.max(0, mitadPozoCents - cuotaPropiaCents);
-        return { player: p, slot: s, cuotaPropiaCents: cuotaPropiaCents, mitadPozoCents: mitadPozoCents, netTargetCents: netTargetCents };
-      });
-
+      const totalPotCents=getTotalPotCents(); const activePlayerIds=new Set(selectedSlots.map(function(s){ return s.playerId; })); const isShared = selectedSlots.length === 2;
+      const shares = selectedSlots.map(function(s){ const p = state.players.find(function(x){ return x.id===s.playerId; }) || null; const cuotaPropiaCents = p ? getPlayerAmountCents(p) : 0; const mitadPozoCents = isShared ? Math.floor(totalPotCents / 2) : totalPotCents; const netTargetCents = Math.max(0, mitadPozoCents - cuotaPropiaCents); return { player: p, slot: s, cuotaPropiaCents, mitadPozoCents, netTargetCents }; });
       const netoRecaudarCents = shares.reduce(function(a, sh){ return a + sh.netTargetCents; }, 0);
-      const payers = state.players.filter(function(p){ return !activePlayerIds.has(p.id); }).map(function(p){
-        const c = getPlayerAmountCents(p);
-        return { player: p, dueTodayCents: c, dueToday: fromCents(c), excludedCents: 0 };
-      });
-
+      const payers = state.players.filter(function(p){ return !activePlayerIds.has(p.id); }).map(function(p){ const c = getPlayerAmountCents(p); return { player: p, dueTodayCents: c, dueToday: fromCents(c), excludedCents: 0 }; });
       let allocations={}, assignment={};
-      if(isShared && shares.length === 2){
-        const res = assignPayersExact(payers, shares);
-        allocations = res.allocations; assignment = res.assignment;
-      } else if(shares[0] && shares[0].player){
-        payers.forEach(function(item){
-          allocations[item.player.id]=[{targetId:shares[0].player.id,amountCents:item.dueTodayCents}];
-          assignment[item.player.id]=shares[0].player.id;
-        });
-      }
-
-      const dayPayments=state.payments[dateIso]||{};
-      let recaudadoCents=0;
+      if(isShared && shares.length === 2){ const res = assignPayersExact(payers, shares); allocations = res.allocations; assignment = res.assignment; }
+      else if(shares[0] && shares[0].player){ payers.forEach(function(item){ allocations[item.player.id]=[{targetId:shares[0].player.id,amountCents:item.dueTodayCents}]; assignment[item.player.id]=shares[0].player.id; }); }
+      const dayPayments=state.payments[dateIso]||{}; let recaudadoCents=0;
       payers.forEach(function(item){ const rec=dayPayments[item.player.id]; if(rec) recaudadoCents+=getPaidCentsForRecord(rec,item.dueTodayCents); });
       const faltaCents=Math.max(0, netoRecaudarCents - recaudadoCents);
-
-      const turnInfo={
-        title: selectedSlots.length ? selectedSlots.map(function(s){ return s.label.replace(/\s—.*/,''); }).join(' + ') : 'Sin asignar',
-        slots: selectedSlots.map(function(s){ return {slotId:s.slotId,playerId:s.playerId,isHalf:s.isHalf}; })
-      };
-
-      return { idx:idx, turnInfo:turnInfo, totalPotCents: totalPotCents, excludedCents: totalPotCents - netoRecaudarCents, netTotalCents: netoRecaudarCents, isShared: isShared, shares: shares, payers: payers, allocations: allocations, assignment: assignment, recaudadoCents: recaudadoCents, faltaCents: faltaCents };
+      const turnInfo={ title: selectedSlots.length ? selectedSlots.map(function(s){ return s.label.replace(/\s—.*/,''); }).join(' + ') : 'Sin asignar', slots: selectedSlots.map(function(s){ return {slotId:s.slotId,playerId:s.playerId,isHalf:s.isHalf}; }) };
+      return { idx, turnInfo, totalPotCents, excludedCents: totalPotCents - netoRecaudarCents, netTotalCents: netoRecaudarCents, isShared, shares, payers, allocations, assignment, recaudadoCents, faltaCents };
     }
 
-    function switchTab(tab){ ['inicio','jugadores','calendario'].forEach(function(t){ const sec=document.getElementById('tab-'+t); const btn=document.getElementById('nav-'+t); if(sec) sec.classList.toggle('hidden',t!==tab); if(btn) btn.classList.toggle('active',t===tab); }); window.scrollTo({top:0,behavior:'smooth'}); }
+    function switchTab(tab){
+      ['inicio','jugadores','calendario','ajustes','avisos'].forEach(function(t){
+        const sec=document.getElementById('tab-'+t); const btn=document.getElementById('nav-'+t);
+        if(sec) sec.classList.toggle('hidden',t!==tab);
+        if(btn) btn.classList.toggle('active',t===tab);
+      });
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
     let toastTimer=null;
     function showToast(msg){ const el=document.getElementById('toast'); if(!el) return; el.textContent=msg; el.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.add('hidden'); },2400); }
     function copyTextFallback(text,okMsg){ if(!text) return; if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){ showToast(okMsg||'Copiado'); }).catch(function(){ fallbackCopy(text,okMsg); }); } else fallbackCopy(text,okMsg); }
     function fallbackCopy(text,okMsg){ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); showToast(okMsg||'Copiado'); }catch(e){ showToast('No se pudo copiar'); } document.body.removeChild(ta); }
     function buildWhatsAppUrl(phone,msg){ const c=(phone||'').replace(/\D/g,''); return (c?'https://wa.me/'+c+'?text=':'https://wa.me/?text=')+encodeURIComponent(msg||''); }
 
-    function toggleTheme(){
-      state.config.dark = !state.config.dark;
-      document.body.classList.toggle('dark', state.config.dark);
-      document.getElementById('theme-icon').textContent = state.config.dark ? '☀️' : '🌙';
-      saveState();
-    }
-
-    function onBaseManoChange(){
-      const sel = document.getElementById('cfg-base-mano');
-      const wrap = document.getElementById('cfg-base-custom-wrap');
-      if(sel.value === 'custom') wrap.classList.remove('hidden'); else wrap.classList.add('hidden');
-    }
-
+    function toggleTheme(){ state.config.dark = !state.config.dark; document.body.classList.toggle('dark', state.config.dark); document.getElementById('theme-icon').textContent = state.config.dark ? '☀️' : '🌙'; saveState(); }
+    function onBaseManoChange(){ const sel = document.getElementById('cfg-base-mano'); const wrap = document.getElementById('cfg-base-custom-wrap'); if(sel.value === 'custom') wrap.classList.remove('hidden'); else wrap.classList.add('hidden'); }
     function saveConfig(){
       state.config.nombre=document.getElementById('cfg-nombre').value.trim()||'Redondilla Diario';
       const f=document.getElementById('cfg-fecha-inicio').value; if(f) state.config.fechaInicio=f;
       state.config.frecuencia = document.getElementById('cfg-frecuencia').value || 'diaria';
       const baseSel = document.getElementById('cfg-base-mano').value;
-      if (baseSel === 'custom') {
-        const customVal = Number(document.getElementById('cfg-base-custom').value);
-        if (customVal && customVal >= 10) state.config.baseMano = customVal;
-      } else {
-        state.config.baseMano = Number(baseSel) || 100;
-      }
+      if (baseSel === 'custom') { const customVal = Number(document.getElementById('cfg-base-custom').value); if (customVal && customVal >= 10) state.config.baseMano = customVal; }
+      else state.config.baseMano = Number(baseSel) || 100;
       ensureTurnsLength(); saveState(); renderAll(); showToast('Configuración guardada');
     }
-
     function saveRulesLive(v){ state.config.reglas=v; saveState(); }
     function copyRules(){ copyTextFallback(state.config.reglas||DEFAULT_RULES,'Reglas copiadas'); }
     function addHoliday(){ const i=document.getElementById('holiday-input'); const iso=i.value; if(!iso) return showToast('Elige una fecha'); if(!state.config.feriados.includes(iso)){ state.config.feriados.push(iso); ensureTurnsLength(); saveState(); renderAll(); showToast('Feriado agregado'); } i.value=''; }
@@ -754,10 +575,92 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       if(!calc.isShared){ el.classList.add('hidden'); return; }
       el.classList.remove('hidden');
       const s0 = calc.shares[0], s1 = calc.shares[1];
-      el.innerHTML = 'Pozo compartido (mitad exacta: '+formatMoneyFromCents(s0.mitadPozoCents)+' c/u)<br>'
-        + '• <b>'+s0.player.name+'</b> recibe <b>'+formatMoneyFromCents(s0.netTargetCents)+'</b> ('+formatMoneyFromCents(s0.mitadPozoCents)+' − su cuota '+formatMoneyFromCents(s0.cuotaPropiaCents)+')<br>'
-        + '• <b>'+s1.player.name+'</b> recibe <b>'+formatMoneyFromCents(s1.netTargetCents)+'</b> ('+formatMoneyFromCents(s1.mitadPozoCents)+' − su cuota '+formatMoneyFromCents(s1.cuotaPropiaCents)+')';
+      el.innerHTML = 'Pozo compartido (mitad: '+formatMoneyFromCents(s0.mitadPozoCents)+' c/u)<br>'
+        + '• <b>'+s0.player.name+'</b>: <b>'+formatMoneyFromCents(s0.netTargetCents)+'</b> ('+formatMoneyFromCents(s0.mitadPozoCents)+' − cuota '+formatMoneyFromCents(s0.cuotaPropiaCents)+')<br>'
+        + '• <b>'+s1.player.name+'</b>: <b>'+formatMoneyFromCents(s1.netTargetCents)+'</b> ('+formatMoneyFromCents(s1.mitadPozoCents)+' − cuota '+formatMoneyFromCents(s1.cuotaPropiaCents)+')';
       el.className='rounded-2xl p-3 text-xs font-semibold bg-indigo-500/15 text-indigo-800 dark:text-indigo-200 border border-indigo-300/40 space-y-1';
+    }
+
+    function renderReminders(){
+      const list = document.getElementById('reminders-list'); if(!list) return;
+      const rems = state.config.reminders || [];
+      if(!rems.length){ list.innerHTML='<p class="text-[11px] text-slate-400">No hay recordatorios configurados.</p>'; return; }
+      list.innerHTML = rems.map(function(r){
+        let msgPreview = r.body || '';
+        if(r.type === 'mano' || msgPreview === 'MANO') msgPreview = '[Mensaje automático de la mano del día con cuentas y pagadores]';
+        if(r.type === 'morosos' || msgPreview.toLowerCase().indexOf('pendientes') !== -1 || msgPreview.toLowerCase().indexOf('faltan') !== -1) msgPreview += ' [lista automática de morosos]';
+        return '<div class="glass-row rounded-2xl p-3 space-y-2">'
+          + '<div class="flex items-start justify-between gap-2">'
+          + '<div class="min-w-0"><p class="text-xs font-bold text-slate-900">'+escapeHtml(r.time)+' · '+escapeHtml(r.title||'Recordatorio')+'</p>'
+          + '<p class="text-[11px] text-slate-500 leading-snug">'+escapeHtml(msgPreview)+'</p></div>'
+          + '<button onclick="removeReminder(\''+r.id+'\')" class="text-rose-500 text-xs font-bold px-2 py-1">✕</button>'
+          + '</div>'
+          + '<div class="grid grid-cols-2 gap-2">'
+          + '<button onclick="copyReminderMessage(\''+r.id+'\')" class="btn-secondary py-1.5 px-2 text-[11px] font-bold text-blue-700 dark:text-blue-300">Copiar mensaje</button>'
+          + '<a href="'+buildWhatsAppUrl('', buildReminderMessageById(r)) +'" target="_blank" rel="noopener" class="btn-wa py-1.5 px-2 text-[11px] font-bold text-center">WhatsApp directo</a>'
+          + '</div></div>';
+      }).join('');
+    }
+
+    function buildReminderMessageById(r){
+      if(!r) return '';
+      if(r.type === 'mano' || (r.body||'').trim().toUpperCase() === 'MANO'){
+        const dateObj = state.selectedDate || formatDateISO(new Date());
+        return buildHandMessageForDate(dateObj).text;
+      }
+      if(r.type === 'limite'){
+        return buildLimitMessage(state.selectedDate || formatDateISO(new Date()));
+      }
+      if(r.type === 'morosos'){
+        return buildLateReminderMessage(state.selectedDate || formatDateISO(new Date()));
+      }
+      return (r.title ? r.title + '\n\n' : '') + (r.body || '');
+    }
+
+    function copyReminderMessage(id){
+      const r = (state.config.reminders||[]).find(function(x){ return x.id===id; });
+      if(!r) return;
+      const msg = buildReminderMessageById(r);
+      copyTextFallback(msg, 'Mensaje del recordatorio copiado');
+    }
+
+    function addReminder(){
+      const time = document.getElementById('rem-time').value; const title = document.getElementById('rem-title').value.trim(); const body = document.getElementById('rem-body').value.trim();
+      if(!time) return showToast('Elige una hora'); if(!title) return showToast('Escribe un título');
+      if(!Array.isArray(state.config.reminders)) state.config.reminders = [];
+      let type = 'custom';
+      const low = (title + ' ' + body).toLowerCase();
+      if(low.indexOf('mano') !== -1) type = 'mano';
+      else if(low.indexOf('8') !== -1 && low.indexOf('límite') !== -1 || low.indexOf('limite') !== -1) type = 'limite';
+      else if(low.indexOf('moros') !== -1 || low.indexOf('faltan') !== -1 || low.indexOf('pendientes') !== -1) type = 'morosos';
+
+      state.config.reminders.push({ id: uid(), time, title, body: body || 'Recordatorio de pago.', type });
+      state.config.reminders.sort(function(a,b){ return a.time.localeCompare(b.time); });
+      saveState(); renderReminders(); syncNativeAlarms(); showToast('Recordatorio agregado');
+      document.getElementById('rem-title').value=''; document.getElementById('rem-body').value='';
+    }
+    function removeReminder(id){ state.config.reminders = (state.config.reminders||[]).filter(function(r){ return r.id!==id; }); saveState(); renderReminders(); syncNativeAlarms(); showToast('Recordatorio eliminado'); }
+
+    function getPendingPayersList(dateIso){
+      const calc = getDayCalculation(dateIso); const dayPayments = state.payments[dateIso] || {};
+      return calc.payers.filter(function(item){ const rec = dayPayments[item.player.id] || { status: 'falta' }; return rec.status !== 'pago' && rec.status !== 'tarde'; }).map(function(item){ return item.player.name; });
+    }
+
+    function syncNativeAlarms(){
+      const rems = state.config.reminders || [];
+      const dateObj = state.selectedDate || formatDateISO(new Date());
+      const pend = getPendingPayersList(dateObj);
+      const payload = rems.map(function(r){
+        let body = r.body || '';
+        const low = body.toLowerCase();
+        if(low.indexOf('faltan') !== -1 || low.indexOf('aún') !== -1 || low.indexOf('aun') !== -1 || low.indexOf('pendientes') !== -1){
+          body += ' ' + (pend.length ? pend.join(', ') : '(todos al día)');
+        }
+        return { time: r.time, title: r.title, body: body };
+      });
+      if(window.AndroidAlarm && typeof window.AndroidAlarm.scheduleCustom === 'function'){
+        try { window.AndroidAlarm.scheduleCustom(JSON.stringify(payload)); } catch(e){}
+      }
     }
 
     function renderInicio(){
@@ -775,14 +678,15 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       document.getElementById('cfg-reglas').value=state.config.reglas||DEFAULT_RULES;
       const holidays=state.config.feriados||[];
       document.getElementById('holidays-list').innerHTML=holidays.map(function(h){ return '<span class="inline-flex items-center gap-1 bg-amber-500/15 border border-amber-300/40 text-amber-700 dark:text-amber-300 text-[10px] font-bold px-2 py-1 rounded-full">'+formatShortDDMM(h)+'<button onclick="removeHoliday(\''+h+'\')" class="text-amber-500 font-black">×</button></span>'; }).join('');
+
       const dates=generateBusinessDates(state.turns.length);
-      document.getElementById('headerPotBadge').textContent='Pozo: '+formatMoneyFromCents(getTotalPotCents())+' · '+state.turns.length+' manos';
-      if(!dates.length){ document.getElementById('hero-date-label').textContent='Sin turnos activos'; document.getElementById('hero-turn-badge').textContent='Mano #—'; document.getElementById('hero-recipient').textContent='Sin asignar'; document.getElementById('metric-meta').textContent='S/ 0'; document.getElementById('metric-recaudado').textContent='S/ 0'; document.getElementById('metric-faltante').textContent='S/ 0'; document.getElementById('hero-progress-bar').style.width='0%'; document.getElementById('hero-progress-text').textContent='0% cubierto'; document.getElementById('hero-balance-alert').classList.add('hidden'); return; }
+      document.getElementById('headerPotBadge').textContent=formatMoneyFromCents(getTotalPotCents())+' · '+state.turns.length+'m';
+      if(!dates.length){ document.getElementById('hero-date-label').textContent='Sin turnos activos'; document.getElementById('hero-turn-badge').textContent='Mano #—'; document.getElementById('hero-recipient').textContent='Sin asignar'; document.getElementById('metric-meta').textContent='S/ 0'; document.getElementById('metric-recaudado').textContent='S/ 0'; document.getElementById('metric-faltante').textContent='S/ 0'; document.getElementById('hero-progress-bar').style.width='0%'; document.getElementById('hero-progress-text').textContent='0% cubierto'; document.getElementById('hero-balance-alert').classList.add('hidden'); renderReminders(); return; }
       const targetDate=(state.selectedDate&&dates.includes(state.selectedDate))?state.selectedDate:dates[0];
       if(!state.selectedDate) state.selectedDate=targetDate;
       const calc=getDayCalculation(targetDate);
       document.getElementById('hero-date-label').textContent=formatDateLong(targetDate);
-      document.getElementById('hero-turn-badge').textContent='Mano #'+(calc.idx+1)+' de '+state.turns.length;
+      document.getElementById('hero-turn-badge').textContent='Mano #'+(calc.idx+1)+' / '+state.turns.length;
       document.getElementById('hero-recipient').textContent=calc.turnInfo.title;
       document.getElementById('metric-meta').textContent=formatMoneyFromCents(calc.netTotalCents);
       document.getElementById('metric-recaudado').textContent=formatMoneyFromCents(calc.recaudadoCents);
@@ -796,40 +700,27 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       const rep=buildDailyReportText(targetDate);
       document.getElementById('inicio-summary-wa-link').href='https://wa.me/?text='+encodeURIComponent(rep);
       document.getElementById('rules-wa-link').href='https://wa.me/?text='+encodeURIComponent(state.config.reglas||DEFAULT_RULES);
+      renderReminders();
     }
 
     function buildHandMessageForDate(dateIso){
-      ensureTurnsLength();
-      const dates=generateBusinessDates(state.turns.length);
+      ensureTurnsLength(); const dates=generateBusinessDates(state.turns.length);
       if(!dates.length) return {text:'Agrega participantes para generar el mensaje de la mano.',slots:[]};
-      const targetDate=(dateIso&&dates.includes(dateIso))?dateIso:dates[0];
-      const calc=getDayCalculation(targetDate);
-      const totalManos=dates.length;
-      const sep = '━━━━━━━━━━━━━━';
-
+      const targetDate=(dateIso&&dates.includes(dateIso))?dateIso:dates[0]; const calc=getDayCalculation(targetDate); const totalManos=dates.length; const sep = '━━━━━━━━━━━━━━';
       const lines = [ state.config.nombre.toUpperCase(), 'Mano ' + (calc.idx+1) + ' de ' + totalManos + ' · ' + formatDateNice(targetDate), '', 'Pozo total: ' + formatMoneyFromCents(calc.totalPotCents), 'A recaudar hoy: ' + formatMoneyFromCents(calc.netTotalCents) ];
-
       if(!calc.turnInfo.slots.length){ lines.push('', 'Beneficiario por asignar.'); return {text:lines.join('\n'), slots:[]}; }
-
       if(!calc.isShared){
         const sh=calc.shares[0]; const p=sh?sh.player:null;
-        lines.push('', 'Hoy no paga su cuota: ' + (p?p.name:'—'));
-        lines.push('', sep);
-        lines.push('RECIBE · ' + (p?p.name.toUpperCase():'—'));
-        lines.push('Total: ' + formatMoneyFromCents(sh.netTargetCents));
+        lines.push('', 'Hoy no paga su cuota: ' + (p?p.name:'—')); lines.push('', sep);
+        lines.push('RECIBE · ' + (p?p.name.toUpperCase():'—')); lines.push('Total: ' + formatMoneyFromCents(sh.netTargetCents));
         if(p && (p.metodoPago || p.cuenta || p.titular)){ if(p.metodoPago || p.cuenta) lines.push((p.metodoPago||'Yape / Plin') + ' · ' + (p.cuenta||p.phone||'')); if(p.titular) lines.push('Titular: ' + p.titular); }
-        lines.push('', 'Aportan hoy:');
-        calc.payers.forEach(function(item){ lines.push('• ' + item.player.name + ' — ' + formatMoneyFromCents(item.dueTodayCents)); });
+        lines.push('', 'Aportan hoy:'); calc.payers.forEach(function(item){ lines.push('• ' + item.player.name + ' — ' + formatMoneyFromCents(item.dueTodayCents)); });
       } else {
         lines.push('', 'Los que reciben hoy no pagan su cuota.');
         calc.shares.forEach(function(sh){
-          const p=sh.player;
-          lines.push('', sep);
-          lines.push(p ? p.name.toUpperCase() : '—');
-          lines.push('Recibe: ' + formatMoneyFromCents(sh.netTargetCents));
+          const p=sh.player; lines.push('', sep); lines.push(p ? p.name.toUpperCase() : '—'); lines.push('Recibe: ' + formatMoneyFromCents(sh.netTargetCents));
           if(p && (p.metodoPago || p.cuenta || p.titular)){ if(p.metodoPago || p.cuenta) lines.push((p.metodoPago||'Yape / Plin') + ' · ' + (p.cuenta||p.phone||'')); if(p.titular) lines.push('Titular: ' + p.titular); }
-          const ge=[];
-          calc.payers.forEach(function(item){ const allocs=calc.allocations[item.player.id]||[]; const found=allocs.find(function(a){ return a.targetId===(p?p.id:''); }); if(!found) return; ge.push('• ' + item.player.name + ' — ' + formatMoneyFromCents(found.amountCents)); });
+          const ge=[]; calc.payers.forEach(function(item){ const allocs=calc.allocations[item.player.id]||[]; const found=allocs.find(function(a){ return a.targetId===(p?p.id:''); }); if(!found) return; ge.push('• ' + item.player.name + ' — ' + formatMoneyFromCents(found.amountCents)); });
           if(ge.length){ lines.push('', 'Le pagan:'); lines.push.apply(lines, ge); }
         });
       }
@@ -838,81 +729,37 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
     }
 
     function buildDailyReportText(dateIso){
-      ensureTurnsLength();
-      const dates=generateBusinessDates(state.turns.length);
-      if(!dates.length) return '';
-      const targetDate=(dateIso&&dates.includes(dateIso))?dateIso:dates[0];
-      const calc=getDayCalculation(targetDate);
-      const dayPayments=state.payments[targetDate]||{};
-      const totalManos=dates.length;
-      const sep = '━━━━━━━━━━━━━━';
-
+      ensureTurnsLength(); const dates=generateBusinessDates(state.turns.length); if(!dates.length) return '';
+      const targetDate=(dateIso&&dates.includes(dateIso))?dateIso:dates[0]; const calc=getDayCalculation(targetDate); const dayPayments=state.payments[targetDate]||{}; const totalManos=dates.length; const sep = '━━━━━━━━━━━━━━';
       const lines = [ state.config.nombre.toUpperCase(), 'Resumen · Mano ' + (calc.idx+1) + ' de ' + totalManos, formatDateNice(targetDate), '', 'Pozo total: ' + formatMoneyFromCents(calc.totalPotCents), 'A recaudar hoy: ' + formatMoneyFromCents(calc.netTotalCents), 'Recaudado: ' + formatMoneyFromCents(calc.recaudadoCents), 'Falta: ' + formatMoneyFromCents(calc.faltaCents) ];
-
       if(calc.isShared){ lines.push('', 'Reciben:'); calc.shares.forEach(function(sh){ if(sh.player) lines.push('• ' + sh.player.name + ' — ' + formatMoneyFromCents(sh.netTargetCents)); }); }
       else if(calc.shares[0] && calc.shares[0].player){ lines.push('', 'Recibe:'); lines.push('• ' + calc.shares[0].player.name + ' — ' + formatMoneyFromCents(calc.shares[0].netTargetCents)); }
-
       const alDia=[],tarde=[],parciales=[],pendientes=[];
-      calc.payers.forEach(function(item){
-        const p=item.player; const rec=dayPayments[p.id]||{status:'falta',note:''};
-        const paidCents=getPaidCentsForRecord(rec,item.dueTodayCents);
-        const nota=rec.note?' ('+rec.note+')':'';
-        if(rec.status==='pago') alDia.push('• '+p.name+' — '+formatMoneyFromCents(paidCents)+nota);
-        else if(rec.status==='tarde') tarde.push('• '+p.name+' — '+formatMoneyFromCents(paidCents)+nota);
-        else if(rec.status==='parcial') parciales.push('• '+p.name+' — '+formatMoneyFromCents(paidCents)+' (falta '+formatMoneyFromCents(Math.max(0,item.dueTodayCents-paidCents))+')'+nota);
-        else pendientes.push('• '+p.name+' — '+formatMoneyFromCents(item.dueTodayCents)+nota);
-      });
-
+      calc.payers.forEach(function(item){ const p=item.player; const rec=dayPayments[p.id]||{status:'falta',note:''}; const paidCents=getPaidCentsForRecord(rec,item.dueTodayCents); const nota=rec.note?' ('+rec.note+')':''; if(rec.status==='pago') alDia.push('• '+p.name+' — '+formatMoneyFromCents(paidCents)+nota); else if(rec.status==='tarde') tarde.push('• '+p.name+' — '+formatMoneyFromCents(paidCents)+nota); else if(rec.status==='parcial') parciales.push('• '+p.name+' — '+formatMoneyFromCents(paidCents)+' (falta '+formatMoneyFromCents(Math.max(0,item.dueTodayCents-paidCents))+')'+nota); else pendientes.push('• '+p.name+' — '+formatMoneyFromCents(item.dueTodayCents)+nota); });
       if(alDia.length){ lines.push('', 'Al día ('+alDia.length+'):'); lines.push.apply(lines,alDia); }
       if(tarde.length){ lines.push('', 'Tarde ('+tarde.length+'):'); lines.push.apply(lines,tarde); }
       if(parciales.length){ lines.push('', 'Parciales ('+parciales.length+'):'); lines.push.apply(lines,parciales); }
       if(pendientes.length){ lines.push('', 'Pendientes ('+pendientes.length+'):'); lines.push.apply(lines,pendientes); }
-
       lines.push('', sep);
       return lines.join('\n');
     }
 
-    function copyDailyReport(){ const t=buildDailyReportText(state.selectedDate); if(!t) return showToast('No hay turnos para reportar'); copyTextFallback(t,'Resumen copiado para WhatsApp'); }
+    function copyDailyReport(){ const t=buildDailyReportText(state.selectedDate); if(!t) return showToast('No hay turnos'); copyTextFallback(t,'Resumen copiado'); }
     function copyHandMessage(){ const b=buildHandMessageForDate(state.selectedDate); copyTextFallback(b.text,'Mensaje de la mano copiado'); }
     function toggleHandEditPanel(){ const p=document.getElementById('cal-hand-edit-panel'); p.classList.toggle('hidden'); if(!p.classList.contains('hidden')) renderHandEditPanel(); }
 
     function renderHandEditPanel(){
-      const panel=document.getElementById('cal-hand-edit-panel');
-      const dates=generateBusinessDates(state.turns.length);
-      if(!dates.length) return;
-      const calc=getDayCalculation(state.selectedDate);
-      if(!calc.turnInfo.slots.length){ panel.innerHTML='<p class="text-[11px] text-slate-400">Asigna un beneficiario a este turno primero.</p>'; return; }
+      const panel=document.getElementById('cal-hand-edit-panel'); const dates=generateBusinessDates(state.turns.length); if(!dates.length) return;
+      const calc=getDayCalculation(state.selectedDate); if(!calc.turnInfo.slots.length){ panel.innerHTML='<p class="text-[11px] text-slate-400">Asigna beneficiario primero.</p>'; return; }
       const metodos=['Yape','Plin','Yape / Plin','BCP','Interbank','BBVA','Scotiabank','Otro banco / CCI'];
-      panel.innerHTML=calc.turnInfo.slots.map(function(s){
-        const p=state.players.find(function(x){ return x.id===s.playerId; });
-        if(!p) return '';
-        const opts=metodos.map(function(m){ return '<option value="'+m+'"'+((p.metodoPago||'Yape')===m?' selected':'')+'>'+m+'</option>'; }).join('');
-        return '<div class="glass-row rounded-2xl p-3 space-y-2"><p class="text-[11px] font-bold text-blue-700 dark:text-blue-300">'+escapeHtml(p.name)+'</p><div class="grid grid-cols-2 gap-2"><select onchange="quickUpdatePlayerPay(\''+p.id+'\', \'metodoPago\', this.value)" class="fintech-input px-2.5 py-1.5 text-xs">'+opts+'</select><input type="text" value="'+escapeHtml(p.cuenta||'')+'" oninput="quickUpdatePlayerPay(\''+p.id+'\', \'cuenta\', this.value)" placeholder="N° o CCI" class="fintech-input px-2.5 py-1.5 text-xs"></div><input type="text" value="'+escapeHtml(p.titular||'')+'" oninput="quickUpdatePlayerPay(\''+p.id+'\', \'titular\', this.value)" placeholder="Titular de la cuenta" class="w-full fintech-input px-2.5 py-1.5 text-xs"></div>';
-      }).join('');
+      panel.innerHTML=calc.turnInfo.slots.map(function(s){ const p=state.players.find(function(x){ return x.id===s.playerId; }); if(!p) return ''; const opts=metodos.map(function(m){ return '<option value="'+m+'"'+((p.metodoPago||'Yape')===m?' selected':'')+'>'+m+'</option>'; }).join(''); return '<div class="glass-row rounded-2xl p-3 space-y-2"><p class="text-[11px] font-bold text-blue-700 dark:text-blue-300">'+escapeHtml(p.name)+'</p><div class="grid grid-cols-2 gap-2"><select onchange="quickUpdatePlayerPay(\''+p.id+'\', \'metodoPago\', this.value)" class="fintech-input px-2.5 py-1.5 text-xs">'+opts+'</select><input type="text" value="'+escapeHtml(p.cuenta||'')+'" oninput="quickUpdatePlayerPay(\''+p.id+'\', \'cuenta\', this.value)" placeholder="N° o CCI" class="fintech-input px-2.5 py-1.5 text-xs"></div><input type="text" value="'+escapeHtml(p.titular||'')+'" oninput="quickUpdatePlayerPay(\''+p.id+'\', \'titular\', this.value)" placeholder="Titular" class="w-full fintech-input px-2.5 py-1.5 text-xs"></div>'; }).join('');
     }
 
-    function quickUpdatePlayerPay(id,field,value){
-      const idx=state.players.findIndex(function(p){ return p.id===id; });
-      if(idx===-1) return;
-      state.players[idx][field]=value; saveState();
-      const b=buildHandMessageForDate(state.selectedDate);
-      document.getElementById('cal-hand-msg-preview').textContent=b.text;
-      document.getElementById('cal-hand-wa-link').href='https://wa.me/?text='+encodeURIComponent(b.text);
-      document.getElementById('inicio-hand-wa-link').href='https://wa.me/?text='+encodeURIComponent(b.text);
-      renderJugadores();
-    }
-
-    function assignTurnSlot(index,slotKey,slotId){
-      ensureTurnsLength();
-      state.turns[index][slotKey]=slotId;
-      if(slotKey==='slot1'&&slotId){ const sObj=getAllSlots().find(function(s){ return s.slotId===slotId; }); if(sObj&&!sObj.isHalf) state.turns[index].slot2=''; }
-      saveState(); renderAll();
-    }
+    function quickUpdatePlayerPay(id,field,value){ const idx=state.players.findIndex(function(p){ return p.id===id; }); if(idx===-1) return; state.players[idx][field]=value; saveState(); const b=buildHandMessageForDate(state.selectedDate); document.getElementById('cal-hand-msg-preview').textContent=b.text; document.getElementById('cal-hand-wa-link').href='https://wa.me/?text='+encodeURIComponent(b.text); document.getElementById('inicio-hand-wa-link').href='https://wa.me/?text='+encodeURIComponent(b.text); renderJugadores(); renderReminders(); }
+    function assignTurnSlot(index,slotKey,slotId){ ensureTurnsLength(); state.turns[index][slotKey]=slotId; if(slotKey==='slot1'&&slotId){ const sObj=getAllSlots().find(function(s){ return s.slotId===slotId; }); if(sObj&&!sObj.isHalf) state.turns[index].slot2=''; } saveState(); renderAll(); }
 
     function randomizeTurns(){
-      ensureTurnsLength();
-      const allSlots=getAllSlots();
-      if(!allSlots.length) return showToast('Registra participantes primero');
+      ensureTurnsLength(); const allSlots=getAllSlots(); if(!allSlots.length) return showToast('Registra participantes');
       const fullSlots = allSlots.filter(function(s){ return !s.isHalf; }).map(function(s){ return s.slotId; });
       const halfSlots = allSlots.filter(function(s){ return s.isHalf; }).map(function(s){ return s.slotId; });
       function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=arr[i]; arr[i]=arr[j]; arr[j]=tmp; } }
@@ -920,203 +767,80 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       state.turns = state.turns.map(function(){ return {slot1:'', slot2:''}; });
       for (let i = 0; i < state.turns.length && halfSlots.length >= 2; i++) { state.turns[i].slot1 = halfSlots.shift(); state.turns[i].slot2 = halfSlots.shift(); }
       for (let i = 0; i < state.turns.length && fullSlots.length > 0; i++) { if (!state.turns[i].slot1) state.turns[i].slot1 = fullSlots.shift(); }
-      saveState(); renderAll(); showToast('Sorteo listo: '+state.turns.length+' manos asignadas');
+      saveState(); renderAll(); showToast('Sorteo listo: '+state.turns.length+' manos');
     }
 
     function exportJSON(){ const s=JSON.stringify(state,null,2); const b=new Blob([s],{type:'application/json'}); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download='respaldo-redondilla-'+formatDateISO(new Date())+'.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u); showToast('Respaldo JSON descargado'); }
 
     function exportCSV(){
-      ensureTurnsLength();
-      const dates = generateBusinessDates(state.turns.length);
-      if (!dates.length) return showToast('No hay manos para exportar');
+      ensureTurnsLength(); const dates = generateBusinessDates(state.turns.length); if (!dates.length) return showToast('No hay manos');
       const rows = [['Mano','Fecha','Participante(s)','Neto a recibir','Recaudado','Falta']];
-      dates.forEach(function(iso, idx){
-        const calc = getDayCalculation(iso);
-        const names = calc.shares.map(function(sh){ return sh.player ? sh.player.name : '—'; }).join(' / ') || 'Sin asignar';
-        const neto = calc.shares.map(function(sh){ return formatMoneyFromCents(sh.netTargetCents); }).join(' / ') || '—';
-        rows.push([String(idx+1), iso, names, neto, formatMoneyFromCents(calc.recaudadoCents), formatMoneyFromCents(calc.faltaCents)]);
-      });
+      dates.forEach(function(iso, idx){ const calc = getDayCalculation(iso); const names = calc.shares.map(function(sh){ return sh.player ? sh.player.name : '—'; }).join(' / ') || 'Sin asignar'; const neto = calc.shares.map(function(sh){ return formatMoneyFromCents(sh.netTargetCents); }).join(' / ') || '—'; rows.push([String(idx+1), iso, names, neto, formatMoneyFromCents(calc.recaudadoCents), formatMoneyFromCents(calc.faltaCents)]); });
       const csv = rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(','); }).join('\n');
-      const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = 'redondilla-'+formatDateISO(new Date())+'.csv';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-      showToast('CSV descargado (abre en Excel)');
+      const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'}); const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = 'redondilla-'+formatDateISO(new Date())+'.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast('CSV descargado');
     }
 
-    function importJSON(event){
-      const file=event.target.files?event.target.files[0]:null; if(!file) return;
-      const reader=new FileReader();
-      reader.onload=function(e){
-        try{ const parsed=JSON.parse(e.target.result); if(parsed&&parsed.config&&Array.isArray(parsed.players)){ state=parsed; if(!state.splits) state.splits={}; ensureTurnsLength(); saveState(); renderAll(); showToast('Respaldo restaurado'); } else showToast('Archivo JSON inválido'); }
-        catch(err){ showToast('Error al leer el JSON'); }
-      };
-      reader.readAsText(file); event.target.value='';
-    }
+    function importJSON(event){ const file=event.target.files?event.target.files[0]:null; if(!file) return; const reader=new FileReader(); reader.onload=function(e){ try{ const parsed=JSON.parse(e.target.result); if(parsed&&parsed.config&&Array.isArray(parsed.players)){ state=parsed; if(!state.splits) state.splits={}; ensureTurnsLength(); saveState(); renderAll(); showToast('Respaldo restaurado'); } else showToast('Archivo inválido'); }catch(err){ showToast('Error al leer JSON'); } }; reader.readAsText(file); event.target.value=''; }
 
     function archiveCurrentRedondilla(){
-      if(!state.players.length) return showToast('No hay participantes para archivar');
-      ensureTurnsLength();
-      const dates=generateBusinessDates(state.turns.length);
-
-      let totalRecaudadoCents=0;
-      const lateCounts={};
-      const playerSummary = {};
-
-      state.players.forEach(function(p){
-        playerSummary[p.id] = { name: p.name, monto: getPlayerAmount(p), paidCents: 0, lateCount: 0, misManos: [] };
-      });
-
-      state.turns.forEach(function(t, idx){
-        const numMano = idx + 1;
-        const allSlots = getAllSlots();
-        [t.slot1, t.slot2].filter(Boolean).forEach(function(slotId){
-          const sObj = allSlots.find(function(s){ return s.slotId === slotId; });
-          if(sObj && playerSummary[sObj.playerId]){
-            const label = sObj.isHalf ? ('#' + numMano + ' (½)') : ('#' + numMano);
-            playerSummary[sObj.playerId].misManos.push(label);
-          }
-        });
-      });
-
-      Object.keys(state.payments || {}).forEach(function(dateIso){
-        const dayObj = state.payments[dateIso] || {};
-        state.players.forEach(function(p){
-          const rec = dayObj[p.id]; if(!rec) return;
-          const paidC = getPaidCentsForRecord(rec, getPlayerAmountCents(p));
-          totalRecaudadoCents += paidC;
-          if(playerSummary[p.id]) playerSummary[p.id].paidCents += paidC;
-          if(rec.status === 'tarde'){
-            lateCounts[p.name] = (lateCounts[p.name] || 0) + 1;
-            if(playerSummary[p.id]) playerSummary[p.id].lateCount += 1;
-          }
-        });
-      });
-
-      const entry = {
-        id: uid(),
-        nombre: state.config.nombre || 'Redondilla',
-        fechaInicio: dates[0] || state.config.fechaInicio,
-        fechaFin: dates[dates.length - 1] || state.config.fechaInicio,
-        baseMano: state.config.baseMano || 100,
-        frecuencia: state.config.frecuencia || 'diaria',
-        pozoTotal: getTotalPotCents() / 100,
-        totalRecaudado: fromCents(totalRecaudadoCents),
-        totalManos: state.turns.length,
-        players: state.players.map(function(p){
-          const s = playerSummary[p.id] || {};
-          return { name: p.name, monto: getPlayerAmount(p), paid: fromCents(s.paidCents || 0), lateCount: s.lateCount || 0, manos: (s.misManos || []).join(', ') || '—' };
-        }),
-        lateSummary: Object.entries(lateCounts).map(function(a){ return { name: a[0], count: a[1] }; })
-      };
-
-      if(!Array.isArray(state.history)) state.history = [];
-      state.history.unshift(entry);
-
-      // Limpiar SOLO turnos y pagos, conservar jugadores
-      state.turns = [];
-      state.payments = {};
-      state.splits = {};
-      state.selectedDate = null;
-      state.config.nombre = 'Nueva Redondilla';
-      state.config.fechaInicio = formatDateISO(new Date());
-      state.config.feriados = [];
-
-      ensureTurnsLength();
-      saveState();
-      renderAll();
-      renderHistory();
-      showToast('Redondilla archivada. Jugadores conservados para la siguiente.');
+      if(!state.players.length) return showToast('No hay participantes');
+      ensureTurnsLength(); const dates=generateBusinessDates(state.turns.length);
+      let totalRecaudadoCents=0; const lateCounts={}; const playerSummary = {};
+      state.players.forEach(function(p){ playerSummary[p.id] = { name: p.name, monto: getPlayerAmount(p), paidCents: 0, lateCount: 0, misManos: [] }; });
+      state.turns.forEach(function(t, idx){ const numMano = idx + 1; const allSlots = getAllSlots(); [t.slot1, t.slot2].filter(Boolean).forEach(function(slotId){ const sObj = allSlots.find(function(s){ return s.slotId === slotId; }); if(sObj && playerSummary[sObj.playerId]){ const label = sObj.isHalf ? ('#' + numMano + ' (½)') : ('#' + numMano); playerSummary[sObj.playerId].misManos.push(label); } }); });
+      Object.keys(state.payments || {}).forEach(function(dateIso){ const dayObj = state.payments[dateIso] || {}; state.players.forEach(function(p){ const rec = dayObj[p.id]; if(!rec) return; const paidC = getPaidCentsForRecord(rec, getPlayerAmountCents(p)); totalRecaudadoCents += paidC; if(playerSummary[p.id]) playerSummary[p.id].paidCents += paidC; if(rec.status === 'tarde'){ lateCounts[p.name] = (lateCounts[p.name] || 0) + 1; if(playerSummary[p.id]) playerSummary[p.id].lateCount += 1; } }); });
+      const entry = { id: uid(), nombre: state.config.nombre || 'Redondilla', fechaInicio: dates[0] || state.config.fechaInicio, fechaFin: dates[dates.length - 1] || state.config.fechaInicio, baseMano: state.config.baseMano || 100, frecuencia: state.config.frecuencia || 'diaria', pozoTotal: getTotalPotCents() / 100, totalRecaudado: fromCents(totalRecaudadoCents), totalManos: state.turns.length, players: state.players.map(function(p){ const s = playerSummary[p.id] || {}; return { name: p.name, monto: getPlayerAmount(p), paid: fromCents(s.paidCents || 0), lateCount: s.lateCount || 0, manos: (s.misManos || []).join(', ') || '—' }; }), lateSummary: Object.entries(lateCounts).map(function(a){ return { name: a[0], count: a[1] }; }) };
+      if(!Array.isArray(state.history)) state.history = []; state.history.unshift(entry);
+      state.turns = []; state.payments = {}; state.splits = {}; state.selectedDate = null;
+      state.config.nombre = 'Nueva Redondilla'; state.config.fechaInicio = formatDateISO(new Date()); state.config.feriados = [];
+      ensureTurnsLength(); saveState(); renderAll(); renderHistory(); showToast('Redondilla archivada. Jugadores conservados.');
     }
 
     function deleteHistoryEntry(id){ state.history=(state.history||[]).filter(function(h){ return h.id!==id; }); saveState(); renderHistory(); showToast('Registro eliminado'); }
 
     function renderHistory(){
-      const list=document.getElementById('history-list'); const countEl=document.getElementById('history-count');
-      const items=state.history||[];
-      if(countEl) countEl.textContent=items.length;
-      if(!list) return;
+      const list=document.getElementById('history-list'); const countEl=document.getElementById('history-count'); const items=state.history||[];
+      if(countEl) countEl.textContent=items.length; if(!list) return;
       if(!items.length){ list.innerHTML='<p class="text-[11px] text-slate-400 text-center py-2">Aún no hay redondillas archivadas.</p>'; return; }
       list.innerHTML=items.map(function(h){
         const lateHtml=(h.lateSummary&&h.lateSummary.length)?h.lateSummary.map(function(l){ return '<span class="inline-block bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full">'+escapeHtml(l.name)+' ('+l.count+'x)</span>'; }).join(' '):'<span class="text-[11px] text-emerald-600 font-semibold">Sin pagos tarde</span>';
-        const playersHtml=(h.players||[]).map(function(p){
-          const lateTag = p.lateCount > 0 ? '<span class="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded-full">🕒 '+p.lateCount+'</span>' : '<span class="text-[10px] text-emerald-600">Al día</span>';
-          return '<div class="py-2 border-b border-white/40 dark:border-white/10 last:border-0 space-y-0.5"><div class="flex justify-between items-center gap-2"><span class="text-slate-800 dark:text-slate-100 font-bold text-xs">'+escapeHtml(p.name)+'</span><div class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-900">'+formatMoney(p.monto)+'</span>'+lateTag+'</div></div><div class="text-[10.5px] text-slate-500">Manos: <b class="text-blue-700 dark:text-blue-400">'+escapeHtml(p.manos || '—')+'</b> · Pagó: '+formatMoney(p.paid || 0)+'</div></div>';
-        }).join('');
+        const playersHtml=(h.players||[]).map(function(p){ const lateTag = p.lateCount > 0 ? '<span class="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded-full">🕒 '+p.lateCount+'</span>' : '<span class="text-[10px] text-emerald-600">Al día</span>'; return '<div class="py-2 border-b border-white/40 dark:border-white/10 last:border-0 space-y-0.5"><div class="flex justify-between items-center gap-2"><span class="text-slate-800 dark:text-slate-100 font-bold text-xs">'+escapeHtml(p.name)+'</span><div class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-900">'+formatMoney(p.monto)+'</span>'+lateTag+'</div></div><div class="text-[10.5px] text-slate-500">Manos: <b class="text-blue-700 dark:text-blue-400">'+escapeHtml(p.manos || '—')+'</b> · Pagó: '+formatMoney(p.paid || 0)+'</div></div>'; }).join('');
         return '<details class="group glass-row rounded-2xl overflow-hidden"><summary class="p-3.5 flex items-center justify-between gap-2 cursor-pointer list-none"><div class="min-w-0"><p class="text-xs font-bold text-slate-900 truncate">'+escapeHtml(h.nombre)+'</p><p class="text-[10px] text-slate-500 mt-0.5">'+formatShortDDMM(h.fechaInicio)+' – '+formatShortDDMM(h.fechaFin)+' · Base S/ '+(h.baseMano||100)+' · '+(h.totalManos||0)+' manos</p></div><div class="text-right shrink-0 flex items-center gap-2"><div><p class="text-xs font-extrabold text-blue-700 dark:text-blue-400">'+formatMoney(h.totalRecaudado)+'</p><p class="text-[9px] text-slate-400">recaudado</p></div><svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></div></summary><div class="px-3.5 pb-3.5 pt-2.5 border-t border-white/40 dark:border-white/10 space-y-2.5"><div><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Participantes · manos · tardanzas</p><div>'+playersHtml+'</div></div><div><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pagos tarde</p><div class="flex flex-wrap gap-1">'+lateHtml+'</div></div><div class="flex justify-end pt-1"><button onclick="deleteHistoryEntry(\''+h.id+'\')" class="text-[11px] font-semibold text-rose-500">Eliminar del historial</button></div></div></details>';
       }).join('');
     }
 
     function savePlayer(){
-      const editId=document.getElementById('player-edit-id').value;
-      const name=document.getElementById('player-name').value.trim();
-      const phone=document.getElementById('player-phone').value.trim().replace(/\s+/g,'');
-      const monto=Number(document.getElementById('player-monto').value);
-      const metodoPago=document.getElementById('player-metodo').value||'Yape';
-      const cuenta=document.getElementById('player-cuenta').value.trim();
-      const titular=document.getElementById('player-titular').value.trim();
-      if(!name) return showToast('Ingresa el nombre');
-      if(!monto||monto<=0) return showToast('Ingresa un monto válido');
-      if(editId){ const idx=state.players.findIndex(function(p){ return p.id===editId; }); if(idx!==-1){ state.players[idx]=Object.assign({},state.players[idx],{name:name,phone:phone,monto:monto,metodoPago:metodoPago,cuenta:cuenta,titular:titular}); cancelEditPlayer(); showToast('Participante actualizado'); } }
-      else { state.players.push({id:uid(),name:name,phone:phone,monto:monto,metodoPago:metodoPago,cuenta:cuenta,titular:titular}); showToast('Participante agregado'); }
+      const editId=document.getElementById('player-edit-id').value; const name=document.getElementById('player-name').value.trim(); const phone=document.getElementById('player-phone').value.trim().replace(/\s+/g,''); const monto=Number(document.getElementById('player-monto').value); const metodoPago=document.getElementById('player-metodo').value||'Yape'; const cuenta=document.getElementById('player-cuenta').value.trim(); const titular=document.getElementById('player-titular').value.trim();
+      if(!name) return showToast('Ingresa el nombre'); if(!monto||monto<=0) return showToast('Ingresa un monto válido');
+      if(editId){ const idx=state.players.findIndex(function(p){ return p.id===editId; }); if(idx!==-1){ state.players[idx]=Object.assign({},state.players[idx],{name,phone,monto,metodoPago,cuenta,titular}); cancelEditPlayer(); showToast('Participante actualizado'); } }
+      else { state.players.push({id:uid(),name,phone,monto,metodoPago,cuenta,titular}); showToast('Participante agregado'); }
       document.getElementById('player-name').value=''; document.getElementById('player-phone').value=''; document.getElementById('player-monto').value=''; document.getElementById('player-metodo').value='Yape'; document.getElementById('player-cuenta').value=''; document.getElementById('player-titular').value='';
       ensureTurnsLength(); saveState(); renderAll();
     }
-
-    function editPlayer(id){
-      const p=state.players.find(function(x){ return x.id===id; }); if(!p) return;
-      document.getElementById('player-edit-id').value=p.id; document.getElementById('player-name').value=p.name;
-      document.getElementById('player-phone').value=p.phone||''; document.getElementById('player-monto').value=getPlayerAmount(p);
-      document.getElementById('player-metodo').value=p.metodoPago||'Yape'; document.getElementById('player-cuenta').value=p.cuenta||''; document.getElementById('player-titular').value=p.titular||'';
-      document.getElementById('form-player-title').textContent='Editar Participante'; document.getElementById('btn-save-player').textContent='Guardar cambios'; document.getElementById('btn-cancel-edit').classList.remove('hidden');
-      window.scrollTo({top:0,behavior:'smooth'});
-    }
-
-    function cancelEditPlayer(){
-      document.getElementById('player-edit-id').value=''; document.getElementById('player-name').value=''; document.getElementById('player-phone').value=''; document.getElementById('player-monto').value=''; document.getElementById('player-metodo').value='Yape'; document.getElementById('player-cuenta').value=''; document.getElementById('player-titular').value='';
-      document.getElementById('form-player-title').textContent='Nuevo Participante'; document.getElementById('btn-save-player').textContent='+ Agregar Participante'; document.getElementById('btn-cancel-edit').classList.add('hidden');
-    }
-
+    function editPlayer(id){ const p=state.players.find(function(x){ return x.id===id; }); if(!p) return; document.getElementById('player-edit-id').value=p.id; document.getElementById('player-name').value=p.name; document.getElementById('player-phone').value=p.phone||''; document.getElementById('player-monto').value=getPlayerAmount(p); document.getElementById('player-metodo').value=p.metodoPago||'Yape'; document.getElementById('player-cuenta').value=p.cuenta||''; document.getElementById('player-titular').value=p.titular||''; document.getElementById('form-player-title').textContent='Editar Participante'; document.getElementById('btn-save-player').textContent='Guardar cambios'; document.getElementById('btn-cancel-edit').classList.remove('hidden'); window.scrollTo({top:0,behavior:'smooth'}); }
+    function cancelEditPlayer(){ document.getElementById('player-edit-id').value=''; document.getElementById('player-name').value=''; document.getElementById('player-phone').value=''; document.getElementById('player-monto').value=''; document.getElementById('player-metodo').value='Yape'; document.getElementById('player-cuenta').value=''; document.getElementById('player-titular').value=''; document.getElementById('form-player-title').textContent='Nuevo Participante'; document.getElementById('btn-save-player').textContent='+ Agregar Participante'; document.getElementById('btn-cancel-edit').classList.add('hidden'); }
     function deletePlayer(id){ state.players=state.players.filter(function(p){ return p.id!==id; }); ensureTurnsLength(); saveState(); renderAll(); showToast('Participante eliminado'); }
 
-    function getPlayerLateStats(p){
-      let paidTotalCents = 0; let lateCount = 0;
-      Object.keys(state.payments || {}).forEach(function(dateIso){
-        const rec = (state.payments[dateIso] || {})[p.id]; if(!rec) return;
-        if(rec.status === 'pago' || rec.status === 'tarde') paidTotalCents += getPlayerAmountCents(p);
-        else if(rec.status === 'parcial') paidTotalCents += toCents(rec.amountPaid || 0);
-        if(rec.status === 'tarde') lateCount++;
-      });
-      return { paidTotalCents, lateCount };
-    }
+    function getPlayerLateStats(p){ let paidTotalCents = 0; let lateCount = 0; Object.keys(state.payments || {}).forEach(function(dateIso){ const rec = (state.payments[dateIso] || {})[p.id]; if(!rec) return; if(rec.status === 'pago' || rec.status === 'tarde') paidTotalCents += getPlayerAmountCents(p); else if(rec.status === 'parcial') paidTotalCents += toCents(rec.amountPaid || 0); if(rec.status === 'tarde') lateCount++; }); return { paidTotalCents, lateCount }; }
 
     function renderJugadores(){
-      ensureTurnsLength();
-      document.getElementById('players-count').textContent=state.players.length;
-      document.getElementById('players-total-pot').textContent='Pozo: '+formatMoneyFromCents(getTotalPotCents())+' · '+state.turns.length+' manos';
+      ensureTurnsLength(); document.getElementById('players-count').textContent=state.players.length; document.getElementById('players-total-pot').textContent='Pozo: '+formatMoneyFromCents(getTotalPotCents())+' · '+state.turns.length+' manos';
       const list=document.getElementById('players-list');
-      if(!state.players.length){ list.innerHTML='<p class="text-xs text-slate-400 text-center py-5">Aún no hay participantes. Agrega uno arriba o carga el ejemplo en Inicio.</p>'; }
+      if(!state.players.length){ list.innerHTML='<p class="text-xs text-slate-400 text-center py-5">Aún no hay participantes.</p>'; }
       else {
         list.innerHTML=state.players.map(function(p){
-          const waUrl=buildWhatsAppUrl(p.phone,'Hola '+p.name+', te escribo respecto a '+state.config.nombre+'.');
-          const stats = getPlayerLateStats(p);
+          const waUrl=buildWhatsAppUrl(p.phone,'Hola '+p.name+', te escribo respecto a '+state.config.nombre+'.'); const stats = getPlayerLateStats(p);
           const lateBadge = stats.lateCount > 0 ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full late-badge">🕒 '+stats.lateCount+' tarde'+(stats.lateCount>1?'s':'')+'</span>' : '';
-          return '<div class="glass-row rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><p class="text-sm font-bold text-slate-900 truncate">'+escapeHtml(p.name)+'</p><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 shrink-0">'+formatMoneyFromCents(getPlayerAmountCents(p))+'</span>'+lateBadge+'</div><p class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 mt-0.5">'+getHandsSummaryText(p)+'</p><p class="text-[11px] text-slate-500 truncate">'+(p.cuenta?escapeHtml(p.metodoPago||'Yape')+': '+escapeHtml(p.cuenta):(p.phone?escapeHtml(p.phone):'Sin cuenta'))+(p.titular?' · '+escapeHtml(p.titular):'')+'</p><p class="text-[10px] text-emerald-700 dark:text-emerald-400 mt-0.5">Pagado acumulado: '+formatMoneyFromCents(stats.paidTotalCents)+'</p></div><div class="flex items-center gap-1.5 shrink-0"><a href="'+waUrl+'" target="_blank" rel="noopener" class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center" title="WhatsApp"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2z"/></svg></a><button onclick="editPlayer(\''+p.id+'\')" class="w-8 h-8 rounded-xl glass-row text-slate-600 dark:text-slate-300 flex items-center justify-center" title="Editar"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6.232-6.232a2.5 2.5 0 113.536 3.536L12.536 14.536a2 2 0 01-.878.513L9 16l.951-2.658A2 2 0 0110.464 12.464L9 11z"/></svg></button><button onclick="deletePlayer(\''+p.id+'\')" class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center" title="Eliminar"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button></div></div>';
+          return '<div class="glass-row rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><p class="text-sm font-bold text-slate-900 truncate">'+escapeHtml(p.name)+'</p><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 shrink-0">'+formatMoneyFromCents(getPlayerAmountCents(p))+'</span>'+lateBadge+'</div><p class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 mt-0.5">'+getHandsSummaryText(p)+'</p><p class="text-[11px] text-slate-500 truncate">'+(p.cuenta?escapeHtml(p.metodoPago||'Yape')+': '+escapeHtml(p.cuenta):(p.phone?escapeHtml(p.phone):'Sin cuenta'))+(p.titular?' · '+escapeHtml(p.titular):'')+'</p><p class="text-[10px] text-emerald-700 dark:text-emerald-400 mt-0.5">Pagado acumulado: '+formatMoneyFromCents(stats.paidTotalCents)+'</p></div><div class="flex items-center gap-1.5 shrink-0"><a href="'+waUrl+'" target="_blank" rel="noopener" class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center">💬</a><button onclick="editPlayer(\''+p.id+'\')" class="w-8 h-8 rounded-xl glass-row text-slate-600 dark:text-slate-300 flex items-center justify-center">✎</button><button onclick="deletePlayer(\''+p.id+'\')" class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center">🗑</button></div></div>';
         }).join('');
       }
-
       const turnsEl=document.getElementById('turns-list');
-      if(!state.turns.length){ turnsEl.innerHTML='<p class="text-xs text-slate-400 text-center py-4">Agrega participantes para generar los turnos.</p>'; return; }
-      const dates=generateBusinessDates(state.turns.length);
-      const allSlots=getAllSlots();
-      const assignedIds=new Set();
+      if(!state.turns.length){ turnsEl.innerHTML='<p class="text-xs text-slate-400 text-center py-4">Agrega participantes para generar turnos.</p>'; return; }
+      const dates=generateBusinessDates(state.turns.length); const allSlots=getAllSlots(); const assignedIds=new Set();
       state.turns.forEach(function(t){ if(t.slot1) assignedIds.add(t.slot1); if(t.slot2) assignedIds.add(t.slot2); });
-
       turnsEl.innerHTML=state.turns.map(function(t,idx){
-        const cur1=t.slot1||''; const cur2=t.slot2||'';
-        const s1Obj=allSlots.find(function(s){ return s.slotId===cur1; });
-        const show2=Boolean(s1Obj&&s1Obj.isHalf);
+        const cur1=t.slot1||''; const cur2=t.slot2||''; const s1Obj=allSlots.find(function(s){ return s.slotId===cur1; }); const show2=Boolean(s1Obj&&s1Obj.isHalf);
         const opts1=allSlots.filter(function(s){ return s.slotId===cur1||!assignedIds.has(s.slotId); }).map(function(s){ return '<option value="'+s.slotId+'"'+(s.slotId===cur1?' selected':'')+'>'+escapeHtml(s.label)+'</option>'; }).join('');
         const opts2=show2?allSlots.filter(function(s){ return s.isHalf&&(s.slotId===cur2||!assignedIds.has(s.slotId)); }).map(function(s){ return '<option value="'+s.slotId+'"'+(s.slotId===cur2?' selected':'')+'>'+escapeHtml(s.label)+'</option>'; }).join(''):'';
         return '<div class="glass-row rounded-2xl p-2.5 space-y-2"><div class="flex items-center gap-2.5"><div class="w-14 text-center shrink-0"><span class="block text-[11px] font-extrabold text-blue-700 dark:text-blue-400">Mano #'+(idx+1)+'</span><span class="block text-[10px] font-semibold text-slate-500">'+formatShortDDMM(dates[idx])+'</span></div><select onchange="assignTurnSlot('+idx+', \'slot1\', this.value)" class="flex-1 fintech-input px-3 py-2 text-xs font-semibold"><option value="">— Sin asignar —</option>'+opts1+'</select></div>'+(show2?'<div class="flex items-center gap-2.5 pl-16"><select onchange="assignTurnSlot('+idx+', \'slot2\', this.value)" class="flex-1 fintech-input px-3 py-2 text-xs font-semibold border-dashed border-blue-400/60"><option value="">— 2° media mano —</option>'+opts2+'</select></div>':'')+'</div>';
@@ -1126,21 +850,17 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
     function selectCalendarDate(iso){ state.selectedDate=iso; saveState(); renderCalendario(); renderInicio(); }
 
     function setPaymentStatus(dateIso,playerId,status,expectedDue){
-      if(!state.payments[dateIso]) state.payments[dateIso]={};
-      const ex=state.payments[dateIso][playerId]||{};
-      let amountPaid=ex.amountPaid;
+      if(!state.payments[dateIso]) state.payments[dateIso]={}; const ex=state.payments[dateIso][playerId]||{}; let amountPaid=ex.amountPaid;
       if(status==='pago'||status==='tarde') amountPaid=expectedDue;
       else if(status==='parcial'&&(amountPaid===undefined||amountPaid===''||Number(amountPaid)>=expectedDue)) amountPaid=Math.round((expectedDue/2)*100)/100;
       else if(status==='falta') amountPaid=0;
-      state.payments[dateIso][playerId]={status:status,amountPaid:amountPaid,note:ex.note||''};
-      saveState(); renderCalendario(); renderInicio(); renderJugadores();
+      state.payments[dateIso][playerId]={status,amountPaid,note:ex.note||''};
+      saveState(); renderCalendario(); renderInicio(); renderJugadores(); syncNativeAlarms();
     }
 
     function updatePaymentField(dateIso,playerId,field,value){
-      if(!state.payments[dateIso]) state.payments[dateIso]={};
-      const ex=state.payments[dateIso][playerId]||{status:'falta',amountPaid:0,note:''};
-      ex[field]=value; state.payments[dateIso][playerId]=ex; saveState();
-      if(field==='amountPaid'){ const calc=getDayCalculation(dateIso); document.getElementById('cal-collected-label').textContent='Recaudado: '+formatMoneyFromCents(calc.recaudadoCents); document.getElementById('cal-missing-label').textContent='Falta: '+formatMoneyFromCents(calc.faltaCents); renderInicio(); }
+      if(!state.payments[dateIso]) state.payments[dateIso]={}; const ex=state.payments[dateIso][playerId]||{status:'falta',amountPaid:0,note:''}; ex[field]=value; state.payments[dateIso][playerId]=ex; saveState();
+      if(field==='amountPaid'){ const calc=getDayCalculation(dateIso); document.getElementById('cal-collected-label').textContent='Recaudado: '+formatMoneyFromCents(calc.recaudadoCents); document.getElementById('cal-missing-label').textContent='Falta: '+formatMoneyFromCents(calc.faltaCents); renderInicio(); syncNativeAlarms(); }
     }
 
     function buildAllPaidMessage(dateIso){
@@ -1152,7 +872,8 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
         '✅ ¡Todos pagaron hoy!',
         'Recaudado completo: ' + formatMoneyFromCents(calc.recaudadoCents),
         '',
-        'Muchas gracias a todos por su puntualidad.'
+        'Muchas gracias a todos por su puntualidad.',
+        '🌙 ¡Feliz noche para todos! 🙏'
       ].join('\n');
     }
     function copyAllPaidMessage(){ copyTextFallback(buildAllPaidMessage(state.selectedDate), 'Agradecimiento copiado'); }
@@ -1166,306 +887,130 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
         'Queremos agradecer a todos por su puntualidad y responsabilidad durante toda la ronda.',
         '¡Gracias por ser parte de esta redondilla!',
         '',
-        'Bendiciones para todos 🙏'
+        '🌙 ¡Feliz noche para todos! 🙏'
       ].join('\n');
     }
     function copyEndRoundMessage(){ copyTextFallback(buildEndRoundMessage(), 'Mensaje final copiado'); }
 
-    function getPendingPayersList(dateIso){
-      const calc = getDayCalculation(dateIso);
-      const dayPayments = state.payments[dateIso] || {};
-      return calc.payers.filter(function(item){
-        const rec = dayPayments[item.player.id] || { status: 'falta' };
-        return rec.status !== 'pago' && rec.status !== 'tarde';
-      }).map(function(item){ return item.player.name; });
+    function buildLimitMessage(dateIso){
+      return [
+        state.config.nombre.toUpperCase(),
+        'Mano #' + (getDayCalculation(dateIso).idx + 1) + ' · ' + formatDateNice(dateIso),
+        '',
+        '⏰ Ya son las 8:00 p.m. (hora límite de pago).',
+        'Agradecemos a quienes aún faltan por cancelar su cuota, por favor realizar su pago y enviar su comprobante.',
+        '¡Gracias por su puntualidad!'
+      ].join('\n');
     }
 
     function buildLateReminderMessage(dateIso){
-      const calc = getDayCalculation(dateIso);
-      const pend = getPendingPayersList(dateIso);
+      const calc = getDayCalculation(dateIso); const pend = getPendingPayersList(dateIso);
       const lines = [
         state.config.nombre.toUpperCase(),
         'Mano #' + (calc.idx + 1) + ' · ' + formatDateNice(dateIso),
         '',
-        '⏰ Ya es hora límite de pago (8:00 p.m.).',
-        'Por favor, los que faltan por pagar agradecemos su pago:',
+        'Estimados, ya pasó la hora límite (9:00 p.m.).',
+        'Aún figuran como pendientes por pagar:',
         ''
       ];
       pend.forEach(function(n){ lines.push('🕒 ' + n); });
-      lines.push('', 'Gracias por su puntualidad 🙏');
+      lines.push('', 'Agradecemos regularizar su pago a la brevedad. ¡Gracias!');
       return lines.join('\n');
     }
     function copyLateReminderMessage(){ copyTextFallback(buildLateReminderMessage(state.selectedDate), 'Aviso de morosos copiado'); }
 
     function renderCalendario(){
-      ensureTurnsLength();
-      const dates=generateBusinessDates(state.turns.length);
-      const strip=document.getElementById('calendar-dates');
-      const list=document.getElementById('cal-participants-list');
-      if(!dates.length){ strip.innerHTML='<span class="text-xs text-slate-400">Agrega jugadores para ver el calendario.</span>'; document.getElementById('cal-day-label').textContent='Sin fechas'; document.getElementById('cal-recipient-name').textContent='—'; document.getElementById('cal-net-note').textContent=''; document.getElementById('cal-pot-total').textContent='S/ 0'; document.getElementById('cal-balance-alert').classList.add('hidden'); list.innerHTML=''; return; }
+      ensureTurnsLength(); const dates=generateBusinessDates(state.turns.length); const strip=document.getElementById('calendar-dates'); const list=document.getElementById('cal-participants-list');
+      if(!dates.length){ strip.innerHTML='<span class="text-xs text-slate-400">Agrega jugadores.</span>'; document.getElementById('cal-day-label').textContent='Sin fechas'; document.getElementById('cal-recipient-name').textContent='—'; document.getElementById('cal-net-note').textContent=''; document.getElementById('cal-pot-total').textContent='S/ 0'; document.getElementById('cal-balance-alert').classList.add('hidden'); list.innerHTML=''; return; }
       if(!state.selectedDate||!dates.includes(state.selectedDate)) state.selectedDate=dates[0];
-
-      strip.innerHTML=dates.map(function(iso,idx){
-        const active=iso===state.selectedDate; const d=parseDateLocal(iso);
-        const dias=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
-        return '<button onclick="selectCalendarDate(\''+iso+'\')" class="shrink-0 w-16 py-2.5 rounded-2xl border text-center transition-all '+(active?'bg-blue-600 text-white border-blue-500 shadow-lg shadow-blue-500/30':'glass-row text-slate-700 dark:text-slate-300')+'"><span class="block text-[10px] font-semibold '+(active?'text-blue-100':'text-slate-400')+'">'+dias[d.getDay()]+'</span><span class="block text-sm font-extrabold leading-tight mt-0.5">'+d.getDate()+'</span><span class="block text-[9px] font-bold '+(active?'text-blue-100':'text-slate-400')+'">#'+(idx+1)+'</span></button>';
-      }).join('');
+      strip.innerHTML=dates.map(function(iso,idx){ const active=iso===state.selectedDate; const d=parseDateLocal(iso); const dias=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']; return '<button onclick="selectCalendarDate(\''+iso+'\')" class="shrink-0 w-16 py-2.5 rounded-2xl border text-center transition-all '+(active?'bg-blue-600 text-white border-blue-500 shadow-lg shadow-blue-500/30':'glass-row text-slate-700 dark:text-slate-300')+'"><span class="block text-[10px] font-semibold '+(active?'text-blue-100':'text-slate-400')+'">'+dias[d.getDay()]+'</span><span class="block text-sm font-extrabold leading-tight mt-0.5">'+d.getDate()+'</span><span class="block text-[9px] font-bold '+(active?'text-blue-100':'text-slate-400')+'">#'+(idx+1)+'</span></button>'; }).join('');
 
       const calc=getDayCalculation(state.selectedDate);
       document.getElementById('cal-day-label').textContent=formatDateLong(state.selectedDate)+' · Mano #'+(calc.idx+1)+' de '+dates.length;
       document.getElementById('cal-recipient-name').textContent=calc.turnInfo.slots.length?calc.turnInfo.title:'Sin asignar';
-      document.getElementById('cal-net-note').textContent=calc.isShared
-        ? 'Pozo total '+formatMoneyFromCents(calc.totalPotCents)+' ÷ 2 = '+formatMoneyFromCents(Math.floor(calc.totalPotCents/2))+' por persona (menos su cuota)'
-        : 'Pozo total '+formatMoneyFromCents(calc.totalPotCents)+' − su cuota '+formatMoneyFromCents(calc.excludedCents);
+      document.getElementById('cal-net-note').textContent=calc.isShared ? 'Pozo '+formatMoneyFromCents(calc.totalPotCents)+' ÷ 2 = '+formatMoneyFromCents(Math.floor(calc.totalPotCents/2))+' c/u' : 'Pozo '+formatMoneyFromCents(calc.totalPotCents)+' − cuota '+formatMoneyFromCents(calc.excludedCents);
       document.getElementById('cal-pot-total').textContent=formatMoneyFromCents(calc.netTotalCents);
       document.getElementById('cal-collected-label').textContent='Recaudado: '+formatMoneyFromCents(calc.recaudadoCents);
       document.getElementById('cal-missing-label').textContent='Falta: '+formatMoneyFromCents(calc.faltaCents);
       renderBalanceAlert('cal-balance-alert',calc);
 
-      const allPaidBox = document.getElementById('cal-all-paid-box');
-      const allPaidWa = document.getElementById('cal-all-paid-wa');
-      const allPaid = calc.netTotalCents > 0 && calc.recaudadoCents >= calc.netTotalCents;
-      if(allPaidBox){
-        allPaidBox.classList.toggle('hidden', !allPaid);
-        if(allPaidWa) allPaidWa.href = 'https://wa.me/?text=' + encodeURIComponent(buildAllPaidMessage(state.selectedDate));
-      }
+      const allPaidBox=document.getElementById('cal-all-paid-box'), allPaidWa=document.getElementById('cal-all-paid-wa');
+      const allPaid=calc.netTotalCents>0&&calc.recaudadoCents>=calc.netTotalCents;
+      if(allPaidBox){ allPaidBox.classList.toggle('hidden',!allPaid); if(allPaidWa) allPaidWa.href='https://wa.me/?text='+encodeURIComponent(buildAllPaidMessage(state.selectedDate)); }
 
-      const endRoundBox = document.getElementById('cal-end-round-box');
-      const endRoundWa = document.getElementById('cal-end-round-wa');
-      const isLast = calc.idx === dates.length - 1;
-      if(endRoundBox){
-        endRoundBox.classList.toggle('hidden', !isLast);
-        if(endRoundWa) endRoundWa.href = 'https://wa.me/?text=' + encodeURIComponent(buildEndRoundMessage());
-      }
+      const endRoundBox=document.getElementById('cal-end-round-box'), endRoundWa=document.getElementById('cal-end-round-wa');
+      const isLast=calc.idx===dates.length-1;
+      if(endRoundBox){ endRoundBox.classList.toggle('hidden',!isLast); if(endRoundWa) endRoundWa.href='https://wa.me/?text='+encodeURIComponent(buildEndRoundMessage()); }
 
-      const lateBox = document.getElementById('cal-late-reminder-box');
-      const lateWa = document.getElementById('cal-late-reminder-wa');
-      const now = new Date();
-      const isAfter8pm = now.getHours() >= 20;
-      const pendingList = getPendingPayersList(state.selectedDate);
-      const showLate = isAfter8pm && pendingList.length > 0 && !allPaid;
-      if(lateBox){
-        lateBox.classList.toggle('hidden', !showLate);
-        if(lateWa) lateWa.href = 'https://wa.me/?text=' + encodeURIComponent(buildLateReminderMessage(state.selectedDate));
-      }
+      const lateBox=document.getElementById('cal-late-reminder-box'), lateWa=document.getElementById('cal-late-reminder-wa');
+      const now=new Date(); const isAfter8pm=now.getHours()>=20; const pendingList=getPendingPayersList(state.selectedDate);
+      const showLate=isAfter8pm&&pendingList.length>0&&!allPaid;
+      if(lateBox){ lateBox.classList.toggle('hidden',!showLate); if(lateWa) lateWa.href='https://wa.me/?text='+encodeURIComponent(buildLateReminderMessage(state.selectedDate)); }
 
-      const repText=buildDailyReportText(state.selectedDate);
-      document.getElementById('cal-summary-wa-link').href='https://wa.me/?text='+encodeURIComponent(repText);
-      const handBuilt=buildHandMessageForDate(state.selectedDate);
-      document.getElementById('cal-hand-msg-preview').textContent=handBuilt.text;
-      document.getElementById('cal-hand-wa-link').href='https://wa.me/?text='+encodeURIComponent(handBuilt.text);
+      const repText=buildDailyReportText(state.selectedDate); document.getElementById('cal-summary-wa-link').href='https://wa.me/?text='+encodeURIComponent(repText);
+      const handBuilt=buildHandMessageForDate(state.selectedDate); document.getElementById('cal-hand-msg-preview').textContent=handBuilt.text; document.getElementById('cal-hand-wa-link').href='https://wa.me/?text='+encodeURIComponent(handBuilt.text);
 
       const dayPayments=state.payments[state.selectedDate]||{};
       list.innerHTML=calc.payers.map(function(item){
-        const p=item.player; const expectedCents=item.dueTodayCents; const expected=item.dueToday;
-        const rec=dayPayments[p.id]||{status:'falta',amountPaid:0,note:''};
-        const st=rec.status||'falta'; const paidVal=rec.amountPaid!==undefined?rec.amountPaid:0;
+        const p=item.player; const expectedCents=item.dueTodayCents; const expected=item.dueToday; const rec=dayPayments[p.id]||{status:'falta',amountPaid:0,note:''}; const st=rec.status||'falta'; const paidVal=rec.amountPaid!==undefined?rec.amountPaid:0;
         const handsLabel=getHandsCountLabel(expected); const notaTxt=rec.note?' (Nota: '+rec.note+')':'';
-        const allocs=calc.allocations[p.id]||[];
-        const targetId=calc.assignment[p.id];
-        const targetBeneficiary=state.players.find(function(x){ return x.id===targetId; });
+        const allocs=calc.allocations[p.id]||[]; const targetId=calc.assignment[p.id]; const targetBeneficiary=state.players.find(function(x){ return x.id===targetId; });
         const splitSummaryBadge=calc.isShared?'<p class="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 border border-indigo-300/40 rounded-xl px-2.5 py-1 inline-block">'+allocs.map(function(a){ const ben=state.players.find(function(x){ return x.id===a.targetId; }); return formatMoneyFromCents(a.amountCents)+' a '+escapeHtml(ben?ben.name:'—'); }).join(' · ')+'</p>':'';
         const targetText=allocs.length?allocs.map(function(a){ const ben=state.players.find(function(x){ return x.id===a.targetId; }); return '*'+formatMoneyFromCents(a.amountCents)+'* a *'+(ben?ben.name:'—')+'*'; }).join(' y '):(targetBeneficiary?'depositar a *'+targetBeneficiary.name+'*':'');
-        const isLateNow = st !== 'pago' && isAfter8pm;
-        const clockIcon = isLateNow ? '<span class="inline-block ml-1 text-amber-600 dark:text-amber-400" title="Pasó la hora límite">🕒</span>' : '';
+        const isLateNow=st!=='pago'&&isAfter8pm; const clockIcon=isLateNow?'<span class="inline-block ml-1 text-amber-600 dark:text-amber-400">🕒</span>':'';
         let waMsg='';
         if(st==='pago') waMsg='¡Hola '+p.name+'! Confirmado tu pago de hoy ('+formatDateNice(state.selectedDate)+') por *'+formatMoneyFromCents(toCents(paidVal||expected))+'* ('+handsLabel+')'+(targetText?' ('+targetText+')':'')+' en '+state.config.nombre+'.'+notaTxt+' ¡Gracias!';
         else if(st==='tarde') waMsg='Hola '+p.name+', registramos tu pago de *'+formatMoneyFromCents(toCents(paidVal||expected))+'* ('+handsLabel+', Tarde) del '+formatDateNice(state.selectedDate)+' en '+state.config.nombre+'.'+notaTxt+' ¡Gracias!';
-        else if(st==='parcial') waMsg='Hola '+p.name+', registramos un abono parcial de *'+formatMoney(paidVal)+'* en '+state.config.nombre+' ('+formatDateNice(state.selectedDate)+'). Tu cuota hoy es *'+formatMoneyFromCents(expectedCents)+'* ('+handsLabel+'), queda pendiente *'+formatMoneyFromCents(Math.max(0,expectedCents-toCents(paidVal)))+'*.'+notaTxt;
-        else waMsg='Hola '+p.name+', te recuerdo tu cuota de hoy ('+formatDateNice(state.selectedDate)+') de la redondilla *'+state.config.nombre+'* por *'+formatMoneyFromCents(expectedCents)+'* ('+handsLabel+')'+(targetText?', '+targetText:'')+'. Cuando realices tu pago me pasas el comprobante por favor. ¡Gracias!';
+        else if(st==='parcial') waMsg='Hola '+p.name+', registramos un abono parcial de *'+formatMoney(paidVal)+'* en '+state.config.nombre+' ('+formatDateNice(state.selectedDate)+'). Tu cuota hoy es *'+formatMoneyFromCents(expectedCents)+'*, queda pendiente *'+formatMoneyFromCents(Math.max(0,expectedCents-toCents(paidVal)))+'*.'+notaTxt;
+        else waMsg='Hola '+p.name+', te recuerdo tu cuota de hoy ('+formatDateNice(state.selectedDate)+') de la redondilla *'+state.config.nombre+'* por *'+formatMoneyFromCents(expectedCents)+'* ('+handsLabel+')'+(targetText?', '+targetText:'')+'. ¡Gracias!';
         const waUrl=buildWhatsAppUrl(p.phone,waMsg);
-        return '<div class="fintech-card p-4 space-y-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0 space-y-1"><p class="text-sm font-bold text-slate-900 truncate">'+escapeHtml(p.name)+clockIcon+'</p><p class="text-[11px] text-slate-500">Cuota hoy: <span class="font-bold text-slate-700 dark:text-slate-200">'+formatMoneyFromCents(expectedCents)+'</span></p>'+splitSummaryBadge+'</div><a href="'+waUrl+'" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold flex items-center gap-1 shrink-0">WhatsApp</a></div><div class="grid grid-cols-4 gap-1.5"><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'pago\', '+expected+')" class="pill-btn '+(st==='pago'?'active-pago':'')+'">Pagó</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'tarde\', '+expected+')" class="pill-btn '+(st==='tarde'?'active-tarde':'')+'">Tarde</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'parcial\', '+expected+')" class="pill-btn '+(st==='parcial'?'active-parcial':'')+'">Parcial</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'falta\', '+expected+')" class="pill-btn '+(st==='falta'?'active-falta':'')+'">Falta</button></div><div class="grid grid-cols-3 gap-2"><div><label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Pagado (S/)</label><input type="number" step="0.01" min="0" value="'+paidVal+'" oninput="updatePaymentField(\''+state.selectedDate+'\', \''+p.id+'\', \'amountPaid\', this.value)" class="w-full fintech-input px-2.5 py-1.5 text-xs font-bold"></div><div class="col-span-2"><label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Nota / N° operación</label><input type="text" value="'+escapeHtml(rec.note||'')+'" oninput="updatePaymentField(\''+state.selectedDate+'\', \''+p.id+'\', \'note\', this.value)" placeholder="Ej. Yape op 123456" class="w-full fintech-input px-2.5 py-1.5 text-xs"></div></div></div>';
+        return '<div class="fintech-card p-4 space-y-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0 space-y-1"><p class="text-sm font-bold text-slate-900 truncate">'+escapeHtml(p.name)+clockIcon+'</p><p class="text-[11px] text-slate-500">Cuota hoy: <span class="font-bold text-slate-700 dark:text-slate-200">'+formatMoneyFromCents(expectedCents)+'</span></p>'+splitSummaryBadge+'</div><a href="'+waUrl+'" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold shrink-0">WhatsApp</a></div><div class="grid grid-cols-4 gap-1.5"><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'pago\', '+expected+')" class="pill-btn '+(st==='pago'?'active-pago':'')+'">Pagó</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'tarde\', '+expected+')" class="pill-btn '+(st==='tarde'?'active-tarde':'')+'">Tarde</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'parcial\', '+expected+')" class="pill-btn '+(st==='parcial'?'active-parcial':'')+'">Parcial</button><button onclick="setPaymentStatus(\''+state.selectedDate+'\', \''+p.id+'\', \'falta\', '+expected+')" class="pill-btn '+(st==='falta'?'active-falta':'')+'">Falta</button></div><div class="grid grid-cols-3 gap-2"><div><label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Pagado (S/)</label><input type="number" step="0.01" min="0" value="'+paidVal+'" oninput="updatePaymentField(\''+state.selectedDate+'\', \''+p.id+'\', \'amountPaid\', this.value)" class="w-full fintech-input px-2.5 py-1.5 text-xs font-bold"></div><div class="col-span-2"><label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Nota / N° op</label><input type="text" value="'+escapeHtml(rec.note||'')+'" oninput="updatePaymentField(\''+state.selectedDate+'\', \''+p.id+'\', \'note\', this.value)" placeholder="Ej. Yape op 123456" class="w-full fintech-input px-2.5 py-1.5 text-xs"></div></div></div>';
       }).join('');
     }
 
     function buildPDFHtml(){
-      ensureTurnsLength();
-      const dates=generateBusinessDates(state.turns.length);
-      const diasCortos = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
-
+      ensureTurnsLength(); const dates=generateBusinessDates(state.turns.length); const diasCortos = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
       const rows = state.turns.map(function(t, i){
-        const iso = dates[i];
-        const d = parseDateLocal(iso);
-        const diaNombre = diasCortos[d.getDay()];
-        const calc = getDayCalculation(iso);
-        const bg = i % 2 === 0 ? '#FFFFFF' : '#F8FAFC';
-
-        let namesHtml = '';
-        if(calc.shares.length === 0){
-          namesHtml = '<span style="color:#94A3B8;font-weight:600;">Sin asignar</span>';
-        } else {
-          const arr = calc.shares.map(function(sh){ return escapeHtml(sh.player ? sh.player.name : '—'); });
-          namesHtml = '<span style="font-weight:700;color:#0F172A;line-height:1.25;">' + arr.join(' <span style="color:#2563EB;font-weight:800;">/</span> ') + '</span>';
-        }
-
-        let netHtml = '';
-        if(calc.shares.length === 2){
-          const n1 = formatMoneyFromCents(calc.shares[0].netTargetCents);
-          const n2 = formatMoneyFromCents(calc.shares[1].netTargetCents);
-          netHtml = '<span style="font-weight:800;color:#0F172A;white-space:nowrap;">' + n1 + ' <span style="color:#CBD5E1;font-weight:400;">/</span> ' + n2 + '</span>';
-        } else if(calc.shares.length === 1){
-          netHtml = '<span style="font-weight:800;color:#0F172A;white-space:nowrap;">' + formatMoneyFromCents(calc.shares[0].netTargetCents) + '</span>';
-        } else {
-          netHtml = '<span style="color:#94A3B8;">—</span>';
-        }
-
+        const iso = dates[i]; const d = parseDateLocal(iso); const diaNombre = diasCortos[d.getDay()]; const calc = getDayCalculation(iso); const bg = i % 2 === 0 ? '#FFFFFF' : '#F8FAFC';
+        let namesHtml = ''; if(calc.shares.length === 0) namesHtml = '<span style="color:#94A3B8;font-weight:600;">Sin asignar</span>'; else { const arr = calc.shares.map(function(sh){ return escapeHtml(sh.player ? sh.player.name : '—'); }); namesHtml = '<span style="font-weight:700;color:#0F172A;line-height:1.25;">' + arr.join(' <span style="color:#2563EB;font-weight:800;">/</span> ') + '</span>'; }
+        let netHtml = ''; if(calc.shares.length === 2){ const n1 = formatMoneyFromCents(calc.shares[0].netTargetCents); const n2 = formatMoneyFromCents(calc.shares[1].netTargetCents); netHtml = '<span style="font-weight:800;color:#0F172A;white-space:nowrap;">' + n1 + ' <span style="color:#CBD5E1;font-weight:400;">/</span> ' + n2 + '</span>'; } else if(calc.shares.length === 1) netHtml = '<span style="font-weight:800;color:#0F172A;white-space:nowrap;">' + formatMoneyFromCents(calc.shares[0].netTargetCents) + '</span>'; else netHtml = '<span style="color:#94A3B8;">—</span>';
         return '<tr style="background:'+bg+';">'
-          + '<td style="padding:9px 4px;border-bottom:1px solid #E2E8F0;font-weight:800;color:#1D4ED8;font-size:11px;white-space:nowrap;vertical-align:middle;">#'+(i+1)+'</td>'
-          + '<td style="padding:9px 4px;border-bottom:1px solid #E2E8F0;color:#1E40AF;font-weight:700;font-size:11px;white-space:nowrap;vertical-align:middle;">'+diaNombre+'</td>'
-          + '<td style="padding:9px 4px;border-bottom:1px solid #E2E8F0;color:#475569;font-size:10px;white-space:nowrap;vertical-align:middle;">'+formatDateNice(iso)+'</td>'
-          + '<td style="padding:9px 5px;border-bottom:1px solid #E2E8F0;font-size:10.5px;vertical-align:middle;">'+namesHtml+'</td>'
-          + '<td style="padding:9px 4px;border-bottom:1px solid #E2E8F0;text-align:right;font-size:10.5px;vertical-align:middle;white-space:nowrap;">'+netHtml+'</td>'
+          + '<td style="padding:9px 4px;border-bottom:1px solid #E2E8F0;font-weight:800;color:#1D4ED8;font-size:11px;white-space:nowrap;">#'+(i+1)+'</td>'
+          + '<td style="padding:9px 4px;border-bottom:1px solid #E2E8F0;color:#1E40AF;font-weight:700;font-size:11px;white-space:nowrap;">'+diaNombre+'</td>'
+          + '<td style="padding:9px 4px;border-bottom:1px solid #E2E8F0;color:#475569;font-size:10px;white-space:nowrap;">'+formatDateNice(iso)+'</td>'
+          + '<td style="padding:9px 5px;border-bottom:1px solid #E2E8F0;font-size:10.5px;">'+namesHtml+'</td>'
+          + '<td style="padding:9px 4px;border-bottom:1px solid #E2E8F0;text-align:right;font-size:10.5px;white-space:nowrap;">'+netHtml+'</td>'
           + '</tr>';
       }).join('');
-
-      let rawRules = (state.config.reglas || DEFAULT_RULES).trim();
-      rawRules = rawRules.replace(/^NORMAS DE LA REDONDILLA\s*/i, '');
-      rawRules = rawRules.replace(/^REGLAS DE LA REDONDILLA\s*/i, '');
+      let rawRules = (state.config.reglas || DEFAULT_RULES).trim().replace(/^NORMAS DE LA REDONDILLA\s*/i, '').replace(/^REGLAS DE LA REDONDILLA\s*/i, '');
       const rulesFormatted = escapeHtml(rawRules).replace(/\n/g, '<br>');
-
-      return `
-        <div style="background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#FFF;padding:14px 16px;border-radius:12px;margin-bottom:12px;">
-          <h1 style="margin:0;font-size:16px;font-weight:800;">${escapeHtml(state.config.nombre)}</h1>
-          <p style="margin:4px 0 0;font-size:10.5px;opacity:0.92;">Inicio: ${formatShortDDMM(state.config.fechaInicio)} · Pozo: ${formatMoneyFromCents(getTotalPotCents())} · Base: ${formatMoneyFromCents(getBaseManoCents())} · ${state.turns.length} manos</p>
-        </div>
-        <div style="width:100%;overflow-x:auto;">
-          <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:14px;table-layout:auto;">
-            <thead>
-              <tr>
-                <th style="text-align:left;padding:8px 4px;background:#EFF6FF;color:#1E40AF;font-size:9px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;white-space:nowrap;">Mano</th>
-                <th style="text-align:left;padding:8px 4px;background:#EFF6FF;color:#1E40AF;font-size:9px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;white-space:nowrap;">Día</th>
-                <th style="text-align:left;padding:8px 4px;background:#EFF6FF;color:#1E40AF;font-size:9px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;white-space:nowrap;">Fecha</th>
-                <th style="text-align:left;padding:8px 5px;background:#EFF6FF;color:#1E40AF;font-size:9px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;">Participante</th>
-                <th style="text-align:right;padding:8px 4px;background:#EFF6FF;color:#1E40AF;font-size:9px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;white-space:nowrap;">Neto</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-        </div>
-        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px;font-size:11px;line-height:1.65;color:#334155;">
-          <strong style="color:#1E40AF;display:block;margin-bottom:6px;font-size:10.5px;letter-spacing:0.04em;">REGLAS DE LA REDONDILLA</strong>
-          ${rulesFormatted}
-        </div>
-      `;
+      return `<div style="background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#FFF;padding:14px 16px;border-radius:12px;margin-bottom:12px;"><h1 style="margin:0;font-size:16px;font-weight:800;">${escapeHtml(state.config.nombre)}</h1><p style="margin:4px 0 0;font-size:10.5px;opacity:0.92;">Inicio: ${formatShortDDMM(state.config.fechaInicio)} · Pozo: ${formatMoneyFromCents(getTotalPotCents())} · Base: ${formatMoneyFromCents(getBaseManoCents())} · ${state.turns.length} manos</p></div><div style="width:100%;overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:14px;table-layout:auto;"><thead><tr><th style="text-align:left;padding:8px 4px;background:#EFF6FF;color:#1E40AF;font-size:9px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;white-space:nowrap;">Mano</th><th style="text-align:left;padding:8px 4px;background:#EFF6FF;color:#1E40AF;font-size:9px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;white-space:nowrap;">Día</th><th style="text-align:left;padding:8px 4px;background:#EFF6FF;color:#1E40AF;font-size:9px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;white-space:nowrap;">Fecha</th><th style="text-align:left;padding:8px 5px;background:#EFF6FF;color:#1E40AF;font-size:9px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;">Participante</th><th style="text-align:right;padding:8px 4px;background:#EFF6FF;color:#1E40AF;font-size:9px;text-transform:uppercase;border-bottom:2px solid #BFDBFE;white-space:nowrap;">Neto</th></tr></thead><tbody>${rows}</tbody></table></div><div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px;font-size:11px;line-height:1.65;color:#334155;"><strong style="color:#1E40AF;display:block;margin-bottom:6px;font-size:10.5px;letter-spacing:0.04em;">REGLAS DE LA REDONDILLA</strong>${rulesFormatted}</div>`;
     }
 
     function buildPDFPlainText(){
-      ensureTurnsLength();
-      const dates=generateBusinessDates(state.turns.length);
-      const diasCortos = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+      ensureTurnsLength(); const dates=generateBusinessDates(state.turns.length); const diasCortos = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
       const lines = [ state.config.nombre.toUpperCase(), 'Inicio: ' + formatShortDDMM(state.config.fechaInicio), 'Pozo: ' + formatMoneyFromCents(getTotalPotCents()) + ' · ' + state.turns.length + ' manos', '━━━━━━━━━━━━━━' ];
-      dates.forEach(function(iso, idx){
-        const d = parseDateLocal(iso);
-        const calc = getDayCalculation(iso);
-        const names = calc.shares.map(function(sh){ return sh.player ? sh.player.name : '—'; }).join(' / ') || 'Sin asignar';
-        const neto = calc.shares.map(function(sh){ return formatMoneyFromCents(sh.netTargetCents); }).join(' / ') || '—';
-        lines.push('#'+(idx+1)+' · ' + diasCortos[d.getDay()] + ' ' + formatShortDDMM(iso) + ' · ' + names + ' — ' + neto);
-      });
+      dates.forEach(function(iso, idx){ const d = parseDateLocal(iso); const calc = getDayCalculation(iso); const names = calc.shares.map(function(sh){ return sh.player ? sh.player.name : '—'; }).join(' / ') || 'Sin asignar'; const neto = calc.shares.map(function(sh){ return formatMoneyFromCents(sh.netTargetCents); }).join(' / ') || '—'; lines.push('#'+(idx+1)+' · ' + diasCortos[d.getDay()] + ' ' + formatShortDDMM(iso) + ' · ' + names + ' — ' + neto); });
       lines.push('', 'REGLAS DE LA REDONDILLA', '━━━━━━━━━━━━━━');
-      let rawRules = (state.config.reglas || DEFAULT_RULES).trim();
-      rawRules = rawRules.replace(/^NORMAS DE LA REDONDILLA\s*/i, '');
-      rawRules = rawRules.replace(/^REGLAS DE LA REDONDILLA\s*/i, '');
-      lines.push(rawRules);
-      return lines.join('\n');
+      let rawRules = (state.config.reglas || DEFAULT_RULES).trim().replace(/^NORMAS DE LA REDONDILLA\s*/i, '').replace(/^REGLAS DE LA REDONDILLA\s*/i, '');
+      lines.push(rawRules); return lines.join('\n');
     }
 
-    function generatePDF(){
-      if(!state.players.length) return showToast('Agrega participantes primero');
-      document.getElementById('pdf-modal-content').innerHTML = buildPDFHtml();
-      document.getElementById('pdf-print-btn').classList.remove('hidden');
-      document.getElementById('pdf-share-btn').classList.add('hidden');
-      document.getElementById('pdf-modal').classList.remove('hidden');
-      window.scrollTo({top:0, behavior:'smooth'});
-    }
-
-    function generateCapture(){
-      if(!state.players.length) return showToast('Agrega participantes primero');
-      document.getElementById('pdf-modal-content').innerHTML = buildPDFHtml();
-      document.getElementById('pdf-print-btn').classList.add('hidden');
-      document.getElementById('pdf-share-btn').classList.remove('hidden');
-      document.getElementById('pdf-modal').classList.remove('hidden');
-      window.scrollTo({top:0, behavior:'smooth'});
-    }
-
-    function shareCapture(){
-      const text = buildPDFPlainText();
-      if (navigator.share) {
-        navigator.share({ title: state.config.nombre || 'Redondilla', text: text }).catch(function(){ copyTextFallback(text, 'Resumen copiado para enviar'); });
-      } else {
-        copyTextFallback(text, 'Resumen copiado para WhatsApp');
-      }
-    }
-
+    function generatePDF(){ if(!state.players.length) return showToast('Agrega participantes'); document.getElementById('pdf-modal-content').innerHTML = buildPDFHtml(); document.getElementById('pdf-print-btn').classList.remove('hidden'); document.getElementById('pdf-share-btn').classList.add('hidden'); document.getElementById('pdf-modal').classList.remove('hidden'); window.scrollTo({top:0, behavior:'smooth'}); }
+    function generateCapture(){ if(!state.players.length) return showToast('Agrega participantes'); document.getElementById('pdf-modal-content').innerHTML = buildPDFHtml(); document.getElementById('pdf-print-btn').classList.add('hidden'); document.getElementById('pdf-share-btn').classList.remove('hidden'); document.getElementById('pdf-modal').classList.remove('hidden'); window.scrollTo({top:0, behavior:'smooth'}); }
+    function shareCapture(){ const text = buildPDFPlainText(); if (navigator.share) { navigator.share({ title: state.config.nombre || 'Redondilla', text }).catch(function(){ copyTextFallback(text, 'Resumen copiado'); }); } else copyTextFallback(text, 'Resumen copiado'); }
     function closePDFModal(){ document.getElementById('pdf-modal').classList.add('hidden'); }
 
-    // NOTIFICACIONES / RECORDATORIOS
-    function requestNotifPermission(){
-      if(!('Notification' in window)) return showToast('Este dispositivo no soporta notificaciones');
-      Notification.requestPermission().then(function(perm){
-        if(perm === 'granted'){
-          showToast('Notificaciones activadas');
-          scheduleDailyReminders();
-        } else {
-          showToast('Permiso de notificaciones denegado');
-        }
-      });
-    }
-
-    function showLocalNotification(title, body){
-      if(('Notification' in window) && Notification.permission === 'granted'){
-        try { new Notification(title, { body: body }); } catch(e){}
-      }
-      showToast(title + ' — ' + body);
-    }
+    function requestNotifPermission(){ syncNativeAlarms(); if(!('Notification' in window)) return showToast('Recordatorios configurados'); Notification.requestPermission().then(function(perm){ if(perm === 'granted'){ showToast('Notificaciones activadas'); scheduleDailyReminders(); } else showToast('Alarmas nativas programadas'); }); }
+    function showLocalNotification(title, body){ if(('Notification' in window) && Notification.permission === 'granted'){ try { new Notification(title, { body }); } catch(e){} } showToast(title + ' — ' + body); }
 
     function scheduleDailyReminders(){
-      // Programación básica cuando la app está abierta
-      const now = new Date();
-      const today = formatDateISO(now);
-      const dateObj = state.selectedDate || today;
-
-      // 7:00 a.m. recordar mensaje de quién recibe
-      const t7 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 7, 0, 0);
-      const ms7 = t7.getTime() - now.getTime();
-      if (ms7 > 0) {
-        setTimeout(function(){
-          const hand = buildHandMessageForDate(dateObj);
-          showLocalNotification('Redondilla · 7:00 a.m.', 'Es hora de enviar el mensaje de la mano de hoy.');
-        }, ms7);
-      }
-
-      // 8:00 p.m. hora límite
-      const t20 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 0, 0);
-      const ms20 = t20.getTime() - now.getTime();
-      if (ms20 > 0) {
-        setTimeout(function(){
-          const pend = getPendingPayersList(dateObj);
-          if (pend.length > 0) {
-            showLocalNotification('Redondilla · 8:00 p.m.', 'Hora límite de pago. Faltan: ' + pend.join(', '));
-          }
-        }, ms20);
-      }
-
-      // 8:30 p.m. lista de los que faltan
-      const t2030 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 30, 0);
-      const ms2030 = t2030.getTime() - now.getTime();
-      if (ms2030 > 0) {
-        setTimeout(function(){
-          const pend = getPendingPayersList(dateObj);
-          if (pend.length > 0) {
-            showLocalNotification('Redondilla · 8:30 p.m.', 'Aún faltan por pagar: ' + pend.join(', '));
-          }
-        }, ms2030);
-      }
+      const rems = state.config.reminders || []; const now = new Date(); const dateObj = state.selectedDate || formatDateISO(now); const pend = getPendingPayersList(dateObj);
+      rems.forEach(function(r){ const parts = (r.time||'08:00').split(':').map(Number); const h = parts[0]||8, m = parts[1]||0; const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0); const ms = target.getTime() - now.getTime(); if(ms > 0){ setTimeout(function(){ let body = r.body || ''; const low = body.toLowerCase(); if(low.indexOf('faltan')!==-1||low.indexOf('aún')!==-1||low.indexOf('aun')!==-1||low.indexOf('pendientes')!==-1){ body += ' ' + (pend.length ? pend.join(', ') : '(todos al día)'); } showLocalNotification(r.title || 'Redondilla', body); }, ms); } });
     }
 
     function loadSampleData(){
-      state.config.nombre='Redondilla Diciembre';
-      state.config.fechaInicio=formatDateISO(new Date());
-      state.config.feriados=['2026-12-25'];
-      state.config.reglas=DEFAULT_RULES;
-      state.config.frecuencia='diaria';
-      state.config.baseMano=100;
+      state.config.nombre='Redondilla Diciembre'; state.config.fechaInicio=formatDateISO(new Date()); state.config.feriados=['2026-12-25']; state.config.reglas=DEFAULT_RULES; state.config.frecuencia='diaria'; state.config.baseMano=100;
       state.players=[
         {id:'p1',name:'Daniela Vargas',phone:'51900000001',metodoPago:'Yape / Plin',cuenta:'900000001',titular:'Daniela V.',monto:100},
         {id:'p2',name:'Alimer Adams',phone:'51900000002',metodoPago:'Yape',cuenta:'900000002',titular:'Alimer A.',monto:200},
@@ -1476,9 +1021,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
         {id:'p7',name:'Luis Elías',phone:'51900000007',metodoPago:'Yape / Plin',cuenta:'900000007',titular:'Luis E.',monto:50},
         {id:'p8',name:'Orlando Quintero',phone:'51900000008',metodoPago:'BBVA',cuenta:'0011-0123-0100',titular:'Orlando Q.',monto:50}
       ];
-      ensureTurnsLength();
-      randomizeTurns();
-      showToast('Ejemplo cargado: '+state.turns.length+' manos');
+      ensureTurnsLength(); randomizeTurns(); showToast('Ejemplo cargado: '+state.turns.length+' manos');
     }
 
     function renderAll(){ renderInicio(); renderJugadores(); renderCalendario(); }
@@ -1486,10 +1029,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
     window.addEventListener('DOMContentLoaded', function(){
       loadState();
       if (state.config.dark) { document.body.classList.add('dark'); document.getElementById('theme-icon').textContent = '☀️'; }
-      ensureTurnsLength();
-      renderAll();
-      renderHistory();
-      scheduleDailyReminders();
+      ensureTurnsLength(); renderAll(); renderHistory(); renderReminders(); syncNativeAlarms(); scheduleDailyReminders();
     });
     if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(function(){}); }
   </script>
