@@ -22,7 +22,7 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Create Android project
+      - name: Create Android project and Icon
         run: |
           mkdir -p app/src/main/java/com/redondilla/diario
           mkdir -p app/src/main/assets
@@ -32,6 +32,34 @@ jobs:
           mkdir -p app/src/main/res/mipmap-xhdpi
           mkdir -p app/src/main/res/mipmap-xxhdpi
           mkdir -p app/src/main/res/mipmap-xxxhdpi
+
+          # Crear icono SVG y convertirlo a PNG en todos los tamaños
+          cat > /tmp/icon.svg <<'EOF'
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3B82F6"/>
+                <stop offset="100%" stop-color="#1D4ED8"/>
+              </linearGradient>
+            </defs>
+            <rect width="512" height="512" rx="112" fill="url(#g)"/>
+            <text x="256" y="340" font-family="Arial, sans-serif" font-size="280" font-weight="800" fill="#FFFFFF" text-anchor="middle">R</text>
+          </svg>
+          EOF
+
+          if command -v rsvg-convert >/dev/null 2>&1; then
+            rsvg-convert -w 48 -h 48 /tmp/icon.svg > app/src/main/res/mipmap-mdpi/ic_launcher.png
+            rsvg-convert -w 72 -h 72 /tmp/icon.svg > app/src/main/res/mipmap-hdpi/ic_launcher.png
+            rsvg-convert -w 96 -h 96 /tmp/icon.svg > app/src/main/res/mipmap-xhdpi/ic_launcher.png
+            rsvg-convert -w 144 -h 144 /tmp/icon.svg > app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+            rsvg-convert -w 192 -h 192 /tmp/icon.svg > app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          elif command -v convert >/dev/null 2>&1; then
+            convert -background none /tmp/icon.svg -resize 48x48 app/src/main/res/mipmap-mdpi/ic_launcher.png
+            convert -background none /tmp/icon.svg -resize 72x72 app/src/main/res/mipmap-hdpi/ic_launcher.png
+            convert -background none /tmp/icon.svg -resize 96x96 app/src/main/res/mipmap-xhdpi/ic_launcher.png
+            convert -background none /tmp/icon.svg -resize 144x144 app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+            convert -background none /tmp/icon.svg -resize 192x192 app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          fi
 
           cat > settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
@@ -55,8 +83,8 @@ jobs:
                   applicationId "com.redondilla.diario"
                   minSdk 24
                   targetSdk 34
-                  versionCode 1
-                  versionName "1.0"
+                  versionCode 2
+                  versionName "1.1"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -79,6 +107,8 @@ jobs:
               <uses-permission android:name="android.permission.INTERNET"/>
               <application
                   android:label="Redondilla Diario"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher"
                   android:theme="@style/Theme.AppCompat.Light.NoActionBar"
                   android:usesCleartextTraffic="true">
                   <activity android:name=".MainActivity" android:exported="true">
