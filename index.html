@@ -262,23 +262,23 @@
     const BASE_MANO_CENTS = 10000;
     const HALF_MANO_CENTS = 5000;
 
-    const DEFAULT_RULES = `NORMAS DE LA REDONDILLA
+    const DEFAULT_RULES = `Las Normas serán las siguientes en la REDONDILLA.
 
-1. Ser muy responsable y puntual. Aquí todos somos importantes.
+1. Ser Muy Responsable. Puntual, Aquí todos somos Importantes.
 
-2. Los compañeros que paguen 2 días a la semana después de las 8:00 p.m. tendrán una penalidad: serán retirados de la redondilla por un mes.
+2. Todos los compañeros que pague 2 días a la semana después de las 8pm tendrá una penalidad por lo que serán retirados de la redondilla por un mes.
 
-3. Si quedan por interno con el compañero que recibe para otro horario o día de pago, deben notificarlo ambos. No nos haremos responsables si llega el día acordado y no les han cancelado.
+3. Todos los compañeros que queden por interno con el compañero que recibe para otro horario o día de pago deben notificarlo (Ambos). No nos haremos responsables si llega el día acordado y no les han cancelado.
 
-4. El grupo es exclusivo para temas de la redondilla. Evitemos malos entendidos y mantengamos el orden.
+4. El GRUPO sea exclusivo TEMAS DE REDONDILLA Como lo hemos hecho. Aveces puedo eliminar mensajes que estén fuera de lugar o sticker como administrador, todo con la FINALIDAD para No colocar el grupo como un mercado ni causar inconvenientes malestar o alguien por x comentario se sienta ofendido es decir Evitemos malos entendidos.
 
-Buenas vibras para todos. Bendiciones. Cualquier duda pueden consultar.`;
+Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
 
     let state = { config: { nombre: 'Redondilla Diario', fechaInicio: new Date().toISOString().slice(0,10), feriados: [], reglas: DEFAULT_RULES }, players: [], turns: [], payments: {}, splits: {}, selectedDate: null, history: [] };
 
     function uid(){ return 'id_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
     function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
-    function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY); if(!r) return; const p=JSON.parse(r); if(p&&p.config&&Array.isArray(p.players)){ state=Object.assign(state,p); if(!state.splits) state.splits={}; if(!state.payments) state.payments={}; if(!Array.isArray(state.history)) state.history=[]; } }catch(e){} }
+    function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('redondilla_diario_v6'); if(!r) return; const p=JSON.parse(r); if(p&&p.config&&Array.isArray(p.players)){ state=Object.assign(state,p); if(!state.splits) state.splits={}; if(!state.payments) state.payments={}; if(!Array.isArray(state.history)) state.history=[]; if(!state.config.reglas) state.config.reglas=DEFAULT_RULES; } }catch(e){} }
     function toCents(v){ const n=Number(v); return isFinite(n)?Math.round(n*100):0; }
     function fromCents(c){ return Math.round(c)/100; }
     function formatMoney(v){ return 'S/ '+Number(v||0).toFixed(2); }
@@ -851,18 +851,103 @@ Buenas vibras para todos. Bendiciones. Cualquier duda pueden consultar.`;
       ensureTurnsLength();
       const dates=generateBusinessDates(state.turns.length);
       if(!state.players.length) return showToast('Agrega participantes primero');
+
       const rows=state.turns.map(function(t,i){
         const calc=getDayCalculation(dates[i]);
         const bg=i%2===0?'#FFFFFF':'#F8FAFC';
-        const names = calc.shares.length
-          ? calc.shares.map(function(sh){ return sh.player ? sh.player.name : '—'; }).join(' + ')
-          : 'Sin asignar';
-        return '<tr style="background:'+bg+';"><td style="padding:12px 10px;border-bottom:1px solid #E2E8F0;font-weight:800;color:#1D4ED8;font-size:13px;">#'+(i+1)+'</td><td style="padding:12px 10px;border-bottom:1px solid #E2E8F0;color:#475569;font-size:12px;">'+formatDateNice(dates[i])+'</td><td style="padding:12px 10px;border-bottom:1px solid #E2E8F0;font-weight:700;color:#0F172A;font-size:13px;">'+escapeHtml(names)+'</td><td style="padding:12px 10px;border-bottom:1px solid #E2E8F0;text-align:right;font-weight:800;color:#0F172A;font-size:13px;">'+formatMoneyFromCents(calc.netTotalCents)+'</td></tr>';
+
+        let names = '';
+        if(calc.shares.length === 0){
+          names = 'Sin asignar';
+        } else if(calc.shares.length === 1){
+          names = calc.shares[0].player ? calc.shares[0].player.name : '—';
+        } else {
+          names = calc.shares.map(function(sh){ return sh.player ? sh.player.name : '—'; }).join(' + ');
+        }
+
+        let netText = '';
+        if(calc.shares.length === 2){
+          netText = calc.shares.map(function(sh){ return formatMoneyFromCents(sh.netTargetCents); }).join(' + ');
+        } else if(calc.shares.length === 1){
+          netText = formatMoneyFromCents(calc.shares[0].netTargetCents);
+        } else {
+          netText = '—';
+        }
+
+        return '<tr style="background:'+bg+';">'
+          + '<td style="padding:10px 8px;border-bottom:1px solid #E2E8F0;font-weight:800;color:#1D4ED8;font-size:12px;white-space:nowrap;">#'+(i+1)+'</td>'
+          + '<td style="padding:10px 8px;border-bottom:1px solid #E2E8F0;color:#475569;font-size:11.5px;white-space:nowrap;">'+formatDateNice(dates[i])+'</td>'
+          + '<td style="padding:10px 8px;border-bottom:1px solid #E2E8F0;font-weight:700;color:#0F172A;font-size:12px;">'+escapeHtml(names)+'</td>'
+          + '<td style="padding:10px 8px;border-bottom:1px solid #E2E8F0;text-align:right;font-weight:800;color:#0F172A;font-size:12px;white-space:nowrap;">'+netText+'</td>'
+          + '</tr>';
       }).join('');
-      const rulesFormatted=escapeHtml(state.config.reglas||DEFAULT_RULES).replace(/\n/g,'<br>');
+
+      let rawRules = (state.config.reglas || DEFAULT_RULES).trim();
+      rawRules = rawRules.replace(/^NORMAS DE LA REDONDILLA\s*/i, '');
+      rawRules = rawRules.replace(/^REGLAS DE LA REDONDILLA\s*/i, '');
+      const rulesFormatted = escapeHtml(rawRules).replace(/\n/g, '<br>');
+
       const win=window.open('','_blank');
       if(!win) return showToast('Permite las ventanas emergentes para ver el PDF');
-      win.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>'+escapeHtml(state.config.nombre)+' — Lista Oficial</title><style>body{font-family:Segoe UI,system-ui,-apple-system,sans-serif;color:#0F172A;margin:0;padding:16px;background:#F1F5F9;}.sheet{max-width:680px;margin:0 auto;background:#FFF;border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(15,23,42,0.08);}.actions{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}.btn{border:none;border-radius:12px;padding:11px 16px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block;}.btn-blue{background:#2563EB;color:#FFF;}.btn-gray{background:#E2E8F0;color:#0F172A;}.header{background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#FFF;padding:20px 22px;border-radius:14px;margin-bottom:18px;}.header h1{margin:0;font-size:20px;letter-spacing:-0.01em;}.header p{margin:8px 0 0;font-size:12px;opacity:0.92;}table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;border-radius:12px;overflow:hidden;}th{text-align:left;padding:11px 10px;background:#EFF6FF;color:#1E40AF;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;border-bottom:2px solid #BFDBFE;}.rules{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:16px;font-size:12px;line-height:1.7;color:#334155;}.rules strong{color:#1E40AF;display:block;margin-bottom:8px;font-size:12px;letter-spacing:0.04em;}@media print{body{background:#FFF;padding:0;}.sheet{box-shadow:none;padding:10px;}.actions{display:none;}}</style></head><body><div class="sheet"><div class="actions"><button class="btn btn-blue" onclick="window.print()">Imprimir / Guardar PDF</button><button class="btn btn-gray" onclick="window.close()">Volver a la app</button></div><div class="header"><h1>'+escapeHtml(state.config.nombre)+'</h1><p>Inicio: '+formatShortDDMM(state.config.fechaInicio)+' · Pozo: '+formatMoneyFromCents(getTotalPotCents())+' · '+state.turns.length+' manos</p></div><table><thead><tr><th>Mano</th><th>Fecha</th><th>Participante</th><th style="text-align:right;">Neto a recibir</th></tr></thead><tbody>'+rows+'</tbody></table><div class="rules"><strong>NORMAS DE LA REDONDILLA</strong>'+rulesFormatted+'</div></div></body></html>');
+
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>${escapeHtml(state.config.nombre)} — Lista Oficial</title>
+          <style>
+            body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #0F172A; margin: 0; padding: 14px; background: #F1F5F9; }
+            .sheet { max-width: 640px; margin: 0 auto; background: #FFF; border-radius: 16px; padding: 18px; box-shadow: 0 8px 24px rgba(15,23,42,0.06); }
+            .actions { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+            .btn { border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 12px; cursor: pointer; text-decoration: none; display: inline-block; }
+            .btn-blue { background: #2563EB; color: #FFF; }
+            .btn-gray { background: #E2E8F0; color: #0F172A; }
+            .header { background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #FFF; padding: 14px 18px; border-radius: 12px; margin-bottom: 14px; }
+            .header h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+            .header p { margin: 5px 0 0; font-size: 11px; opacity: 0.92; }
+            table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 14px; }
+            th { text-align: left; padding: 9px 8px; background: #EFF6FF; color: #1E40AF; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 2px solid #BFDBFE; white-space: nowrap; }
+            th:last-child, td:last-child { text-align: right; }
+            .rules { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; font-size: 11.5px; line-height: 1.65; color: #334155; }
+            .rules strong { color: #1E40AF; display: block; margin-bottom: 8px; font-size: 11px; letter-spacing: 0.04em; }
+            @media print {
+              body { background: #FFF; padding: 0; }
+              .sheet { box-shadow: none; padding: 4px; }
+              .actions { display: none; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="sheet">
+            <div class="actions">
+              <button class="btn btn-blue" onclick="window.print()">Imprimir / Guardar como PDF</button>
+              <button class="btn btn-gray" onclick="window.close()">Volver a la app</button>
+            </div>
+            <div class="header">
+              <h1>${escapeHtml(state.config.nombre)}</h1>
+              <p>Inicio: ${formatShortDDMM(state.config.fechaInicio)} · Pozo: ${formatMoneyFromCents(getTotalPotCents())} · ${state.turns.length} manos · Sin domingos</p>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Mano</th>
+                  <th>Fecha</th>
+                  <th>Participante</th>
+                  <th>Neto a recibir</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+            <div class="rules">
+              <strong>REGLAS DE LA REDONDILLA</strong>
+              ${rulesFormatted}
+            </div>
+          </div>
+        </body>
+        </html>
+      `);
       win.document.close();
     }
 
