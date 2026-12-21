@@ -167,7 +167,6 @@
           <p id="hero-progress-text" class="text-[11px] font-medium text-slate-500 mt-1.5 text-right">0% cubierto</p>
         </div>
 
-        <!-- Cierre de día justo debajo del 100% cubierto -->
         <div id="hero-close-day-box" class="hidden rounded-2xl p-3.5 bg-emerald-500/15 border border-emerald-300/50 space-y-2.5">
           <p class="text-xs font-bold text-emerald-800 dark:text-emerald-300">✅ ¡100% cubierto! Cerrar día y guardar en historial</p>
           <button onclick="closeDayAndSave()" class="w-full btn-primary py-2.5 px-3 text-xs font-bold">Cerrar día y guardar en historial</button>
@@ -228,6 +227,18 @@
     </section>
 
     <section id="tab-jugadores" class="hidden space-y-4">
+      <!-- Base de jugadores frecuentes -->
+      <div class="fintech-card p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">⭐ Jugadores frecuentes</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Datos guardados para reutilizar en cada redondilla.</p>
+          </div>
+          <button onclick="toggleFrequentPanel()" class="text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 px-2.5 py-1 rounded-full">Ver lista</button>
+        </div>
+        <div id="frequent-panel" class="hidden space-y-2"></div>
+      </div>
+
       <div class="fintech-card p-5 space-y-3.5">
         <div class="flex items-center justify-between">
           <h2 id="form-player-title" class="text-sm font-bold text-slate-900">Nuevo Participante</h2>
@@ -238,7 +249,7 @@
           <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Nombre / apodo *</label><input type="text" id="player-name" class="w-full fintech-input px-3.5 py-2.5 text-sm" placeholder="Ej. Luis Elías"></div>
           <div class="grid grid-cols-2 gap-2.5">
             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">WhatsApp</label><input type="tel" id="player-phone" class="w-full fintech-input px-3.5 py-2.5 text-sm" placeholder="51999888777"></div>
-            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Monto diario (S/) *</label><input type="number" id="player-monto" min="1" step="0.01" class="w-full fintech-input px-3.5 py-2.5 text-sm" placeholder="100"></div>
+            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Monto de esta ronda (S/) *</label><input type="number" id="player-monto" min="1" step="0.01" class="w-full fintech-input px-3.5 py-2.5 text-sm" placeholder="100"></div>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Método</label>
@@ -249,13 +260,17 @@
             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Cuenta / CCI</label><input type="text" id="player-cuenta" class="w-full fintech-input px-3 py-2.5 text-sm" placeholder="999888777 o CCI"></div>
           </div>
           <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Titular</label><input type="text" id="player-titular" class="w-full fintech-input px-3.5 py-2.5 text-sm" placeholder="Nombre real de la cuenta"></div>
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 pt-1">
+            <input type="checkbox" id="player-fav" class="w-4 h-4 rounded accent-blue-600">
+            ⭐ Guardar en jugadores frecuentes
+          </label>
           <button id="btn-save-player" onclick="savePlayer()" class="w-full btn-primary font-bold py-3 text-sm">+ Agregar Participante</button>
         </div>
       </div>
 
       <div class="fintech-card p-5 space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-900">Participantes (<span id="players-count">0</span>)</h3>
+          <h3 class="text-sm font-bold text-slate-900">Participantes de esta ronda (<span id="players-count">0</span>)</h3>
           <span id="players-total-pot" class="text-[11px] font-bold text-blue-700 dark:text-blue-300 bg-blue-500/15 px-2.5 py-1 rounded-full">Pozo: S/ 0</span>
         </div>
         <div id="players-list" class="space-y-2"></div>
@@ -448,7 +463,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'redondilla_diario_v20';
+    const STORAGE_KEY = 'redondilla_diario_v21';
     const DEFAULT_RULES = `Las Normas serán las siguientes en la REDONDILLA.
 
 1. Ser Muy Responsable. Puntual, Aquí todos somos Importantes.
@@ -478,18 +493,19 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
         dark: false,
         reminders: DEFAULT_REMINDERS.slice()
       },
-      players: [], turns: [], payments: {}, splits: {}, closedDays: [], sent7amDates: [], selectedDate: null, history: []
+      players: [], frequentPlayers: [], turns: [], payments: {}, splits: {}, closedDays: [], sent7amDates: [], selectedDate: null, history: []
     };
 
     function uid(){ return 'id_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
     function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
     function loadState(){
       try{
-        const r=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('redondilla_diario_v19')||localStorage.getItem('redondilla_diario_v18');
+        const r=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('redondilla_diario_v20')||localStorage.getItem('redondilla_diario_v19');
         if(!r) return;
         const p=JSON.parse(r);
         if(p&&p.config&&Array.isArray(p.players)){
           state=Object.assign(state,p);
+          if(!Array.isArray(state.frequentPlayers)) state.frequentPlayers = [];
           if(!state.splits) state.splits={};
           if(!state.payments) state.payments={};
           if(!Array.isArray(state.closedDays)) state.closedDays=[];
@@ -848,7 +864,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       a.href = url; a.download = 'redondilla-'+formatDateISO(new Date())+'.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast('CSV descargado');
     }
 
-    function importJSON(event){ const file=event.target.files?event.target.files[0]:null; if(!file) return; const reader=new FileReader(); reader.onload=function(e){ try{ const parsed=JSON.parse(e.target.result); if(parsed&&parsed.config&&Array.isArray(parsed.players)){ state=parsed; if(!state.splits) state.splits={}; ensureTurnsLength(); saveState(); renderAll(); showToast('Respaldo restaurado'); } else showToast('Archivo inválido'); }catch(err){ showToast('Error al leer JSON'); } }; reader.readAsText(file); event.target.value=''; }
+    function importJSON(event){ const file=event.target.files?event.target.files[0]:null; if(!file) return; const reader=new FileReader(); reader.onload=function(e){ try{ const parsed=JSON.parse(e.target.result); if(parsed&&parsed.config&&Array.isArray(parsed.players)){ state=parsed; if(!state.splits) state.splits={}; if(!Array.isArray(state.frequentPlayers)) state.frequentPlayers=[]; ensureTurnsLength(); saveState(); renderAll(); showToast('Respaldo restaurado'); } else showToast('Archivo inválido'); }catch(err){ showToast('Error al leer JSON'); } }; reader.readAsText(file); event.target.value=''; }
 
     function archiveCurrentRedondilla(){
       if(!state.players.length) return showToast('No hay participantes');
@@ -877,29 +893,229 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       }).join('');
     }
 
-    function savePlayer(){
-      const editId=document.getElementById('player-edit-id').value; const name=document.getElementById('player-name').value.trim(); const phone=document.getElementById('player-phone').value.trim().replace(/\s+/g,''); const monto=Number(document.getElementById('player-monto').value); const metodoPago=document.getElementById('player-metodo').value||'Yape'; const cuenta=document.getElementById('player-cuenta').value.trim(); const titular=document.getElementById('player-titular').value.trim();
-      if(!name) return showToast('Ingresa el nombre'); if(!monto||monto<=0) return showToast('Ingresa un monto válido');
-      if(editId){ const idx=state.players.findIndex(function(p){ return p.id===editId; }); if(idx!==-1){ state.players[idx]=Object.assign({},state.players[idx],{name,phone,monto,metodoPago,cuenta,titular}); cancelEditPlayer(); showToast('Participante actualizado'); } }
-      else { state.players.push({id:uid(),name,phone,monto,metodoPago,cuenta,titular}); showToast('Participante agregado'); }
-      document.getElementById('player-name').value=''; document.getElementById('player-phone').value=''; document.getElementById('player-monto').value=''; document.getElementById('player-metodo').value='Yape'; document.getElementById('player-cuenta').value=''; document.getElementById('player-titular').value='';
-      ensureTurnsLength(); saveState(); renderAll();
+    // ================= JUGADORES FRECUENTES =================
+    function findFrequentByPhoneOrName(name, phone){
+      const n = (name||'').trim().toLowerCase();
+      const p = (phone||'').replace(/\s+/g,'');
+      return (state.frequentPlayers||[]).find(function(f){
+        return (p && f.phone === p) || (n && (f.name||'').trim().toLowerCase() === n);
+      });
     }
-    function editPlayer(id){ const p=state.players.find(function(x){ return x.id===id; }); if(!p) return; document.getElementById('player-edit-id').value=p.id; document.getElementById('player-name').value=p.name; document.getElementById('player-phone').value=p.phone||''; document.getElementById('player-monto').value=getPlayerAmount(p); document.getElementById('player-metodo').value=p.metodoPago||'Yape'; document.getElementById('player-cuenta').value=p.cuenta||''; document.getElementById('player-titular').value=p.titular||''; document.getElementById('form-player-title').textContent='Editar Participante'; document.getElementById('btn-save-player').textContent='Guardar cambios'; document.getElementById('btn-cancel-edit').classList.remove('hidden'); window.scrollTo({top:0,behavior:'smooth'}); }
-    function cancelEditPlayer(){ document.getElementById('player-edit-id').value=''; document.getElementById('player-name').value=''; document.getElementById('player-phone').value=''; document.getElementById('player-monto').value=''; document.getElementById('player-metodo').value='Yape'; document.getElementById('player-cuenta').value=''; document.getElementById('player-titular').value=''; document.getElementById('form-player-title').textContent='Nuevo Participante'; document.getElementById('btn-save-player').textContent='+ Agregar Participante'; document.getElementById('btn-cancel-edit').classList.add('hidden'); }
-    function deletePlayer(id){ state.players=state.players.filter(function(p){ return p.id!==id; }); ensureTurnsLength(); saveState(); renderAll(); showToast('Participante eliminado'); }
 
-    function getPlayerLateStats(p){ let paidTotalCents = 0; let lateCount = 0; Object.keys(state.payments || {}).forEach(function(dateIso){ const rec = (state.payments[dateIso] || {})[p.id]; if(!rec) return; if(rec.status === 'pago' || rec.status === 'tarde') paidTotalCents += getPlayerAmountCents(p); else if(rec.status === 'parcial') paidTotalCents += toCents(rec.amountPaid || 0); if(rec.status === 'tarde') lateCount++; }); return { paidTotalCents, lateCount }; }
+    function saveOrUpdateFrequent(player){
+      if(!Array.isArray(state.frequentPlayers)) state.frequentPlayers = [];
+      const existing = findFrequentByPhoneOrName(player.name, player.phone);
+      if(existing){
+        existing.name = player.name;
+        existing.phone = player.phone;
+        existing.metodoPago = player.metodoPago;
+        existing.cuenta = player.cuenta;
+        existing.titular = player.titular;
+        existing.lastMonto = player.monto;
+      } else {
+        state.frequentPlayers.push({
+          id: uid(),
+          name: player.name,
+          phone: player.phone,
+          metodoPago: player.metodoPago,
+          cuenta: player.cuenta,
+          titular: player.titular,
+          lastMonto: player.monto
+        });
+      }
+      saveState();
+    }
+
+    function removeFrequent(id){
+      state.frequentPlayers = (state.frequentPlayers||[]).filter(function(f){ return f.id!==id; });
+      saveState();
+      renderFrequentPlayers();
+      renderJugadores();
+    }
+
+    function toggleFrequentPanel(){
+      const p = document.getElementById('frequent-panel');
+      p.classList.toggle('hidden');
+      if(!p.classList.contains('hidden')) renderFrequentPlayers();
+    }
+
+    function renderFrequentPlayers(){
+      const panel = document.getElementById('frequent-panel'); if(!panel) return;
+      const favs = state.frequentPlayers || [];
+      if(!favs.length){
+        panel.innerHTML = '<p class="text-[11px] text-slate-400 text-center py-2">Aún no tienes jugadores frecuentes guardados. Marca ⭐ al agregar o editar un participante.</p>';
+        return;
+      }
+      panel.innerHTML = favs.map(function(f){
+        const yaEnRonda = state.players.some(function(p){ return (f.phone && p.phone === f.phone) || p.name.toLowerCase() === f.name.toLowerCase(); });
+        return '<div class="glass-row rounded-2xl p-3 space-y-2">'
+          + '<div class="flex items-start justify-between gap-2">'
+          + '<div class="min-w-0">'
+          + '<p class="text-xs font-bold text-slate-900 truncate">⭐ ' + escapeHtml(f.name) + '</p>'
+          + '<p class="text-[11px] text-slate-500 truncate">' + escapeHtml(f.metodoPago || 'Yape') + (f.cuenta ? ' · ' + escapeHtml(f.cuenta) : '') + (f.titular ? ' · ' + escapeHtml(f.titular) : '') + '</p>'
+          + '<p class="text-[10px] text-slate-400">' + (f.phone ? 'WA: ' + escapeHtml(f.phone) : 'Sin WhatsApp') + (f.lastMonto ? ' · Último monto: ' + formatMoney(f.lastMonto) : '') + '</p>'
+          + '</div>'
+          + '<button onclick="removeFrequent(\'' + f.id + '\')" class="text-rose-500 text-xs font-bold px-2 py-1">✕</button>'
+          + '</div>'
+          + '<div class="grid grid-cols-2 gap-2">'
+          + '<button onclick="promptAddFrequent(\'' + f.id + '\')" class="' + (yaEnRonda ? 'btn-secondary' : 'btn-primary') + ' py-1.5 px-2 text-[11px] font-bold">' + (yaEnRonda ? 'Ya en ronda' : '+ Agregar a ronda') + '</button>'
+          + '<button onclick="loadFrequentToForm(\'' + f.id + '\')" class="btn-secondary py-1.5 px-2 text-[11px] font-bold text-blue-700 dark:text-blue-300">Cargar datos</button>'
+          + '</div></div>';
+      }).join('');
+    }
+
+    function promptAddFrequent(fid){
+      const f = (state.frequentPlayers||[]).find(function(x){ return x.id===fid; });
+      if(!f) return;
+      const ya = state.players.some(function(p){ return (f.phone && p.phone === f.phone) || p.name.toLowerCase() === f.name.toLowerCase(); });
+      if(ya) return showToast(f.name + ' ya está en esta ronda');
+      const sug = f.lastMonto || state.config.baseMano || 100;
+      const input = window.prompt('Monto de ' + f.name + ' para esta ronda (S/):', String(sug));
+      if(input === null) return;
+      const monto = Number(input);
+      if(!monto || monto <= 0) return showToast('Monto inválido');
+
+      state.players.push({
+        id: uid(),
+        name: f.name,
+        phone: f.phone || '',
+        monto: monto,
+        metodoPago: f.metodoPago || 'Yape',
+        cuenta: f.cuenta || '',
+        titular: f.titular || ''
+      });
+      f.lastMonto = monto;
+      ensureTurnsLength();
+      saveState();
+      renderAll();
+      renderFrequentPlayers();
+      showToast(f.name + ' agregado con ' + formatMoney(monto));
+    }
+
+    function loadFrequentToForm(fid){
+      const f = (state.frequentPlayers||[]).find(function(x){ return x.id===fid; });
+      if(!f) return;
+      document.getElementById('player-edit-id').value = '';
+      document.getElementById('player-name').value = f.name || '';
+      document.getElementById('player-phone').value = f.phone || '';
+      document.getElementById('player-monto').value = f.lastMonto || state.config.baseMano || 100;
+      document.getElementById('player-metodo').value = f.metodoPago || 'Yape';
+      document.getElementById('player-cuenta').value = f.cuenta || '';
+      document.getElementById('player-titular').value = f.titular || '';
+      document.getElementById('player-fav').checked = true;
+      document.getElementById('form-player-title').textContent = 'Agregar desde frecuente';
+      document.getElementById('btn-save-player').textContent = '+ Agregar a esta ronda';
+      window.scrollTo({top: 250, behavior:'smooth'});
+    }
+
+    function toggleFavoriteForCurrentPlayer(id){
+      const p = state.players.find(function(x){ return x.id===id; });
+      if(!p) return;
+      const existing = findFrequentByPhoneOrName(p.name, p.phone);
+      if(existing){
+        removeFrequent(existing.id);
+        showToast(p.name + ' quitado de frecuentes');
+      } else {
+        saveOrUpdateFrequent(p);
+        renderFrequentPlayers();
+        showToast(p.name + ' guardado en frecuentes ⭐');
+      }
+      renderJugadores();
+    }
+
+    function savePlayer(){
+      const editId=document.getElementById('player-edit-id').value;
+      const name=document.getElementById('player-name').value.trim();
+      const phone=document.getElementById('player-phone').value.trim().replace(/\s+/g,'');
+      const monto=Number(document.getElementById('player-monto').value);
+      const metodoPago=document.getElementById('player-metodo').value||'Yape';
+      const cuenta=document.getElementById('player-cuenta').value.trim();
+      const titular=document.getElementById('player-titular').value.trim();
+      const isFav=document.getElementById('player-fav').checked;
+
+      if(!name) return showToast('Ingresa el nombre');
+      if(!monto||monto<=0) return showToast('Ingresa un monto válido');
+
+      if(editId){
+        const idx=state.players.findIndex(function(p){ return p.id===editId; });
+        if(idx!==-1){
+          state.players[idx]=Object.assign({},state.players[idx],{name,phone,monto,metodoPago,cuenta,titular});
+          if(isFav) saveOrUpdateFrequent(state.players[idx]);
+          cancelEditPlayer();
+          showToast('Participante actualizado');
+        }
+      } else {
+        const nuevo = {id:uid(),name,phone,monto,metodoPago,cuenta,titular};
+        state.players.push(nuevo);
+        if(isFav) saveOrUpdateFrequent(nuevo);
+        showToast('Participante agregado');
+      }
+      document.getElementById('player-name').value='';
+      document.getElementById('player-phone').value='';
+      document.getElementById('player-monto').value='';
+      document.getElementById('player-metodo').value='Yape';
+      document.getElementById('player-cuenta').value='';
+      document.getElementById('player-titular').value='';
+      document.getElementById('player-fav').checked=false;
+      ensureTurnsLength(); saveState(); renderAll(); renderFrequentPlayers();
+    }
+
+    function editPlayer(id){
+      const p=state.players.find(function(x){ return x.id===id; }); if(!p) return;
+      document.getElementById('player-edit-id').value=p.id;
+      document.getElementById('player-name').value=p.name;
+      document.getElementById('player-phone').value=p.phone||'';
+      document.getElementById('player-monto').value=getPlayerAmount(p);
+      document.getElementById('player-metodo').value=p.metodoPago||'Yape';
+      document.getElementById('player-cuenta').value=p.cuenta||'';
+      document.getElementById('player-titular').value=p.titular||'';
+      document.getElementById('player-fav').checked = Boolean(findFrequentByPhoneOrName(p.name, p.phone));
+      document.getElementById('form-player-title').textContent='Editar Participante';
+      document.getElementById('btn-save-player').textContent='Guardar cambios';
+      document.getElementById('btn-cancel-edit').classList.remove('hidden');
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function cancelEditPlayer(){
+      document.getElementById('player-edit-id').value='';
+      document.getElementById('player-name').value='';
+      document.getElementById('player-phone').value='';
+      document.getElementById('player-monto').value='';
+      document.getElementById('player-metodo').value='Yape';
+      document.getElementById('player-cuenta').value='';
+      document.getElementById('player-titular').value='';
+      document.getElementById('player-fav').checked=false;
+      document.getElementById('form-player-title').textContent='Nuevo Participante';
+      document.getElementById('btn-save-player').textContent='+ Agregar Participante';
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
+    }
+
+    function deletePlayer(id){ state.players=state.players.filter(function(p){ return p.id!==id; }); ensureTurnsLength(); saveState(); renderAll(); }
+
+    function getPlayerLateStats(p){
+      let paidTotalCents = 0; let lateCount = 0;
+      Object.keys(state.payments || {}).forEach(function(dateIso){
+        const rec = (state.payments[dateIso] || {})[p.id]; if(!rec) return;
+        if(rec.status === 'pago' || rec.status === 'tarde') paidTotalCents += getPlayerAmountCents(p);
+        else if(rec.status === 'parcial') paidTotalCents += toCents(rec.amountPaid || 0);
+        if(rec.status === 'tarde') lateCount++;
+      });
+      return { paidTotalCents, lateCount };
+    }
 
     function renderJugadores(){
-      ensureTurnsLength(); document.getElementById('players-count').textContent=state.players.length; document.getElementById('players-total-pot').textContent='Pozo: '+formatMoneyFromCents(getTotalPotCents())+' · '+state.turns.length+' manos';
+      ensureTurnsLength();
+      document.getElementById('players-count').textContent=state.players.length;
+      document.getElementById('players-total-pot').textContent='Pozo: '+formatMoneyFromCents(getTotalPotCents())+' · '+state.turns.length+' manos';
       const list=document.getElementById('players-list');
-      if(!state.players.length){ list.innerHTML='<p class="text-xs text-slate-400 text-center py-5">Aún no hay participantes.</p>'; }
+      if(!state.players.length){ list.innerHTML='<p class="text-xs text-slate-400 text-center py-5">Aún no hay participantes en esta ronda.</p>'; }
       else {
         list.innerHTML=state.players.map(function(p){
-          const waUrl=buildWhatsAppUrl(p.phone,'Hola '+p.name+', te escribo respecto a '+state.config.nombre+'.'); const stats = getPlayerLateStats(p);
+          const waUrl=buildWhatsAppUrl(p.phone,'Hola '+p.name+', te escribo respecto a '+state.config.nombre+'.');
+          const stats = getPlayerLateStats(p);
+          const isFav = Boolean(findFrequentByPhoneOrName(p.name, p.phone));
           const lateBadge = stats.lateCount > 0 ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full late-badge">🕒 '+stats.lateCount+' tarde'+(stats.lateCount>1?'s':'')+'</span>' : '';
-          return '<div class="glass-row rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><p class="text-sm font-bold text-slate-900 truncate">'+escapeHtml(p.name)+'</p><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 shrink-0">'+formatMoneyFromCents(getPlayerAmountCents(p))+'</span>'+lateBadge+'</div><p class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 mt-0.5">'+getHandsSummaryText(p)+'</p><p class="text-[11px] text-slate-500 truncate">'+(p.cuenta?escapeHtml(p.metodoPago||'Yape')+': '+escapeHtml(p.cuenta):(p.phone?escapeHtml(p.phone):'Sin cuenta'))+(p.titular?' · '+escapeHtml(p.titular):'')+'</p><p class="text-[10px] text-emerald-700 dark:text-emerald-400 mt-0.5">Pagado acumulado: '+formatMoneyFromCents(stats.paidTotalCents)+'</p></div><div class="flex items-center gap-1.5 shrink-0"><a href="'+waUrl+'" target="_blank" rel="noopener" class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center">💬</a><button onclick="editPlayer(\''+p.id+'\')" class="w-8 h-8 rounded-xl glass-row text-slate-600 dark:text-slate-300 flex items-center justify-center">✎</button><button onclick="deletePlayer(\''+p.id+'\')" class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center">🗑</button></div></div>';
+          return '<div class="glass-row rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><p class="text-sm font-bold text-slate-900 truncate">'+escapeHtml(p.name)+'</p><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 shrink-0">'+formatMoneyFromCents(getPlayerAmountCents(p))+'</span>'+lateBadge+'</div><p class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 mt-0.5">'+getHandsSummaryText(p)+'</p><p class="text-[11px] text-slate-500 truncate">'+(p.cuenta?escapeHtml(p.metodoPago||'Yape')+': '+escapeHtml(p.cuenta):(p.phone?escapeHtml(p.phone):'Sin cuenta'))+(p.titular?' · '+escapeHtml(p.titular):'')+'</p><p class="text-[10px] text-emerald-700 dark:text-emerald-400 mt-0.5">Pagado acumulado: '+formatMoneyFromCents(stats.paidTotalCents)+'</p></div><div class="flex items-center gap-1.5 shrink-0"><button onclick="toggleFavoriteForCurrentPlayer(\''+p.id+'\')" class="w-8 h-8 rounded-xl '+(isFav?'bg-amber-400/30 text-amber-600':'glass-row text-slate-400')+' flex items-center justify-center" title="Favorito">⭐</button><a href="'+waUrl+'" target="_blank" rel="noopener" class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center">💬</a><button onclick="editPlayer(\''+p.id+'\')" class="w-8 h-8 rounded-xl glass-row text-slate-600 dark:text-slate-300 flex items-center justify-center">✎</button><button onclick="deletePlayer(\''+p.id+'\')" class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center">🗑</button></div></div>';
         }).join('');
       }
       const turnsEl=document.getElementById('turns-list');
@@ -930,89 +1146,23 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       if(field==='amountPaid'){ const calc=getDayCalculation(dateIso); document.getElementById('cal-collected-label').textContent='Recaudado: '+formatMoneyFromCents(calc.recaudadoCents); document.getElementById('cal-missing-label').textContent='Falta: '+formatMoneyFromCents(calc.faltaCents); renderInicio(); syncNativeAlarms(); }
     }
 
-    function buildAllPaidMessage(dateIso){
-      const calc = getDayCalculation(dateIso);
-      return [
-        state.config.nombre.toUpperCase(),
-        'Mano #' + (calc.idx + 1) + ' · ' + formatDateNice(dateIso),
-        '',
-        '✅ ¡Todos pagaron hoy!',
-        'Recaudado completo: ' + formatMoneyFromCents(calc.recaudadoCents),
-        '',
-        'Muchas gracias a todos por su puntualidad.',
-        '🌙 ¡Feliz noche para todos! 🙏'
-      ].join('\n');
-    }
+    function buildAllPaidMessage(dateIso){ const calc = getDayCalculation(dateIso); return [ state.config.nombre.toUpperCase(), 'Mano #' + (calc.idx + 1) + ' · ' + formatDateNice(dateIso), '', '✅ ¡Todos pagaron hoy!', 'Recaudado completo: ' + formatMoneyFromCents(calc.recaudadoCents), '', 'Muchas gracias a todos por su puntualidad.', '🌙 ¡Feliz noche para todos! 🙏' ].join('\n'); }
     function copyAllPaidMessage(){ copyTextFallback(buildAllPaidMessage(state.selectedDate), 'Agradecimiento copiado'); }
 
-    function buildEndRoundMessage(){
-      return [
-        '🎉 ¡FIN DE LA REDONDILLA!',
-        state.config.nombre.toUpperCase(),
-        'Manos completadas: ' + state.turns.length,
-        '',
-        'Queremos agradecer a todos por su puntualidad y responsabilidad durante toda la ronda.',
-        '¡Gracias por ser parte de esta redondilla!',
-        '',
-        '🌙 ¡Feliz noche para todos! 🙏'
-      ].join('\n');
-    }
+    function buildEndRoundMessage(){ return [ '🎉 ¡FIN DE LA REDONDILLA!', state.config.nombre.toUpperCase(), 'Manos completadas: ' + state.turns.length, '', 'Queremos agradecer a todos por su puntualidad y responsabilidad durante toda la ronda.', '¡Gracias por ser parte de esta redondilla!', '', '🌙 ¡Feliz noche para todos! 🙏' ].join('\n'); }
     function copyEndRoundMessage(){ copyTextFallback(buildEndRoundMessage(), 'Mensaje final copiado'); }
 
-    function buildLimitMessage(dateIso){
-      return [
-        state.config.nombre.toUpperCase(),
-        'Mano #' + (getDayCalculation(dateIso).idx + 1) + ' · ' + formatDateNice(dateIso),
-        '',
-        '⏰ Ya son las 8:00 p.m. (hora límite de pago).',
-        'Agradecemos a quienes aún faltan por cancelar su cuota, por favor realizar su pago y enviar su comprobante.',
-        '¡Gracias por su puntualidad!'
-      ].join('\n');
-    }
+    function buildLimitMessage(dateIso){ return [ state.config.nombre.toUpperCase(), 'Mano #' + (getDayCalculation(dateIso).idx + 1) + ' · ' + formatDateNice(dateIso), '', '⏰ Ya son las 8:00 p.m. (hora límite de pago).', 'Agradecemos a quienes aún faltan por cancelar su cuota, por favor realizar su pago y enviar su comprobante.', '¡Gracias por su puntualidad!' ].join('\n'); }
     function copyLimitMessage(){ copyTextFallback(buildLimitMessage(state.selectedDate), 'Aviso 8pm copiado'); }
 
-    function buildLateReminderMessage(dateIso){
-      const calc = getDayCalculation(dateIso); const pend = getPendingPayersList(dateIso);
-      const lines = [
-        state.config.nombre.toUpperCase(),
-        'Mano #' + (calc.idx + 1) + ' · ' + formatDateNice(dateIso),
-        '',
-        'Estimados, ya pasó la hora límite (9:00 p.m.).',
-        'Aún figuran como pendientes por pagar:',
-        ''
-      ];
-      pend.forEach(function(n){ lines.push('🕒 ' + n); });
-      lines.push('', 'Agradecemos regularizar su pago a la brevedad. ¡Gracias!');
-      return lines.join('\n');
-    }
+    function buildLateReminderMessage(dateIso){ const calc = getDayCalculation(dateIso); const pend = getPendingPayersList(dateIso); const lines = [ state.config.nombre.toUpperCase(), 'Mano #' + (calc.idx + 1) + ' · ' + formatDateNice(dateIso), '', 'Estimados, ya pasó la hora límite (9:00 p.m.).', 'Aún figuran como pendientes por pagar:', '' ]; pend.forEach(function(n){ lines.push('🕒 ' + n); }); lines.push('', 'Agradecemos regularizar su pago a la brevedad. ¡Gracias!'); return lines.join('\n'); }
     function copyLateReminderMessage(){ copyTextFallback(buildLateReminderMessage(state.selectedDate), 'Aviso de morosos copiado'); }
 
     function buildCloseDayMessage(dateIso){
-      const calc = getDayCalculation(dateIso);
-      const dates = generateBusinessDates(state.turns.length);
-      const nextIdx = calc.idx + 1;
-      const nextDateIso = dates[nextIdx];
+      const calc = getDayCalculation(dateIso); const dates = generateBusinessDates(state.turns.length); const nextIdx = calc.idx + 1; const nextDateIso = dates[nextIdx];
       let nextText = 'mañana será la siguiente mano';
-      if(nextDateIso){
-        const nextCalc = getDayCalculation(nextDateIso);
-        if(nextCalc.turnInfo.slots.length){
-          const nextNames = nextCalc.shares.map(function(sh){ return sh.player ? sh.player.name : '—'; }).join(' / ');
-          nextText = 'mañana será la Mano #' + (nextIdx + 1) + ' de ' + nextNames;
-        } else {
-          nextText = 'mañana será la Mano #' + (nextIdx + 1);
-        }
-      }
-      return [
-        '🔒 Mano #' + (calc.idx + 1) + ' cerrada',
-        state.config.nombre.toUpperCase(),
-        '',
-        'Recibió: ' + (calc.turnInfo.slots.length ? calc.turnInfo.title : '—'),
-        'Total recaudado: ' + formatMoneyFromCents(calc.recaudadoCents),
-        '',
-        nextText + '.',
-        '',
-        '🌙 Buenas noches. 🙏'
-      ].join('\n');
+      if(nextDateIso){ const nextCalc = getDayCalculation(nextDateIso); if(nextCalc.turnInfo.slots.length){ const nextNames = nextCalc.shares.map(function(sh){ return sh.player ? sh.player.name : '—'; }).join(' / '); nextText = 'mañana será la Mano #' + (nextIdx + 1) + ' de ' + nextNames; } else { nextText = 'mañana será la Mano #' + (nextIdx + 1); } }
+      return [ '🔒 Mano #' + (calc.idx + 1) + ' cerrada', state.config.nombre.toUpperCase(), '', 'Recibió: ' + (calc.turnInfo.slots.length ? calc.turnInfo.title : '—'), 'Total recaudado: ' + formatMoneyFromCents(calc.recaudadoCents), '', nextText + '.', '', '🌙 Buenas noches. 🙏' ].join('\n');
     }
 
     function saveClosedDay(dateIso){
@@ -1021,57 +1171,20 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       if(!Array.isArray(state.closedDays)) state.closedDays = [];
       const yaExiste = state.closedDays.some(function(d){ return d.dateIso === dateIso; });
       if(!yaExiste){
-        state.closedDays.unshift({
-          id: uid(),
-          dateIso: dateIso,
-          manoNum: calc.idx + 1,
-          nombreRonda: state.config.nombre || 'Redondilla',
-          recibio: calc.turnInfo.slots.length ? calc.turnInfo.title : '—',
-          montoRecibido: fromCents(calc.recaudadoCents),
-          cerradoEn: new Date().toISOString()
-        });
-        saveState();
-        renderClosedDays();
-        renderInicio();
+        state.closedDays.unshift({ id: uid(), dateIso: dateIso, manoNum: calc.idx + 1, nombreRonda: state.config.nombre || 'Redondilla', recibio: calc.turnInfo.slots.length ? calc.turnInfo.title : '—', montoRecibido: fromCents(calc.recaudadoCents), cerradoEn: new Date().toISOString() });
+        saveState(); renderClosedDays(); renderInicio();
       }
       return true;
     }
-
-    function closeDayAndSave(){
-      const dateIso = state.selectedDate || formatDateISO(new Date());
-      const ok = saveClosedDay(dateIso);
-      if(!ok) return showToast('Aún faltan pagos por completar');
-      showToast('✅ Día cerrado y guardado en historial');
-    }
-
-    function copyCloseDayMessage(){
-      const dateIso = state.selectedDate || formatDateISO(new Date());
-      const ok = saveClosedDay(dateIso);
-      if(!ok) return showToast('Aún faltan pagos por completar');
-      const msg = buildCloseDayMessage(dateIso);
-      copyTextFallback(msg, 'Mensaje de cierre copiado y día guardado');
-    }
+    function closeDayAndSave(){ const dateIso = state.selectedDate || formatDateISO(new Date()); const ok = saveClosedDay(dateIso); if(!ok) return showToast('Aún faltan pagos por completar'); showToast('✅ Día cerrado y guardado en historial'); }
+    function copyCloseDayMessage(){ const dateIso = state.selectedDate || formatDateISO(new Date()); const ok = saveClosedDay(dateIso); if(!ok) return showToast('Aún faltan pagos por completar'); copyTextFallback(buildCloseDayMessage(dateIso), 'Mensaje de cierre copiado y día guardado'); }
 
     function renderClosedDays(){
-      const list = document.getElementById('closed-days-list');
-      const countEl = document.getElementById('closed-days-count');
-      const items = state.closedDays || [];
-      if(countEl) countEl.textContent = items.length;
-      if(!list) return;
-      if(!items.length){
-        list.innerHTML = '<p class="text-[11px] text-slate-400 text-center py-2">Aún no has cerrado ningún día.</p>';
-        return;
-      }
+      const list = document.getElementById('closed-days-list'); const countEl = document.getElementById('closed-days-count'); const items = state.closedDays || [];
+      if(countEl) countEl.textContent = items.length; if(!list) return;
+      if(!items.length){ list.innerHTML = '<p class="text-[11px] text-slate-400 text-center py-2">Aún no has cerrado ningún día.</p>'; return; }
       list.innerHTML = items.map(function(d){
-        return '<div class="glass-row rounded-2xl p-3 flex items-center justify-between gap-2">'
-          + '<div class="min-w-0">'
-          + '<p class="text-xs font-bold text-slate-900 truncate">Mano #' + d.manoNum + ' · ' + formatDateNice(d.dateIso) + '</p>'
-          + '<p class="text-[11px] text-slate-500 truncate">Recibió: <b class="text-slate-800 dark:text-slate-200">' + escapeHtml(d.recibio) + '</b> · ' + escapeHtml(d.nombreRonda) + '</p>'
-          + '</div>'
-          + '<div class="text-right shrink-0">'
-          + '<p class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">' + formatMoney(d.montoRecibido) + '</p>'
-          + '<p class="text-[9px] text-slate-400">✅ Cerrada</p>'
-          + '</div></div>';
+        return '<div class="glass-row rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold text-slate-900 truncate">Mano #' + d.manoNum + ' · ' + formatDateNice(d.dateIso) + '</p><p class="text-[11px] text-slate-500 truncate">Recibió: <b class="text-slate-800 dark:text-slate-200">' + escapeHtml(d.recibio) + '</b> · ' + escapeHtml(d.nombreRonda) + '</p></div><div class="text-right shrink-0"><p class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">' + formatMoney(d.montoRecibido) + '</p><p class="text-[9px] text-slate-400">✅ Cerrada</p></div></div>';
       }).join('');
     }
 
@@ -1080,7 +1193,6 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       if(!dates.length){ strip.innerHTML='<span class="text-xs text-slate-400">Agrega jugadores.</span>'; document.getElementById('cal-day-label').textContent='Sin fechas'; document.getElementById('cal-recipient-name').textContent='—'; document.getElementById('cal-net-note').textContent=''; document.getElementById('cal-pot-total').textContent='S/ 0'; document.getElementById('cal-balance-alert').classList.add('hidden'); list.innerHTML=''; return; }
       if(!state.selectedDate||!dates.includes(state.selectedDate)) state.selectedDate=dates[0];
       strip.innerHTML=dates.map(function(iso,idx){ const active=iso===state.selectedDate; const d=parseDateLocal(iso); const dias=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']; return '<button onclick="selectCalendarDate(\''+iso+'\')" class="shrink-0 w-16 py-2.5 rounded-2xl border text-center transition-all '+(active?'bg-blue-600 text-white border-blue-500 shadow-lg shadow-blue-500/30':'glass-row text-slate-700 dark:text-slate-300')+'"><span class="block text-[10px] font-semibold '+(active?'text-blue-100':'text-slate-400')+'">'+dias[d.getDay()]+'</span><span class="block text-sm font-extrabold leading-tight mt-0.5">'+d.getDate()+'</span><span class="block text-[9px] font-bold '+(active?'text-blue-100':'text-slate-400')+'">#'+(idx+1)+'</span></button>'; }).join('');
-
       const calc=getDayCalculation(state.selectedDate);
       document.getElementById('cal-day-label').textContent=formatDateLong(state.selectedDate)+' · Mano #'+(calc.idx+1)+' de '+dates.length;
       document.getElementById('cal-recipient-name').textContent=calc.turnInfo.slots.length?calc.turnInfo.title:'Sin asignar';
@@ -1093,16 +1205,13 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       const allPaidBox=document.getElementById('cal-all-paid-box'), allPaidWa=document.getElementById('cal-all-paid-wa');
       const allPaid=calc.netTotalCents>0&&calc.recaudadoCents>=calc.netTotalCents;
       if(allPaidBox){ allPaidBox.classList.toggle('hidden',!allPaid); if(allPaidWa) allPaidWa.href='https://wa.me/?text='+encodeURIComponent(buildAllPaidMessage(state.selectedDate)); }
-
       const endRoundBox=document.getElementById('cal-end-round-box'), endRoundWa=document.getElementById('cal-end-round-wa');
       const isLast=calc.idx===dates.length-1;
       if(endRoundBox){ endRoundBox.classList.toggle('hidden',!isLast); if(endRoundWa) endRoundWa.href='https://wa.me/?text='+encodeURIComponent(buildEndRoundMessage()); }
-
       const lateBox=document.getElementById('cal-late-reminder-box'), lateWa=document.getElementById('cal-late-reminder-wa');
       const now=new Date(); const isAfter8pm=now.getHours()>=20; const pendingList=getPendingPayersList(state.selectedDate);
       const showLate=isAfter8pm&&pendingList.length>0&&!allPaid;
       if(lateBox){ lateBox.classList.toggle('hidden',!showLate); if(lateWa) lateWa.href='https://wa.me/?text='+encodeURIComponent(buildLateReminderMessage(state.selectedDate)); }
-
       const repText=buildDailyReportText(state.selectedDate); document.getElementById('cal-summary-wa-link').href='https://wa.me/?text='+encodeURIComponent(repText);
       const handBuilt=buildHandMessageForDate(state.selectedDate); document.getElementById('cal-hand-msg-preview').textContent=handBuilt.text; document.getElementById('cal-hand-wa-link').href='https://wa.me/?text='+encodeURIComponent(handBuilt.text);
 
@@ -1179,7 +1288,13 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       ];
       state.closedDays = [];
       state.sent7amDates = [];
-      ensureTurnsLength(); randomizeTurns(); showToast('Ejemplo cargado: '+state.turns.length+' manos');
+      ensureTurnsLength();
+      // Guardar los de ejemplo también como frecuentes
+      state.players.forEach(function(p){ saveOrUpdateFrequent(p); });
+      randomizeTurns();
+      renderAll();
+      renderFrequentPlayers();
+      showToast('Ejemplo cargado: '+state.turns.length+' manos y frecuentes guardados');
     }
 
     function renderAll(){ renderInicio(); renderJugadores(); renderCalendario(); }
@@ -1187,7 +1302,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
     window.addEventListener('DOMContentLoaded', function(){
       loadState();
       if (state.config.dark) { document.body.classList.add('dark'); document.getElementById('theme-icon').textContent = '☀️'; }
-      ensureTurnsLength(); renderAll(); renderHistory(); renderReminders(); renderClosedDays(); syncNativeAlarms(); scheduleDailyReminders();
+      ensureTurnsLength(); renderAll(); renderHistory(); renderReminders(); renderClosedDays(); renderFrequentPlayers(); syncNativeAlarms(); scheduleDailyReminders();
     });
     if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(function(){}); }
   </script>
