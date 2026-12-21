@@ -53,8 +53,21 @@ jobs:
           fi
 
           cat > settings.gradle <<'EOF'
-          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          pluginManagement {
+              repositories {
+                  maven { url = uri("https://maven-central-eu.storage-download.googleapis.com/maven2/") }
+                  gradlePluginPortal()
+                  google()
+                  mavenCentral()
+              }
+          }
+          dependencyResolutionManagement {
+              repositories {
+                  maven { url = uri("https://maven-central-eu.storage-download.googleapis.com/maven2/") }
+                  google()
+                  mavenCentral()
+              }
+          }
           rootProject.name = "Redondilla"
           include ':app'
           EOF
@@ -74,8 +87,8 @@ jobs:
                   applicationId "com.redondilla.diario"
                   minSdk 24
                   targetSdk 34
-                  versionCode 16
-                  versionName "2.6"
+                  versionCode 17
+                  versionName "2.7"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
