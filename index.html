@@ -227,7 +227,6 @@
     </section>
 
     <section id="tab-jugadores" class="hidden space-y-4">
-      <!-- Base de jugadores frecuentes -->
       <div class="fintech-card p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -463,7 +462,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'redondilla_diario_v21';
+    const STORAGE_KEY = 'redondilla_diario_v22';
     const DEFAULT_RULES = `Las Normas serán las siguientes en la REDONDILLA.
 
 1. Ser Muy Responsable. Puntual, Aquí todos somos Importantes.
@@ -500,7 +499,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
     function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
     function loadState(){
       try{
-        const r=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('redondilla_diario_v20')||localStorage.getItem('redondilla_diario_v19');
+        const r=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('redondilla_diario_v21')||localStorage.getItem('redondilla_diario_v20');
         if(!r) return;
         const p=JSON.parse(r);
         if(p&&p.config&&Array.isArray(p.players)){
@@ -958,23 +957,19 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
           + '<button onclick="removeFrequent(\'' + f.id + '\')" class="text-rose-500 text-xs font-bold px-2 py-1">✕</button>'
           + '</div>'
           + '<div class="grid grid-cols-2 gap-2">'
-          + '<button onclick="promptAddFrequent(\'' + f.id + '\')" class="' + (yaEnRonda ? 'btn-secondary' : 'btn-primary') + ' py-1.5 px-2 text-[11px] font-bold">' + (yaEnRonda ? 'Ya en ronda' : '+ Agregar a ronda') + '</button>'
+          + '<button onclick="addFrequentToRound(\'' + f.id + '\')" class="' + (yaEnRonda ? 'btn-secondary' : 'btn-primary') + ' py-1.5 px-2 text-[11px] font-bold">' + (yaEnRonda ? 'Ya en ronda' : '+ Agregar a ronda') + '</button>'
           + '<button onclick="loadFrequentToForm(\'' + f.id + '\')" class="btn-secondary py-1.5 px-2 text-[11px] font-bold text-blue-700 dark:text-blue-300">Cargar datos</button>'
           + '</div></div>';
       }).join('');
     }
 
-    function promptAddFrequent(fid){
+    function addFrequentToRound(fid){
       const f = (state.frequentPlayers||[]).find(function(x){ return x.id===fid; });
       if(!f) return;
       const ya = state.players.some(function(p){ return (f.phone && p.phone === f.phone) || p.name.toLowerCase() === f.name.toLowerCase(); });
       if(ya) return showToast(f.name + ' ya está en esta ronda');
-      const sug = f.lastMonto || state.config.baseMano || 100;
-      const input = window.prompt('Monto de ' + f.name + ' para esta ronda (S/):', String(sug));
-      if(input === null) return;
-      const monto = Number(input);
-      if(!monto || monto <= 0) return showToast('Monto inválido');
 
+      const monto = Number(f.lastMonto) > 0 ? Number(f.lastMonto) : fromCents(getBaseManoCents());
       state.players.push({
         id: uid(),
         name: f.name,
@@ -984,12 +979,11 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
         cuenta: f.cuenta || '',
         titular: f.titular || ''
       });
-      f.lastMonto = monto;
       ensureTurnsLength();
       saveState();
       renderAll();
       renderFrequentPlayers();
-      showToast(f.name + ' agregado con ' + formatMoney(monto));
+      showToast(f.name + ' agregado con ' + formatMoney(monto) + '. Puedes ajustar su monto abajo.');
     }
 
     function loadFrequentToForm(fid){
@@ -998,7 +992,7 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       document.getElementById('player-edit-id').value = '';
       document.getElementById('player-name').value = f.name || '';
       document.getElementById('player-phone').value = f.phone || '';
-      document.getElementById('player-monto').value = f.lastMonto || state.config.baseMano || 100;
+      document.getElementById('player-monto').value = f.lastMonto || fromCents(getBaseManoCents());
       document.getElementById('player-metodo').value = f.metodoPago || 'Yape';
       document.getElementById('player-cuenta').value = f.cuenta || '';
       document.getElementById('player-titular').value = f.titular || '';
@@ -1289,7 +1283,6 @@ Buenas vibras para todos Bendiciones cualquier duda pueden Consultar.`;
       state.closedDays = [];
       state.sent7amDates = [];
       ensureTurnsLength();
-      // Guardar los de ejemplo también como frecuentes
       state.players.forEach(function(p){ saveOrUpdateFrequent(p); });
       randomizeTurns();
       renderAll();
