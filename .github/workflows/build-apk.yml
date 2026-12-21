@@ -30,11 +30,7 @@ jobs:
           mkdir -p app/src/main/java/com/redondilla/diario
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/res/values
-          mkdir -p app/src/main/res/mipmap-hdpi
-          mkdir -p app/src/main/res/mipmap-mdpi
-          mkdir -p app/src/main/res/mipmap-xhdpi
-          mkdir -p app/src/main/res/mipmap-xxhdpi
-          mkdir -p app/src/main/res/mipmap-xxxhdpi
+          mkdir -p app/src/main/res/mipmap-hdpi app/src/main/res/mipmap-mdpi app/src/main/res/mipmap-xhdpi app/src/main/res/mipmap-xxhdpi app/src/main/res/mipmap-xxxhdpi
 
           ICON_FILE=$(ls coin_money_icon* 2>/dev/null | head -n 1)
           if [ -n "$ICON_FILE" ]; then
@@ -78,8 +74,8 @@ jobs:
                   applicationId "com.redondilla.diario"
                   minSdk 24
                   targetSdk 34
-                  versionCode 13
-                  versionName "2.3"
+                  versionCode 14
+                  versionName "2.4"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -102,7 +98,10 @@ jobs:
               <uses-permission android:name="android.permission.INTERNET"/>
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
               <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+              <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+              <uses-permission android:name="android.permission.WAKE_LOCK"/>
               <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+              <uses-permission android:name="android.permission.VIBRATE"/>
               <queries>
                   <intent>
                       <action android:name="android.intent.action.VIEW" />
@@ -129,6 +128,7 @@ jobs:
                   <receiver android:name=".BootReceiver" android:exported="true">
                       <intent-filter>
                           <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                          <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
                       </intent-filter>
                   </receiver>
               </application>
@@ -137,19 +137,24 @@ jobs:
 
           cat > app/src/main/java/com/redondilla/diario/MainActivity.java <<'EOF'
           package com.redondilla.diario;
+          import android.Manifest;
           import android.app.AlarmManager;
           import android.app.PendingIntent;
           import android.content.Context;
           import android.content.Intent;
           import android.content.SharedPreferences;
+          import android.content.pm.PackageManager;
           import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
+          import android.provider.Settings;
           import android.webkit.JavascriptInterface;
           import android.webkit.WebResourceRequest;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
           import androidx.appcompat.app.AppCompatActivity;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
           import org.json.JSONArray;
           import org.json.JSONObject;
           import java.util.Calendar;
@@ -158,6 +163,9 @@ jobs:
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  createNotificationChannel();
+                  requestNotificationPermission();
+
                   WebView webView = new WebView(this);
                   webView.getSettings().setJavaScriptEnabled(true);
                   webView.getSettings().setDomStorageEnabled(true);
@@ -179,6 +187,36 @@ jobs:
                   webView.loadUrl("file:///android_asset/index.html");
                   setContentView(webView);
                   rescheduleFromPrefs(this);
+              }
+
+              private void createNotificationChannel() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      android.app.NotificationManager nm = getSystemService(android.app.NotificationManager.class);
+                      android.app.NotificationChannel ch = new android.app.NotificationChannel(
+                          "redondilla_channel",
+                          "Redondilla Recordatorios",
+                          android.app.NotificationManager.IMPORTANCE_HIGH
+                      );
+                      ch.enableVibration(true);
+                      ch.setDescription("Avisos de mano, hora límite y morosos");
+                      nm.createNotificationChannel(ch);
+                  }
+              }
+
+              private void requestNotificationPermission() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                      if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                          ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 101);
+                      }
+                  }
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                      AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                      if (am != null && !am.canScheduleExactAlarms()) {
+                          Intent i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                          i.setData(Uri.parse("package:" + getPackageName()));
+                          try { startActivity(i); } catch (Exception e) {}
+                      }
+                  }
               }
 
               public static void rescheduleFromPrefs(Context ctx) {
@@ -219,6 +257,7 @@ jobs:
                   cal.set(Calendar.SECOND, 0);
                   if (cal.getTimeInMillis() <= System.currentTimeMillis()) cal.add(Calendar.DAY_OF_YEAR, 1);
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
                       am.setInexactRepeating(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), AlarmManager.INTERVAL_DAY, pi);
                   } else {
                       am.setRepeating(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), AlarmManager.INTERVAL_DAY, pi);
@@ -260,6 +299,7 @@ jobs:
                   String channelId = "redondilla_channel";
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                       NotificationChannel ch = new NotificationChannel(channelId, "Redondilla Recordatorios", NotificationManager.IMPORTANCE_HIGH);
+                      ch.enableVibration(true);
                       nm.createNotificationChannel(ch);
                   }
                   Intent open = new Intent(context, MainActivity.class);
@@ -271,7 +311,8 @@ jobs:
                       .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
                       .setAutoCancel(true)
                       .setContentIntent(pi)
-                      .setPriority(NotificationCompat.PRIORITY_HIGH);
+                      .setPriority(NotificationCompat.PRIORITY_HIGH)
+                      .setDefaults(NotificationCompat.DEFAULT_ALL);
                   nm.notify((int)(System.currentTimeMillis() % 100000), builder.build());
               }
           }
